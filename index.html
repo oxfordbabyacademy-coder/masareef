@@ -707,7 +707,10 @@ const I18N = {
   ar: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'فلوسك تحت السيطرة',
     'nav.home':'الرئيسية', 'nav.reports':'التقارير', 'nav.add':'إضافة', 'nav.subs':'الاشتراكات', 'nav.settings':'الإعدادات',
-    'nav.pockets':'الخزائن',
+    'nav.pockets':'الخزائن', 'nav.money':'المال',
+    'money.title':'المال',
+    'money.sub':'كل حاجة بتخص فلوسك في مكان واحد: الميزانية، والفلوس اللي بتحكم فيها، والتحويلات.',
+    'money.budgetSec':'الميزانية الشهرية',
     'pockets.sub':'فلوسك مقسومة على أربع خزائن، والتحويل بينها مش دخل ومش مصروف.',
     'pockets.xfer':'تحويل',
     'pockets.month':'تحويلات الشهر', 'pockets.monthEmpty':'مفيش تحويلات الشهر ده',
@@ -989,7 +992,10 @@ const I18N = {
   en: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'Your money, in control',
     'nav.home':'Home', 'nav.reports':'Reports', 'nav.add':'Add', 'nav.subs':'Subs', 'nav.settings':'Settings',
-    'nav.pockets':'Vaults',
+    'nav.pockets':'Vaults', 'nav.money':'Money',
+    'money.title':'Money',
+    'money.sub':'Everything about your money in one place: the budget, the money you set yourself, and the transfers.',
+    'money.budgetSec':'Monthly budget',
     'pockets.sub':'Your money sits in four pockets. Moving it between them is not income and not spending.',
     'pockets.xfer':'Transfer',
     'pockets.month':"This month's transfers", 'pockets.monthEmpty':'No transfers this month',
@@ -2668,7 +2674,7 @@ function render() {
   if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
   $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView};
+  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
@@ -2685,7 +2691,7 @@ function renderTabbar() {
       ? '<button class="fab close" data-nav="home" aria-label="' + esc(t('c.close')) + '">' + ICON.close + '</button>'
       : '<button class="fab" data-nav="add" aria-label="' + esc(t('nav.add')) + '">' + ICON.plus + '</button>') +
     tab('chart', 'trend', t('nav.chart')) +
-    tab('subs', 'repeat', t('nav.subs')) +
+    tab('money', 'salary', t('nav.money')) +
     tab('settings', 'sliders', t('nav.settings'));
 }
 
@@ -3446,6 +3452,80 @@ function rateRows() {
   }).join('');
 }
 
+/* ---------- item 62: the money tab, holding what he sets by hand ---------- */
+function subsSectionHTML() {
+  if (!S.subs.length) return '';
+  const list = S.subs.slice().sort((a, b) => Number(a.day) - Number(b.day));
+  const rows = list.map(s => {
+    const on = subActive(s, nowKey());
+    const nc = nextCharge(s.day);
+    const when = on ? (nc.days === 0 ? t('subs.dueToday') : dueLabel(nc.days)) : t('c.ended');
+    return '<div class="sub row wrap"' + (on ? '' : ' style="opacity:.55"') + '>' +
+      '<div class="ic">' + ICON.repeat + '</div>' +
+      '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(s.name) + '</div>' +
+        '<div class="t2">' + esc(t('subs.day')) + ' ' + esc(s.day) + ' · ' + esc(when) +
+          (s.endMonth ? ' · ' + esc(t('set.endMonth') + ' ' + monthLabel(s.endMonth)) : '') + '</div></div>' +
+      '<div class="amt num">' + fmt(s.amount) + '<small>' + esc(t('c.egp')) + '</small></div>' +
+      '<button class="icon-btn dgr tap" data-delsub="' + s.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
+      ((on && nc.p.shifted) ? '<div class="shift-note">' + esc(shiftNote(nc.p)) + '</div>' : '') +
+      '</div>';
+  }).join('');
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('subs.title')) + '</span>' +
+      '<span class="sec-link">' + fmt(subsMonthly()) + ' ' + esc(t('c.egp')) + '</span></div>' +
+    '<div class="card" style="padding:4px 16px">' + rows + '</div>' +
+    '<div style="margin-top:14px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
+}
+function moneyView() {
+  return '<div class="card" style="padding:16px 18px">' +
+      '<div class="spread"><span class="eyebrow">' + esc(t('money.title')) + '</span>' +
+        '<span class="pill">' + ICON.salary + esc(monthLabelShort(nowKey())) + '</span></div>' +
+      '<p class="muted" style="font-size:11.8px;line-height:1.6;margin-top:8px">' + esc(t('money.sub')) + '</p>' +
+    '</div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('money.budgetSec')) + '</span></div>' +
+      '<div class="card" style="padding:4px 18px">' +
+      '<div class="set-row"><div class="lbl"><b>' + esc(t('set.budget')) + '</b><span>' + esc(t('set.budgetHint')) +
+          (function () { const d = budgetDual(Number(S.budget) || 0); return d ? '<em style="display:block;font-style:normal;color:var(--accent);font-size:11px;margin-top:3px" dir="ltr">' + fmt(Math.round(d.amount * 100) / 100) + ' ' + esc(d.code) + '</em>' : ''; })() +
+        '</span></div>' +
+        '<label class="inline-input"><input id="budgetInput" type="text" inputmode="numeric" value="' + (S.budget ? fmt(S.budget) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
+      '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.side')) + '</span>' +
+      '<span class="sec-link">' + esc(t('set.sideHint')) + '</span></div>' +
+      '<div class="card" style="padding:4px 18px">' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.reserve')) + '</b><span>' + esc(t('set.reserveHint')) + '</span>' + balNote(reserveBal(), Number(S.reserve) || 0) + '</div>' +
+          '<label class="inline-input"><input id="reserveInput" type="text" inputmode="numeric" value="' + (S.reserve ? fmt(S.reserve) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.entrusted')) + '</b><span>' + esc(t('set.entrustedHint')) + '</span>' + balNote(entrustedBal(), Number(S.entrusted) || 0) + '</div>' +
+          '<label class="inline-input"><input id="entrustedInput" type="text" inputmode="numeric" value="' + (S.entrusted ? fmt(S.entrusted) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.owed')) + '</b><span>' + esc(t('set.owedHint')) + '</span></div>' +
+          '<label class="inline-input"><input id="owedInput" type="text" inputmode="numeric" value="' + (S.owed ? fmt(S.owed) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
+        '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
+          '<div class="lbl"><b>' + esc(t('set.sheetTitle')) + '</b><span>' + esc(t('set.sheetHint')) + '</span></div>' +
+          '<label class="field" style="padding:10px 12px"><input id="sheetUrl" type="text" inputmode="url" placeholder="https://drive.google.com/file/d/…" value="' + esc((S.sheet || {}).url || '') + '" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
+          '<div class="row" style="gap:8px">' +
+            '<label class="field" style="padding:10px 12px;flex:1"><input id="sheetCell" type="text" placeholder="B2" value="' + esc((S.sheet || {}).cell || '') + '" maxlength="12" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
+            '<button class="pill acc tap" data-readsheet="1">' + esc((S.sheet || {}).status === 'loading' ? t('set.sheetReading') : t('set.sheetRead')) + '</button>' +
+          '</div>' +
+          '<div class="dim" style="font-size:10.5px' + (['notsheet','badcell','empty','fail','nopermission','notxlsx','notanumber','nofile','no_session','sa_token','notfound','download'].indexOf((S.sheet || {}).status) >= 0 ? ';color:var(--danger)' : '') + '">' + esc(sheetStatusLine()) + '</div>' +
+          (isSignedIn() && sheetCfg.configured && !((S.sheet || {}).url || '').trim()
+            ? '<div class="dim" style="font-size:10.5px;color:var(--accent)">' + esc(t('set.sheetAuto')) + '</div>' : '') +
+          (saEmail
+            ? '<div class="dim" style="font-size:10.5px;line-height:1.6">' + esc(t('set.sheetShareWith')) +
+                '<br><code dir="ltr" style="font-size:10.2px;word-break:break-all;overflow-wrap:anywhere">' + esc(saEmail) + '</code></div>' +
+              '<button class="link-btn tap" data-copysa="1" style="font-size:10.5px">' + esc(t('set.sheetCopyEmail')) + '</button>'
+            : '') +
+          (!isSignedIn()
+            ? '<div class="dim" style="font-size:10.5px">' + esc(t('set.sheetNeedSignIn')) + '</div>' : '') +
+          ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
+        '</div>' +
+        '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
+          '<div class="spread"><div class="lbl"><b>' + esc(t('xfer.list')) + '</b></div>' +
+            '<button class="pill acc tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
+          (xferRows() || '<div class="dim" style="font-size:11px">' + esc(t('xfer.none')) + '</div>') +
+        '</div>' +
+      '</div></div>' +
+    subsSectionHTML() +
+    '<div class="screen-foot"></div>';
+}
+
 function settingsView() {
   const nc = nudgeCfg();
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -3455,10 +3535,6 @@ function settingsView() {
 
   return accountBlock() + '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
     '<div class="card" style="padding:4px 18px">' +
-      '<div class="set-row"><div class="lbl"><b>' + esc(t('set.budget')) + '</b><span>' + esc(t('set.budgetHint')) +
-          (function () { const d = budgetDual(Number(S.budget) || 0); return d ? '<em style="display:block;font-style:normal;color:var(--accent);font-size:11px;margin-top:3px" dir="ltr">' + fmt(Math.round(d.amount * 100) / 100) + ' ' + esc(d.code) + '</em>' : ''; })() +
-        '</span></div>' +
-        '<label class="inline-input"><input id="budgetInput" type="text" inputmode="numeric" value="' + (S.budget ? fmt(S.budget) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.income')) + '</b><span>' + esc(t('set.incomeHint')) + '</span></div>' +
         '<button class="pill' + (anyMissingRate().length ? '' : ' acc') + ' tap" data-nav="income">' +
           (anyMissingRate().length ? esc(t('home.rateMissing'))
@@ -3499,40 +3575,6 @@ function settingsView() {
           '<div class="cur-pills">' + CURRENCIES.map(c => '<button class="cur-pill tap' + (((S.cur || {}).expense || 'EGP') === c ? ' on' : '') + '" data-curexp="' + c + '">' + c + '</button>').join('') + '</div>' +
         '</div>' +
         rateRows() +
-      '</div></div>' +
-    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.side')) + '</span>' +
-      '<span class="sec-link">' + esc(t('set.sideHint')) + '</span></div>' +
-      '<div class="card" style="padding:4px 18px">' +
-        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.reserve')) + '</b><span>' + esc(t('set.reserveHint')) + '</span>' + balNote(reserveBal(), Number(S.reserve) || 0) + '</div>' +
-          '<label class="inline-input"><input id="reserveInput" type="text" inputmode="numeric" value="' + (S.reserve ? fmt(S.reserve) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
-        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.entrusted')) + '</b><span>' + esc(t('set.entrustedHint')) + '</span>' + balNote(entrustedBal(), Number(S.entrusted) || 0) + '</div>' +
-          '<label class="inline-input"><input id="entrustedInput" type="text" inputmode="numeric" value="' + (S.entrusted ? fmt(S.entrusted) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
-        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.owed')) + '</b><span>' + esc(t('set.owedHint')) + '</span></div>' +
-          '<label class="inline-input"><input id="owedInput" type="text" inputmode="numeric" value="' + (S.owed ? fmt(S.owed) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
-        '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
-          '<div class="lbl"><b>' + esc(t('set.sheetTitle')) + '</b><span>' + esc(t('set.sheetHint')) + '</span></div>' +
-          '<label class="field" style="padding:10px 12px"><input id="sheetUrl" type="text" inputmode="url" placeholder="https://drive.google.com/file/d/…" value="' + esc((S.sheet || {}).url || '') + '" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
-          '<div class="row" style="gap:8px">' +
-            '<label class="field" style="padding:10px 12px;flex:1"><input id="sheetCell" type="text" placeholder="B2" value="' + esc((S.sheet || {}).cell || '') + '" maxlength="12" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
-            '<button class="pill acc tap" data-readsheet="1">' + esc((S.sheet || {}).status === 'loading' ? t('set.sheetReading') : t('set.sheetRead')) + '</button>' +
-          '</div>' +
-          '<div class="dim" style="font-size:10.5px' + (['notsheet','badcell','empty','fail','nopermission','notxlsx','notanumber','nofile','no_session','sa_token','notfound','download'].indexOf((S.sheet || {}).status) >= 0 ? ';color:var(--danger)' : '') + '">' + esc(sheetStatusLine()) + '</div>' +
-          (isSignedIn() && sheetCfg.configured && !((S.sheet || {}).url || '').trim()
-            ? '<div class="dim" style="font-size:10.5px;color:var(--accent)">' + esc(t('set.sheetAuto')) + '</div>' : '') +
-          (saEmail
-            ? '<div class="dim" style="font-size:10.5px;line-height:1.6">' + esc(t('set.sheetShareWith')) +
-                '<br><code dir="ltr" style="font-size:10.2px;word-break:break-all;overflow-wrap:anywhere">' + esc(saEmail) + '</code></div>' +
-              '<button class="link-btn tap" data-copysa="1" style="font-size:10.5px">' + esc(t('set.sheetCopyEmail')) + '</button>'
-            : '') +
-          (!isSignedIn()
-            ? '<div class="dim" style="font-size:10.5px">' + esc(t('set.sheetNeedSignIn')) + '</div>' : '') +
-          ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
-        '</div>' +
-        '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
-          '<div class="spread"><div class="lbl"><b>' + esc(t('xfer.list')) + '</b></div>' +
-            '<button class="pill acc tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
-          (xferRows() || '<div class="dim" style="font-size:11px">' + esc(t('xfer.none')) + '</div>') +
-        '</div>' +
       '</div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('bak.title')) + '</span>' +
       '<span class="sec-link">' + esc(t('bak.hint')) + '</span></div>' +
