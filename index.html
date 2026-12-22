@@ -588,9 +588,26 @@ b,strong{font-weight:650}
 .pctchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:7px 10px;border-radius:999px;
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.32);color:var(--accent)}
 .pctchip svg{width:12px;height:12px;opacity:.75}
-.tabbar-in{grid-template-columns:repeat(6,1fr);padding:8px 4px}
-.tab{font-size:9.5px}
-@media (max-width:359px){.tab{font-size:9px}}
+.tabbar-in{grid-template-columns:repeat(7,1fr);padding:8px 3px;gap:1px}
+.tab{font-size:9px;gap:2px;padding:0}
+.tab svg{width:19px;height:19px}
+.tab span{max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+@media (max-width:359px){.tab{font-size:8.5px}}
+/* ---------- item 57: the pockets screen ---------- */
+.pockets{display:grid;gap:10px}
+.pocket{background:linear-gradient(180deg,var(--card-hi),var(--card));border:1px solid var(--line);
+  border-radius:20px;padding:14px 16px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.04)}
+.pk-top{display:flex;align-items:center;gap:8px}
+.pk-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.pk-name{font-size:12.5px;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-btn{font-size:10.5px;font-weight:650;padding:5px 9px}
+.pk-btn svg{width:12px;height:12px}
+.pk-val{font-size:23px;font-weight:700;letter-spacing:-.4px;margin-top:9px;text-align:start;
+  font-variant-numeric:tabular-nums;line-height:1.15}
+.pk-val small{font-size:10.5px;font-weight:500;color:var(--dim)}
+.pk-hint{font-size:10.8px;color:var(--dim);margin-top:3px}
+.pk-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:10px;overflow:hidden}
+.pk-bar i{display:block;height:100%;border-radius:99px}
 </style>
 </head>
 <body>
@@ -688,6 +705,12 @@ const I18N = {
   ar: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'فلوسك تحت السيطرة',
     'nav.home':'الرئيسية', 'nav.reports':'التقارير', 'nav.add':'إضافة', 'nav.subs':'الاشتراكات', 'nav.settings':'الإعدادات',
+    'nav.pockets':'الخزائن',
+    'pockets.sub':'فلوسك مقسومة على أربع خزائن، والتحويل بينها مش دخل ومش مصروف.',
+    'pockets.xfer':'تحويل',
+    'pockets.month':'تحويلات الشهر', 'pockets.monthEmpty':'مفيش تحويلات الشهر ده',
+    'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
+    'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
     'home.spent':'مصروف الشهر', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
     'home.budget':'الميزانية', 'home.over':'تجاوزت الميزانية', 'home.left':'باقي',
     'home.rateMissing':'سعر الصرف ناقص', 'home.budgetDual':'الميزانية بالعملتين',
@@ -962,6 +985,12 @@ const I18N = {
   en: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'Your money, in control',
     'nav.home':'Home', 'nav.reports':'Reports', 'nav.add':'Add', 'nav.subs':'Subs', 'nav.settings':'Settings',
+    'nav.pockets':'Vaults',
+    'pockets.sub':'Your money sits in four pockets. Moving it between them is not income and not spending.',
+    'pockets.xfer':'Transfer',
+    'pockets.month':"This month's transfers", 'pockets.monthEmpty':'No transfers this month',
+    'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
+    'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
     'home.spent':'Spent this month', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
     'home.budget':'Monthly budget', 'home.over':'Over budget', 'home.left':'left',
     'home.rateMissing':'Exchange rate missing', 'home.budgetDual':'Budget in both currencies',
@@ -1822,6 +1851,8 @@ const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catB
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
 const TRASH_DAYS = 30;
 const TRASH_ARR = {tx: 'txs', sub: 'subs', income: 'incomes', ded: 'deductions', one: 'oneOffs'};
+/* the four pockets, declared before the first load: normalizeState reads it */
+const CIRC = ['main', 'reserve', 'entrusted', 'owed'];
 let S = loadState();
 let cur = 'home';                 // current screen
 let draft = null;                 // add-expense draft
@@ -2004,7 +2035,6 @@ function trashRestore(id, kind) {
    someone else · the previous month's leftover · pocket transfers ·
    categories over months · months/years chart · this month vs last
    ========================================================================= */
-const CIRC = ['main', 'reserve', 'entrusted'];
 const circName = c => t('circ.' + c);
 const catBudget = c => Number((S.catBudgets || {})[c]) || 0;
 const alertList = () => (Array.isArray(S.alertPct) && S.alertPct.length ? S.alertPct.slice().sort((a, b) => a - b) : [50, 80]);
@@ -2069,7 +2099,7 @@ function rolledIn(mkey) {
 }
 const reserveBal = () => (Number(S.reserve) || 0) + xferNet('reserve') + carryToReserve();
 const entrustedBal = () => (Number(S.entrusted) || 0) + xferNet('entrusted');
-const owedBal = () => Number(S.owed) || 0;
+const owedBal = () => (Number(S.owed) || 0) + xferNet('owed');
 /* what is still in the main pocket this month: the budget, less what he spent,
    less what he moved out of it, plus what he moved back in */
 const mainAvail = mkey => budgetFor(mkey) - monthSpentOf(mkey) - mainMoved(mkey);
@@ -2115,6 +2145,48 @@ function pocketsCard(spent, budget, pct) {
     '<button class="sec-link tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
     '<div class="circles">' + cards.join('') + '</div>' + line + '</div>';
 }
+/* ---------- the full screen behind the pockets card: item 57 ---------- */
+function pocketRow(code, value, pct, color, hint) {
+  return '<div class="pocket">' +
+    '<div class="pk-top"><span class="pk-dot" style="background:' + color + '"></span>' +
+      '<span class="pk-name">' + esc(circName(code)) + '</span>' +
+      '<button class="pill tap pk-btn" data-xfer="' + code + '">' + ICON.repeat + esc(t('pockets.xfer')) + '</button></div>' +
+    '<div class="pk-val num"><span dir="ltr">' + fmt(value) + '</span> <small>' + esc(t('c.egp')) + '</small></div>' +
+    '<div class="pk-hint">' + esc(hint) + '</div>' +
+    (pct > 0 && pct < 1 ? '<div class="pk-bar"><i style="width:' + Math.max(3, Math.round(pct * 100)) + '%;background:' + color + '"></i></div>' : '') +
+    '</div>';
+}
+function pocketsView() {
+  const mkey = nowKey(), spent = monthSpent(), budget = budgetFor(mkey);
+  const pct = budget > 0 ? spent / budget : 0;
+  const mainVal = budget > 0 ? budget : spent;
+  const rows = pocketRow('main', mainVal, budget > 0 ? pct : 0, 'var(--accent)', t('pockets.mainHint')) +
+    pocketRow('reserve', reserveBal(), 0, '#7FD1FF', t('pockets.reserveHint')) +
+    pocketRow('entrusted', entrustedBal(), 0, '#C9A6FF', t('pockets.entrustedHint')) +
+    pocketRow('owed', owedBal(), 0, '#FFA6C9', t('pockets.owedHint'));
+  const list = xfersOf(mkey).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const rowsHtml = list.length
+    ? '<div class="card" style="padding:4px 16px">' + list.map(x =>
+        '<div class="sub row" style="padding:10px 0">' +
+          '<div class="ic" style="background:rgba(255,255,255,.05);border:1px solid var(--line)">' + ICON.repeat + '</div>' +
+          '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="font-size:13px">' +
+            esc(circName(x.from)) + (S.lang === 'ar' ? ' \u2190 ' : ' \u2192 ') + esc(circName(x.to)) + '</div>' +
+            '<div class="t2">' + esc(fullDate(x.date)) + '</div></div>' +
+          '<div class="amt num" style="font-size:13.5px">' + fmt(x.amount) + '</div>' +
+          '<button class="icon-btn dgr tap" data-delxfer="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
+        '</div>').join('') + '</div>'
+    : '<div class="card flat" style="padding:16px"><span class="muted" style="font-size:12px">' + esc(t('pockets.monthEmpty')) + '</span></div>';
+  return '<div class="card" style="padding:16px 18px">' +
+      '<div class="spread"><span class="eyebrow">' + esc(t('pockets.title')) + '</span>' +
+        '<span class="pill">' + ICON.wallet + esc(monthLabelShort(mkey)) + '</span></div>' +
+      '<p class="muted" style="font-size:11.8px;line-height:1.6;margin-top:8px">' + esc(t('pockets.sub')) + '</p>' +
+    '</div>' +
+    '<div class="sec"><div class="pockets">' + rows + '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('pockets.month')) + '</span>' +
+      (list.length ? '<span class="sec-link">' + list.length + '</span>' : '') + '</div>' + rowsHtml + '</div>' +
+    '<div class="screen-foot"></div>';
+}
+
 /* ---------- this month against the one before ---------- */
 function quickCompare() {
   const now = nowKey(), prev = prevMonthKey(now);
@@ -2434,7 +2506,9 @@ document.addEventListener('click', ev => {
   if (!el) return;
   const d = el.dataset;
   if (d.xfer) {
-    sheet = {type: 'xfer', from: 'main', to: 'reserve', amount: '', date: today()};
+    const from = CIRC.indexOf(d.xfer) >= 0 ? d.xfer : 'main';
+    const to = CIRC.filter(c => c !== from)[0] || 'reserve';
+    sheet = {type: 'xfer', from: from, to: to, amount: '', date: today()};
     renderSheet(); return;
   }
   if (d.xfrom || d.xto) {
@@ -2588,7 +2662,7 @@ function render() {
   if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
   $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView, chart: chartView, compare: compareView};
+  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
@@ -2600,6 +2674,7 @@ function renderTabbar() {
   $('#tabbar').innerHTML =
     tab('home', 'home', t('nav.home')) +
     tab('reports', 'chart', t('nav.reports')) +
+    tab('pockets', 'wallet', t('nav.pockets')) +
     (cur === 'add'
       ? '<button class="fab close" data-nav="home" aria-label="' + esc(t('c.close')) + '">' + ICON.close + '</button>'
       : '<button class="fab" data-nav="add" aria-label="' + esc(t('nav.add')) + '">' + ICON.plus + '</button>') +
