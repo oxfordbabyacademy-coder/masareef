@@ -3923,6 +3923,423 @@ function pdfDateStamp() {
   return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) +
     sign + p(Math.floor(a / 60)) + "'" + p(a % 60) + "'";
 }
+/* ---------- the shapes Arabic letters take, read off the standard ---------- */
+const AR_FORMS = {1569:[0xFE80,0,0,0],1570:[0xFE81,0xFE82,0,0],1571:[0xFE83,0xFE84,0,0],1572:[0xFE85,0xFE86,0,0],1573:[0xFE87,0xFE88,0,0],1574:[0xFE89,0xFE8A,0xFE8B,0xFE8C],1575:[0xFE8D,0xFE8E,0,0],1576:[0xFE8F,0xFE90,0xFE91,0xFE92],1577:[0xFE93,0xFE94,0,0],1578:[0xFE95,0xFE96,0xFE97,0xFE98],1579:[0xFE99,0xFE9A,0xFE9B,0xFE9C],1580:[0xFE9D,0xFE9E,0xFE9F,0xFEA0],1581:[0xFEA1,0xFEA2,0xFEA3,0xFEA4],1582:[0xFEA5,0xFEA6,0xFEA7,0xFEA8],1583:[0xFEA9,0xFEAA,0,0],1584:[0xFEAB,0xFEAC,0,0],1585:[0xFEAD,0xFEAE,0,0],1586:[0xFEAF,0xFEB0,0,0],1587:[0xFEB1,0xFEB2,0xFEB3,0xFEB4],1588:[0xFEB5,0xFEB6,0xFEB7,0xFEB8],1589:[0xFEB9,0xFEBA,0xFEBB,0xFEBC],1590:[0xFEBD,0xFEBE,0xFEBF,0xFEC0],1591:[0xFEC1,0xFEC2,0xFEC3,0xFEC4],1592:[0xFEC5,0xFEC6,0xFEC7,0xFEC8],1593:[0xFEC9,0xFECA,0xFECB,0xFECC],1594:[0xFECD,0xFECE,0xFECF,0xFED0],1601:[0xFED1,0xFED2,0xFED3,0xFED4],1602:[0xFED5,0xFED6,0xFED7,0xFED8],1603:[0xFED9,0xFEDA,0xFEDB,0xFEDC],1604:[0xFEDD,0xFEDE,0xFEDF,0xFEE0],1605:[0xFEE1,0xFEE2,0xFEE3,0xFEE4],1606:[0xFEE5,0xFEE6,0xFEE7,0xFEE8],1607:[0xFEE9,0xFEEA,0xFEEB,0xFEEC],1608:[0xFEED,0xFEEE,0,0],1609:[0xFEEF,0xFEF0,0,0],1610:[0xFEF1,0xFEF2,0xFEF3,0xFEF4]};
+const AR_DUAL = [0x0626,0x0628,0x062A,0x062B,0x062C,0x062D,0x062E,0x0633,0x0634,0x0635,0x0636,0x0637,0x0638,0x0639,0x063A,0x0641,0x0642,0x0643,0x0644,0x0645,0x0646,0x0647,0x064A];
+const AR_RIGHT = [0x0622,0x0623,0x0624,0x0625,0x0627,0x0629,0x062F,0x0630,0x0631,0x0632,0x0648,0x0649];
+const AR_LAM_ALEF = {0x0622:{i:0xFEF5,f:0xFEF6},0x0623:{i:0xFEF7,f:0xFEF8},0x0625:{i:0xFEF9,f:0xFEFA},0x0627:{i:0xFEFB,f:0xFEFC}};
+
+/* ============================================================================
+   item 59: the monthly report as real text.
+   The page is drawn through the same drawPdfPage, but through a PDF text and
+   vector backend instead of a canvas, with an Arabic font embedded in the file.
+   ============================================================================ */
+const PDF_FACES = [
+  {id: 'F1', grp: 'ar', weight: 400, file: 'fonts/report-ar.ttf'},
+  {id: 'F2', grp: 'ar', weight: 600, file: 'fonts/report-ar-sb.ttf'},
+  {id: 'F3', grp: 'ar', weight: 700, file: 'fonts/report-ar-b.ttf'},
+  {id: 'F4', grp: 'lat', weight: 400, file: 'fonts/report-lat.ttf'},
+  {id: 'F5', grp: 'lat', weight: 700, file: 'fonts/report-lat-b.ttf'}
+];
+const AR_TRANS = (function () {
+  const s = new Set();
+  for (let c = 0x064B; c <= 0x065F; c++) s.add(c);
+  s.add(0x0670);
+  for (let c = 0x06D6; c <= 0x06ED; c++) s.add(c);
+  s.add(0x0653); s.add(0x0654); s.add(0x0655);
+  return s;
+})();
+const AR_DUAL_SET = new Set(AR_DUAL), AR_RIGHT_SET = new Set(AR_RIGHT);
+const isArCp = cp => (cp >= 0x0600 && cp <= 0x06FF) || (cp >= 0x0750 && cp <= 0x077F) ||
+  (cp >= 0x08A0 && cp <= 0x08FF) || (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+const isLatCp = cp => (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A) || (cp >= 0xC0 && cp <= 0x24F);
+const isNumCp = cp => (cp >= 0x30 && cp <= 0x39) || (cp >= 0x0660 && cp <= 0x0669) || (cp >= 0x06F0 && cp <= 0x06F9) || cp === 0x25;
+
+/* Arabic joining: each letter becomes the shape it takes between its neighbours */
+function arShape(cps) {
+  const out = [], n = cps.length;
+  const back = i => { for (let j = i; j >= 0; j--) if (!AR_TRANS.has(cps[j])) return j; return -1; };
+  const fwd = i => { for (let j = i; j < n; j++) if (!AR_TRANS.has(cps[j])) return j; return -1; };
+  for (let i = 0; i < n; i++) {
+    const cp = cps[i];
+    if (AR_TRANS.has(cp) || !AR_FORMS[cp]) { out.push({cp: cp, ch: String.fromCodePoint(cp), li: i}); continue; }
+    const pj = back(i - 1), nj = fwd(i + 1);
+    const prev = pj >= 0 ? cps[pj] : 0, nx = nj >= 0 ? cps[nj] : 0;
+    const joinPrev = AR_DUAL_SET.has(prev);
+    if (cp === 0x0644 && AR_LAM_ALEF[nx]) {
+      const L = AR_LAM_ALEF[nx];
+      out.push({cp: joinPrev ? L.f : L.i, ch: String.fromCodePoint(nx) + String.fromCodePoint(cp), li: i});
+      i = nj;
+      continue;
+    }
+    const joinNext = AR_DUAL_SET.has(cp) && (AR_DUAL_SET.has(nx) || AR_RIGHT_SET.has(nx));
+    const f = AR_FORMS[cp];
+    const form = joinPrev && joinNext ? f[3] : joinPrev ? f[1] : joinNext ? f[2] : f[0];
+    out.push({cp: form || cp, ch: String.fromCodePoint(cp), li: i});
+  }
+  return out;
+}
+/* split a line into runs and put them in the order the eye reads them */
+function pdfRuns(str, baseRTL) {
+  const cps = Array.from(String(str), ch => ch.codePointAt(0));
+  const items = arShape(cps).map((o, i) => {
+    const c = AR_TRANS.has(o.cp) ? 'm' : isArCp(o.cp) ? 'R' : isLatCp(o.cp) ? 'L' : isNumCp(o.cp) ? 'N' : 'w';
+    return {cp: o.cp, ch: o.ch, li: o.li, cls: c};
+  });
+  /* a space or a punctuation mark belongs to the language around it */
+  const base = baseRTL ? 'R' : 'L';
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].cls !== 'w' && items[i].cls !== 'm') continue;
+    let j = i;
+    while (j < items.length && (items[j].cls === 'w' || items[j].cls === 'm')) j++;
+    const before = i > 0 ? (items[i - 1].cls === 'N' ? 'L' : items[i - 1].cls) : null;
+    const after = j < items.length ? (items[j].cls === 'N' ? 'L' : items[j].cls) : null;
+    const pick = (before && before === after) ? before : base;
+    for (let k = i; k < j; k++) if (items[k].cls === 'w') items[k].cls = pick;
+    i = j - 1;
+  }
+  const runs = [];
+  items.forEach(it => {
+    const v = it.cls === 'R' ? 'R' : 'L';
+    const last = runs[runs.length - 1];
+    if (last && last.v === v) last.items.push(it); else runs.push({v: v, items: [it]});
+  });
+  const seq = [];
+  if (baseRTL) {
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const r = runs[i];
+      if (r.v === 'R') r.items.slice().reverse().forEach(x => seq.push(x)); else r.items.forEach(x => seq.push(x));
+    }
+  } else {
+    runs.forEach(r => {
+      if (r.v === 'R') r.items.slice().reverse().forEach(x => seq.push(x)); else r.items.forEach(x => seq.push(x));
+    });
+  }
+  return seq;
+}
+function pdfPickFace(cp, weight, faces) {
+  const grp = isArCp(cp) ? 'ar' : 'lat';
+  const list = faces.filter(f => f.grp === grp).sort((a, b) => a.weight - b.weight);
+  let pick = list[0];
+  list.forEach(f => { if (weight >= f.weight) pick = f; });
+  return pick;
+}
+/* the font file, read here: the metrics and the character map are all the page needs */
+function pdfParseFont(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const tagAt = o => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  const nT = dv.getUint16(4);
+  const tab = {};
+  for (let i = 0; i < nT; i++) {
+    const o = 12 + i * 16;
+    tab[tagAt(o)] = {off: dv.getUint32(o + 8), len: dv.getUint32(o + 12)};
+  }
+  const headO = tab.head.off, hheaO = tab.hhea.off, maxpO = tab.maxp.off, hmtxO = tab.hmtx.off;
+  const upem = dv.getUint16(headO + 18);
+  const numGlyphs = dv.getUint16(maxpO + 4);
+  const numH = dv.getUint16(hheaO + 34);
+  const asc = dv.getInt16(hheaO + 4), desc = dv.getInt16(hheaO + 6);
+  const bbox = [dv.getInt16(headO + 36), dv.getInt16(headO + 38), dv.getInt16(headO + 40), dv.getInt16(headO + 42)];
+  const widths = new Float64Array(numGlyphs);
+  for (let g = 0; g < numGlyphs; g++) widths[g] = dv.getUint16(hmtxO + Math.min(g, numH - 1) * 4);
+  const cmap = new Map();
+  const cO = tab.cmap.off, nSub = dv.getUint16(cO + 2);
+  let best = -1, bestScore = -1;
+  for (let i = 0; i < nSub; i++) {
+    const o = cO + 4 + i * 8;
+    const pid = dv.getUint16(o), eid = dv.getUint16(o + 2), off = cO + dv.getUint32(o + 4);
+    const fmt = dv.getUint16(off);
+    const score = (pid === 3 && eid === 1) ? 3 : (pid === 0 ? 2 : (pid === 3 ? 1 : 0));
+    if ((fmt === 4 || fmt === 12) && score > bestScore) { bestScore = score; best = off; }
+  }
+  if (best < 0) throw new Error('no cmap');
+  const fmt = dv.getUint16(best);
+  if (fmt === 4) {
+    const segX2 = dv.getUint16(best + 6), seg = segX2 / 2;
+    const endO = best + 14, startO = endO + segX2 + 2, deltaO = startO + segX2, rangeO = deltaO + segX2;
+    for (let s = 0; s < seg; s++) {
+      const end = dv.getUint16(endO + s * 2), start = dv.getUint16(startO + s * 2);
+      const delta = dv.getInt16(deltaO + s * 2), ro = dv.getUint16(rangeO + s * 2);
+      if (start === 0xFFFF) continue;
+      for (let c = start; c <= end && c !== 0xFFFF; c++) {
+        let g;
+        if (ro === 0) g = (c + delta) & 0xFFFF;
+        else {
+          const gi = rangeO + s * 2 + ro + (c - start) * 2;
+          if (gi + 1 >= u8.length) continue;
+          g = dv.getUint16(gi);
+          if (g) g = (g + delta) & 0xFFFF;
+        }
+        if (g) cmap.set(c, g);
+      }
+    }
+  } else {
+    const n = dv.getUint32(best + 12);
+    for (let i = 0; i < n; i++) {
+      const o = best + 16 + i * 12;
+      const s = dv.getUint32(o), e = dv.getUint32(o + 4), g0 = dv.getUint32(o + 8);
+      for (let c = s; c <= e; c++) cmap.set(c, g0 + (c - s));
+    }
+  }
+  return {upem: upem, numGlyphs: numGlyphs, asc: asc, desc: desc, bbox: bbox, widths: widths, cmap: cmap,
+    bytes: u8, name: 'Masareef' + Math.round(upem)};
+}
+const pdfFaceCache = {};
+function pdfLoadFaces() {
+  return Promise.all(PDF_FACES.map(f => {
+    if (!pdfFaceCache[f.file]) {
+      pdfFaceCache[f.file] = fetch(f.file, {cache: 'force-cache'}).then(r => {
+        if (!r.ok) throw new Error('font ' + f.file);
+        return r.arrayBuffer();
+      }).then(b => pdfParseFont(b));
+    }
+    return pdfFaceCache[f.file].then(font => Object.assign({}, f, {font: font}));
+  }));
+}
+/* a canvas-shaped surface that writes PDF operators instead of pixels */
+function PdfPage(faces, baseRTL) {
+  this.faces = faces;
+  this.rtl = baseRTL;
+  this.ops = [];
+  this._fillRGB = [0, 0, 0];
+  this._strokeRGB = [0, 0, 0];
+  this.lw = 1;
+  this.path = [];
+  this.used = new Map();       /* face id -> Map(gid -> chars) */
+  this._size = 10;
+  this._weight = 400;
+  this._align = 'left';
+  this._dir = baseRTL ? 'rtl' : 'ltr';
+  this._tx = 0; this._ty = 0;
+}
+PdfPage.prototype.reset = function () { this.ops = []; this.path = []; };
+Object.defineProperty(PdfPage.prototype, 'font', {
+  get() { return this._weight + ' ' + this._size + 'px'; },
+  set(v) {
+    const m = /(\d+)\s+([\d.]+)px/.exec(String(v));
+    if (m) { this._weight = parseInt(m[1], 10); this._size = parseFloat(m[2]); }
+  }
+});
+Object.defineProperty(PdfPage.prototype, 'textAlign', {get() { return this._align; }, set(v) { this._align = v; }});
+Object.defineProperty(PdfPage.prototype, 'direction', {get() { return this._dir; }, set(v) { this._dir = v; }});
+PdfPage.prototype.textBaseline = 'alphabetic';
+Object.defineProperty(PdfPage.prototype, 'fillStyle', {
+  get() { return this._fs || '#000000'; }, set(v) { this._fs = v; this._fillRGB = pdfRGB(v); }
+});
+Object.defineProperty(PdfPage.prototype, 'strokeStyle', {
+  get() { return this._ss || '#000000'; }, set(v) { this._ss = v; this._strokeRGB = pdfRGB(v); }
+});
+Object.defineProperty(PdfPage.prototype, 'lineWidth', {get() { return this.lw; }, set(v) { this.lw = Number(v) || 1; }});
+PdfPage.prototype.beginPath = function () { this.path = []; };
+PdfPage.prototype.closePath = function () { if (this.path.length) this.path.push('h'); };
+PdfPage.prototype.moveTo = function (x, y) { this.path.push(pdfN(x) + ' ' + pdfN(PDF_H - y) + ' m'); this._px = x; this._py = y; };
+PdfPage.prototype.lineTo = function (x, y) { this.path.push(pdfN(x) + ' ' + pdfN(PDF_H - y) + ' l'); this._px = x; this._py = y; };
+PdfPage.prototype.arcTo = function (x1, y1, x2, y2, r) {
+  const x0 = this._px || 0, y0 = this._py || 0;
+  const d1 = Math.hypot(x0 - x1, y0 - y1), d2 = Math.hypot(x2 - x1, y2 - y1);
+  if (!d1 || !d2) { this.lineTo(x1, y1); return; }
+  const rr = Math.min(r, d1, d2);
+  const t1 = [x1 + (x0 - x1) * rr / d1, y1 + (y0 - y1) * rr / d1];
+  const t2 = [x1 + (x2 - x1) * rr / d2, y1 + (y2 - y1) * rr / d2];
+  const k = 0.5523;
+  const c1 = [t1[0] + (x1 - t1[0]) * k, t1[1] + (y1 - t1[1]) * k];
+  const c2 = [t2[0] + (x1 - t2[0]) * k, t2[1] + (y1 - t2[1]) * k];
+  this.path.push(pdfN(c1[0]) + ' ' + pdfN(PDF_H - c1[1]) + ' ' + pdfN(c2[0]) + ' ' + pdfN(PDF_H - c2[1]) + ' ' +
+    pdfN(t2[0]) + ' ' + pdfN(PDF_H - t2[1]) + ' c');
+  this._px = t2[0]; this._py = t2[1];
+};
+PdfPage.prototype.fill = function () {
+  if (!this.path.length) return;
+  this.ops.push(this.path.join('\n') + '\n' + pdfN(this._fillRGB[0]) + ' ' + pdfN(this._fillRGB[1]) + ' ' + pdfN(this._fillRGB[2]) + ' rg f');
+  this.path = [];
+};
+PdfPage.prototype.stroke = function () {
+  if (!this.path.length) return;
+  this.ops.push(this.path.join('\n') + '\n' + pdfN(this._strokeRGB[0]) + ' ' + pdfN(this._strokeRGB[1]) + ' ' + pdfN(this._strokeRGB[2]) +
+    ' RG ' + pdfN(this.lw) + ' w S');
+  this.path = [];
+};
+PdfPage.prototype.fillRect = function (x, y, w, h) {
+  this.ops.push(pdfN(x) + ' ' + pdfN(PDF_H - y - h) + ' ' + pdfN(w) + ' ' + pdfN(h) + ' re ' +
+    pdfN(this._fillRGB[0]) + ' ' + pdfN(this._fillRGB[1]) + ' ' + pdfN(this._fillRGB[2]) + ' rg f');
+};
+PdfPage.prototype._layout = function (str, size, weight) {
+  const seq = pdfRuns(str, this._dir === 'rtl');
+  const glyphs = [];
+  let x = 0;
+  seq.forEach(it => {
+    const face = pdfPickFace(it.cp, weight, this.faces);
+    let gid = face.font.cmap.get(it.cp);
+    if (gid == null) gid = 0;
+    const adv = (face.font.widths[gid] || 0) / face.font.upem * size;
+    glyphs.push({gid: gid, face: face, adv: adv, x: x, ch: it.ch, li: it.li});
+    x += adv;
+  });
+  return {glyphs: glyphs, width: x};
+};
+PdfPage.prototype.measureText = function (str) {
+  return {width: this._layout(String(str == null ? '' : str), this._size, this._weight).width};
+};
+PdfPage.prototype.fillText = function (str, x, y) {
+  const s = String(str == null ? '' : str);
+  if (!s) return;
+  const L = this._layout(s, this._size, this._weight);
+  if (!L.glyphs.length) return;
+  const x0 = this._align === 'right' ? x - L.width : this._align === 'center' ? x - L.width / 2 : x;
+  L.glyphs.forEach(g => { g.X = x0 + g.x; });
+  /* glyphs go down in the order the eye sees them, a whole word at a time, so a
+     reader that copies the file gets words and not a pile of loose letters */
+  const order = L.glyphs.slice().sort((a, b) => a.X - b.X || (a.hidden ? 1 : 0) - (b.hidden ? 1 : 0));
+  const out = ['BT'];
+  let cur = null;
+  const useFace = f => { if (cur !== f.id) { out.push('/' + f.id + ' ' + pdfN(this._size) + ' Tf'); cur = f.id; } };
+  const at = gx => out.push('1 0 0 1 ' + pdfN(gx) + ' ' + pdfN(PDF_H - y) + ' Tm');
+  let i = 0;
+  while (i < order.length) {
+    const g = order[i];
+    useFace(g.face);
+    at(g.X);
+    let hex = '', runX = g.X, j = i;
+    while (j < order.length && order[j].face.id === cur && Math.abs(order[j].X - runX) < 0.02) {
+      hex += order[j].gid.toString(16).toUpperCase().padStart(4, '0');
+      runX += order[j].adv;
+      this._note(order[j]);
+      j++;
+    }
+    out.push('<' + hex + '> Tj');
+    i = j;
+  }
+  out.push('ET');
+  const visTxt = order.map(g => g.ch).join('');
+  this.ops.push('/Span << /ActualText <FEFF' + pdfUtf16Hex(visTxt) + '> >> BDC\n' +
+    pdfN(this._fillRGB[0]) + ' ' + pdfN(this._fillRGB[1]) + ' ' + pdfN(this._fillRGB[2]) + ' rg\n' +
+    out.join('\n') + '\nEMC');
+};
+PdfPage.prototype._note = function (g) {
+  if (!this.used.has(g.face.id)) this.used.set(g.face.id, new Map());
+  const m = this.used.get(g.face.id);
+  if (!m.has(g.gid)) m.set(g.gid, g.ch);
+};
+function pdfRGB(v) {
+  const s = String(v || '#000000').replace('#', '');
+  const n = parseInt(s.length === 3 ? s.split('').map(c => c + c).join('') : s, 16) || 0;
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+function pdfN(v) {
+  const n = Math.round((Number(v) || 0) * 1000) / 1000;
+  return String(n);
+}
+function pdfUtf16Hex(s) {
+  let h = '';
+  for (const ch of String(s)) {
+    const c = ch.codePointAt(0);
+    if (c > 0xFFFF) {
+      const v = 0xD800 + ((c - 0x10000) >> 10), w = 0xDC00 + ((c - 0x10000) & 0x3FF);
+      h += v.toString(16).toUpperCase().padStart(4, '0') + w.toString(16).toUpperCase().padStart(4, '0');
+    } else h += c.toString(16).toUpperCase().padStart(4, '0');
+  }
+  return h || '0020';
+}
+async function pdfDeflate(bytes) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) { return null; }
+}
+/* one page of real text and vector drawing */
+async function buildTextPdf(m, mkey, faces) {
+  const page = new PdfPage(faces, S.lang === 'ar');
+  let used = 0;
+  for (let k = 1; k >= 0.68; k -= 0.04) {
+    page.reset();
+    used = drawPdfPage(page, m, k);
+    if (used <= PDF_H - 18) break;
+  }
+  const raw = page.ops.join('\n') + '\n';
+  const rawBytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) rawBytes[i] = raw.charCodeAt(i) & 0xFF;
+  const packed = await pdfDeflate(rawBytes);
+  const content = packed || rawBytes;
+
+  const parts = [];
+  let len = 0;
+  const put = u8 => { parts.push(u8); len += u8.length; };
+  const putStr = s => {
+    const a = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xFF;
+    put(a);
+  };
+  const offsets = {};
+  const obj = (n, body) => { offsets[n] = len; putStr(n + ' 0 obj\n' + body + '\nendobj\n'); };
+  putStr('%PDF-1.5\n');
+  put(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+  const faceOrder = PDF_FACES.filter(f => page.used.has(f.id)).map(f => faces.find(x => x.id === f.id));
+  let n = 4;
+  const fonts = faceOrder.map(f => ({face: f, type0: n++, cid: n++, desc: n++, file: n++, toUni: n++}));
+  const contentObj = n++, infoObj = n++;
+
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PDF_W.toFixed(2) + ' ' + PDF_H.toFixed(2) + '] ' +
+    '/Resources << /Font << ' + fonts.map(f => '/' + f.face.id + ' ' + f.type0 + ' 0 R').join(' ') +
+    ' >> /ProcSet [/PDF /Text] >> /Contents ' + contentObj + ' 0 R >>');
+
+  offsets[contentObj] = len;
+  putStr(contentObj + ' 0 obj\n<< /Length ' + content.length + (packed ? ' /Filter /FlateDecode' : '') + ' >>\nstream\n');
+  put(content);
+  putStr('\nendstream\nendobj\n');
+
+  for (const f of fonts) {
+    const font = f.face.font, usedMap = page.used.get(f.face.id);
+    const sc = 1000 / font.upem;
+    const bbox = font.bbox.map(v => Math.round(v * sc)).join(' ');
+    const widths = [];
+    usedMap.forEach((ch, gid) => widths.push(gid + ' [' + Math.round((font.widths[gid] || 0) * sc) + ']'));
+    const base = 'Masareef-' + f.face.id;
+    obj(f.type0, '<< /Type /Font /Subtype /Type0 /BaseFont /' + base + ' /Encoding /Identity-H ' +
+      '/DescendantFonts [' + f.cid + ' 0 R] /ToUnicode ' + f.toUni + ' 0 R >>');
+    obj(f.cid, '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /' + base +
+      ' /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> ' +
+      '/FontDescriptor ' + f.desc + ' 0 R /DW 0 /W [' + widths.join(' ') + '] /CIDToGIDMap /Identity >>');
+    obj(f.desc, '<< /Type /FontDescriptor /FontName /' + base + ' /Flags 4 /FontBBox [' + bbox + '] ' +
+      '/ItalicAngle 0 /Ascent ' + Math.round(font.asc * sc) + ' /Descent ' + Math.round(font.desc * sc) +
+      ' /CapHeight ' + Math.round(font.asc * 0.7 * sc) + ' /StemV 80 /FontFile2 ' + f.file + ' 0 R >>');
+    const zf = await pdfDeflate(font.bytes);
+    const fb = zf || font.bytes;
+    offsets[f.file] = len;
+    putStr(f.file + ' 0 obj\n<< /Length ' + fb.length + ' /Length1 ' + font.bytes.length +
+      (zf ? ' /Filter /FlateDecode' : '') + ' >>\nstream\n');
+    put(fb);
+    putStr('\nendstream\nendobj\n');
+    const entries = [];
+    usedMap.forEach((ch, gid) => entries.push('<' + gid.toString(16).toUpperCase().padStart(4, '0') + '> <' + pdfUtf16Hex(ch) + '>'));
+    let cm = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n' +
+      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n' +
+      '/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n' +
+      '1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n';
+    for (let i = 0; i < entries.length; i += 100) {
+      const chunk = entries.slice(i, i + 100);
+      cm += chunk.length + ' beginbfchar\n' + chunk.join('\n') + '\nendbfchar\n';
+    }
+    cm += 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+    offsets[f.toUni] = len;
+    putStr(f.toUni + ' 0 obj\n<< /Length ' + cm.length + ' >>\nstream\n' + cm + '\nendstream\nendobj\n');
+  }
+  obj(infoObj, '<< /Title ' + pdfHexString(t('pdf.fileTitle', {m: monthLabel(mkey)})) + ' /Creator ' +
+    pdfHexString('masareef') + ' /Producer ' + pdfHexString('masareef') +
+    ' /CreationDate (D:' + pdfDateStamp() + ') >>');
+  const xrefAt = len;
+  putStr('xref\n0 ' + n + '\n0000000000 65535 f \n');
+  for (let i = 1; i < n; i++) putStr(String(offsets[i] || 0).padStart(10, '0') + ' 00000 n \n');
+  putStr('trailer\n<< /Size ' + n + ' /Root 1 0 R /Info ' + infoObj + ' 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF\n');
+  const out = new Uint8Array(len);
+  let p = 0;
+  parts.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+}
+
 function jpegBytes(dataUrl) {
   const i = String(dataUrl).indexOf(',');
   if (i < 0) return null;
@@ -3968,7 +4385,7 @@ function buildPdfFile(jpeg, wpx, hpx, title) {
   parts.forEach(a => { out.set(a, p); p += a.length; });
   return out;
 }
-function buildMonthPdf(mkey) {
+function buildImagePdf(mkey) {
   const m = monthModel(mkey);
   const c = document.createElement('canvas');
   c.width = PDF_PX;
@@ -3989,9 +4406,21 @@ function buildMonthPdf(mkey) {
   if (!jpeg) return null;
   return buildPdfFile(jpeg, c.width, c.height, t('pdf.fileTitle', {m: monthLabel(mkey)}));
 }
-function saveMonthPdf(mkey) {
+/* the report is real text: the same page drawn through PDF text and vector
+   operators with the font inside the file. If the font cannot be read the page
+   still comes out, as the picture it used to be */
+async function buildMonthPdf(mkey) {
+  const m = monthModel(mkey);
   try {
-    const bytes = buildMonthPdf(mkey);
+    const faces = await pdfLoadFaces();
+    const bytes = await buildTextPdf(m, mkey, faces);
+    if (bytes && bytes.length) return bytes;
+  } catch (e) {}
+  return buildImagePdf(mkey);
+}
+async function saveMonthPdf(mkey) {
+  try {
+    const bytes = await buildMonthPdf(mkey);
     if (!bytes) { toast(t('pdf.fail')); return; }
     if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), 'masareef-' + mkey + '.pdf')) { toast(t('pdf.fail')); return; }
     S.pdfs = Object.assign({}, S.pdfs || {}, {[mkey]: today()});
@@ -4759,6 +5188,9 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
 }
 purgeTrash();
 render();
+/* the report fonts are read once, at the start, so the tap that makes the PDF
+   still counts as a tap when the file is handed to the phone */
+if (location.protocol === 'http:' || location.protocol === 'https:') pdfLoadFaces().catch(() => {});
 loadThumbs();
 /* item 50: the lock comes up on open, and again after two minutes away */
 if (S.lock && S.lock.on) { locked = true; renderLock(); }
