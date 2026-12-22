@@ -6,9 +6,6 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-[functions."rates-daily"]
-  schedule = "@daily"
-
 # the functions answer per request and must never be cached anywhere
 [[headers]]
   for = "/.netlify/functions/*"
