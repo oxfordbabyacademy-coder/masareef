@@ -2616,6 +2616,7 @@ function txRow(x, opts) {
   /* what this entry takes out of the month's net income, on the same net the app already uses */
   const share = incomeShare(toEGP(x.amount, x.cur), monthKey(x.date));
   const shareEl = share ? '<div class="sh">' + esc(t('tx.share', {p: share})) + '</div>' : '';
+  const th = photoThumbs[x.id];
   const right = (opts && opts.manage)
     ? '<div class="amt-col"><span class="amt num" style="font-size:13px;font-weight:600;color:var(--muted);min-width:56px;text-align:end">' + fmt(x.amount) + ' <small style="font-size:9.5px;color:var(--dim)">' + esc(curLabel(x.cur)) + '</small></span>' + shareEl + '</div>' +
       '<div class="row" style="gap:6px"><button class="icon-btn tap" data-edit="' + x.id + '" aria-label="' + esc(t('c.edit')) + '">' + ICON.edit + '</button>' +
