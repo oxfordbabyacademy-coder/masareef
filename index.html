@@ -472,6 +472,32 @@ b,strong{font-weight:650}
 /* ---------- backup ---------- */
 .bk-body{font-size:11.8px;color:var(--muted);line-height:1.6}
 .file-hide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;inset-inline-start:-9999px}
+/* ---------- batch 5: nudge, instalments, voice ---------- */
+.nudge-card{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:start;padding:14px 16px}
+.nudge-ic{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.nudge-ic svg{width:18px;height:18px}
+.nudge-txt b{font-size:13.5px}
+.nudge-txt p{margin-top:3px;color:var(--muted);font-size:11.5px;line-height:1.5}
+.nudge-acts{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inst-card{padding:14px 16px}
+.inst-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inst-head b{font-size:13.5px}
+.inst-head .sum{font-size:12px;color:var(--accent);font-weight:600}
+.inst-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.inst-row .nm{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inst-row .am{color:var(--muted);flex:0 0 auto}
+.inst-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;border-top:1px solid var(--line);padding-top:9px}
+.inst-note{color:var(--dim);font-size:10.5px;line-height:1.5}
+.quiet-btn{display:inline-flex;align-items:center;background:none;border:1px solid var(--line);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;margin-top:2px}
+.mic-btn{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:8px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600}
+.mic-btn svg{width:16px;height:16px}
+.mic-btn.off{background:rgba(255,255,255,.05);color:var(--dim)}
+.voice-mic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:8px auto 0;background:var(--accent);color:var(--ink);box-shadow:0 12px 34px rgba(200,255,77,.26)}
+.voice-mic svg{width:38px;height:38px}
+.voice-mic.live{animation:vpulse 1.4s ease-in-out infinite}
+@keyframes vpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.8}}
+.voice-heard.err{border-color:rgba(255,107,107,.38);color:var(--danger)}
+.voice-heard{margin-top:14px;padding:11px 13px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;line-height:1.6;text-align:center;min-height:44px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -504,6 +530,7 @@ b,strong{font-weight:650}
 /* ---------- hand-drawn icon set (24×24, stroke) ---------- */
 const SVG = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '>' + d + '</svg>';
 const ICON = {
+  mic: SVG('<path d="M12 3.4a2.9 2.9 0 0 0-2.9 2.9v5.4a2.9 2.9 0 0 0 5.8 0V6.3A2.9 2.9 0 0 0 12 3.4Z"/><path d="M5.4 11.3a6.6 6.6 0 0 0 13.2 0"/><path d="M12 17.9v2.7"/>'),
   mark: SVG('<path d="M4 17.5v-4M9.3 17.5V8M14.6 17.5v-6M19.9 17.5V4.5" stroke-width="2.4"/>'),
   home: SVG('<path d="M3.8 10.6 12 4l8.2 6.6V19a1.6 1.6 0 0 1-1.6 1.6h-4.1v-6.3H9.5v6.3H5.4A1.6 1.6 0 0 1 3.8 19v-8.4Z"/>'),
   chart: SVG('<path d="M3.5 20.5h17"/><path d="M6.8 20.5v-6.2M12 20.5V5.5M17.2 20.5v-9.4" stroke-width="2"/>'),
@@ -731,6 +758,48 @@ const I18N = {
     'pdf.lineUnder':'فضل معاك {amt} ج.م من الميزانية.', 'pdf.lineOver':'تجاوزت الميزانية بـ {amt} ج.م.',
     'pdf.lineDaily':'متوسط الصرف في اليوم {amt} ج.م على {n} يوم.', 'pdf.lineNet':'صرفت {pct} من صافي دخل الشهر.',
     'pdf.lineBig':'أكبر عملية: {name} بـ {amt} ج.م يوم {d}.', 'pdf.lineNone':'الشهر ده من غير مصاريف مسجلة.',
+
+    /* --- batch 5: daily nudge, instalment warning, voice entry --- */
+    'nudge.title':'لسه مسجلتش مصاريف النهارده',
+    'nudge.body':'سجل أي مصروف صغير وهيرجع العد لوحده.',
+    'nudge.cta':'سجل مصروف',
+    'nudge.later':'بعدين',
+    'nudge.notifTitle':'مصاريف النهارده',
+    'nudge.notifBody':'لسه مسجلتش حاجة النهارده. دقيقة وتخلص.',
+    'nudge.secTitle':'التنبيهات',
+    'nudge.setTitle':'التنبيه اليومي',
+    'nudge.setHint':'يوصلك لو مسجلتش مصاريف النهارده',
+    'nudge.hour':'وقت التنبيه',
+    'nudge.on':'مفعّل', 'nudge.off':'مقفول',
+    'nudge.permTitle':'إشعارات الموبايل',
+    'nudge.permOn':'الإشعارات مسموحة',
+    'nudge.permAsk':'اسمح بالإشعارات',
+    'nudge.permDenied':'الإشعارات مقفولة من إعدادات المتصفح',
+    'nudge.permNo':'المتصفح ده مش بيدعم الإشعارات',
+    'nudge.note':'وإنت فاتح التطبيق، أو أول ما تفتحه بعد الوقت.',
+    'nudge.saved':'تم حفظ التنبيه',
+    'inst.title':'القسط اللي بينزل الشهر ده',
+    'inst.total':'الإجمالي {amt}',
+    'inst.body':'بيتخصم من صافي الدخل، مش مصروف.',
+    'inst.due':'بينزل مع المرتب بعد {n} يوم',
+    'inst.dueToday':'بينزل مع المرتب النهارده',
+    'inst.ok':'تمام',
+    'inst.notifTitle':'قسط الشهر',
+    'inst.notifBody':'بينزل الشهر ده {amt} ج.م',
+    'voice.title':'تسجيل بالكلام',
+    'voice.body':'قول المبلغ والبند، زي: خمسين جنيه بنزين.',
+    'voice.start':'ابدأ الكلام',
+    'voice.listening':'بتسمع…',
+    'voice.heard':'سمعت: {txt}',
+    'voice.noAmount':'مفهمتش المبلغ، اكتبه بإيدك',
+    'voice.noCat':'مفهمتش البند، اختاره بإيدك',
+    'voice.unsupported':'المتصفح ده مش بيدعم التسجيل بالكلام',
+    'voice.denied':'محتاج إذن الميكروفون',
+    'voice.nospeech':'مسمعتش حاجة، جرب تاني',
+    'voice.nonet':'التعرف على الكلام محتاج إنترنت',
+    'voice.failed':'مش عارف أسمع دلوقتي',
+    'voice.retry':'جرب تاني',
+    'voice.mic':'بالكلام'
   },
   en: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'Your money, in control',
@@ -898,6 +967,48 @@ const I18N = {
     'pdf.lineUnder':'{amt} EGP of the budget was left.', 'pdf.lineOver':'You went {amt} EGP over the budget.',
     'pdf.lineDaily':'About {amt} EGP a day across {n} days.', 'pdf.lineNet':'{pct} of the net income for the month went out.',
     'pdf.lineBig':'The biggest single expense was {amt} EGP on {d} ({name}).', 'pdf.lineNone':'No expenses recorded this month.',
+
+    /* --- batch 5: daily nudge, instalment warning, voice entry --- */
+    'nudge.title':'Nothing logged today yet',
+    'nudge.body':'Add any small expense and it clears itself.',
+    'nudge.cta':'Log an expense',
+    'nudge.later':'Later',
+    'nudge.notifTitle':'Today\u2019s expenses',
+    'nudge.notifBody':'Nothing logged today. Takes a minute.',
+    'nudge.secTitle':'Notifications',
+    'nudge.setTitle':'Daily nudge',
+    'nudge.setHint':'Reaches you when nothing is logged today',
+    'nudge.hour':'Nudge time',
+    'nudge.on':'On', 'nudge.off':'Off',
+    'nudge.permTitle':'Phone notifications',
+    'nudge.permOn':'Notifications allowed',
+    'nudge.permAsk':'Allow notifications',
+    'nudge.permDenied':'Notifications are blocked in the browser settings',
+    'nudge.permNo':'This browser does not support notifications',
+    'nudge.note':'While the app is open, or next time you open it after that hour.',
+    'nudge.saved':'Nudge saved',
+    'inst.title':'Instalments falling this month',
+    'inst.total':'Total {amt}',
+    'inst.body':'Taken off the net income, not spending.',
+    'inst.due':'Comes with the salary in {n} days',
+    'inst.dueToday':'Comes with the salary today',
+    'inst.ok':'Got it',
+    'inst.notifTitle':'This month\u2019s instalment',
+    'inst.notifBody':'falls this month: {amt} EGP',
+    'voice.title':'Log by voice',
+    'voice.body':'Say the amount and the category, like: fifty pounds fuel.',
+    'voice.start':'Start talking',
+    'voice.listening':'Listening\u2026',
+    'voice.heard':'Heard: {txt}',
+    'voice.noAmount':'I could not catch the amount, type it in',
+    'voice.noCat':'I could not catch the category, pick it',
+    'voice.unsupported':'This browser does not support voice entry',
+    'voice.denied':'Microphone permission is needed',
+    'voice.nospeech':'Nothing heard, try again',
+    'voice.nonet':'Speech recognition needs a connection',
+    'voice.failed':'Could not listen right now',
+    'voice.retry':'Try again',
+    'voice.mic':'By voice'
   }
 };
 const t = (k, vars) => {
@@ -1319,7 +1430,8 @@ const STORE_KEY = 'masareef.v1';
 const CURRENCIES = ['EGP','USD','EUR','SAR','AED','GBP'];
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[],
-  seenHint:false, hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null};
+  seenHint:false, hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null,
+  nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
 const TRASH_DAYS = 30;
@@ -1424,7 +1536,18 @@ function normalizeState(p) {
         });
         return out;
       })(),
-      backupAt: /^\d{4}-\d{2}-\d{2}$/.test(String(p.backupAt || '')) ? String(p.backupAt) : null
+      backupAt: /^\d{4}-\d{2}-\d{2}$/.test(String(p.backupAt || '')) ? String(p.backupAt) : null,
+      nudge: (function () {
+        const n = (p.nudge && typeof p.nudge === 'object') ? p.nudge : {};
+        const h = Number(n.hour);
+        return {on: n.on !== false,
+          hour: (h >= 0 && h <= 23 && Math.floor(h) === h) ? h : 21,
+          last: /^\d{4}-\d{2}-\d{2}$/.test(String(n.last || '')) ? String(n.last) : null,
+          dismissed: /^\d{4}-\d{2}-\d{2}$/.test(String(n.dismissed || '')) ? String(n.dismissed) : null};
+      })(),
+      instSeen: (p.instSeen && typeof p.instSeen === 'object') ? Object.keys(p.instSeen)
+        .filter(k => /^\d{4}-\d{2}$/.test(k) && p.instSeen[k]).reduce((a, k) => { a[k] = true; return a; }, {}) : {},
+      instNotified: /^\d{4}-\d{2}$/.test(String(p.instNotified || '')) ? String(p.instNotified) : null
     };
 }
 function saveState() {
@@ -1627,10 +1750,275 @@ function homeView() {
     ? '<div class="card tx-list" style="padding:6px 16px">' + recent.map(x => txRow(x)).join('') + '</div>'
     : emptyState('wallet', t('home.emptyTitle'), t('home.emptyBody'), t('home.emptyCta'), 'add');
 
-  return hero + hint + lastMonthPdfStrip() +
+  return hero + instCard() + nudgeCard() + hint + lastMonthPdfStrip() +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('home.recent')) + '</span>' +
     (S.txs.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
     '</div>' + list + '</div><div class="screen-foot"></div>';
+}
+
+/* ---------- batch 5: daily nudge, instalment warning, voice entry ---------- */
+/* Item 52. The nudge is one a day, at the hour he picks, and only while nothing is
+   logged for today. A page with no server behind it cannot wake a closed app, so the
+   phone notification fires while the app is open and the card catches him on the next
+   open. Nothing here claims more than that. */
+function nudgeCfg() { return Object.assign({on: true, hour: 21, last: null}, S.nudge || {}); }
+function todayHasExpense() { return (S.txs || []).some(x => x.date === today()); }
+function nudgeDueCard() {
+  const n = nudgeCfg();
+  if (!n.on) return false;
+  if (todayHasExpense()) return false;
+  if (n.dismissed === today()) return false;
+  return new Date().getHours() >= n.hour;
+}
+function nudgeDue() { return nudgeDueCard() && nudgeCfg().last !== today(); }
+function nudgeCard() {
+  if (!nudgeDueCard()) return '';
+  return '<div class="sec" style="margin-top:2px"><div class="card nudge-card">' +
+    '<div class="nudge-ic">' + ICON.note + '</div>' +
+    '<div class="nudge-txt"><b>' + esc(t('nudge.title')) + '</b><p>' + esc(t('nudge.body')) + '</p></div>' +
+    '<div class="nudge-acts">' +
+      '<button class="pill acc tap" data-nav="add">' + esc(t('nudge.cta')) + '</button>' +
+      '<button class="quiet-btn tap" data-nudgedismiss="1">' + esc(t('nudge.later')) + '</button>' +
+    '</div></div></div>';
+}
+/* Item 54. Only the deductions that skip months are called instalments: a monthly one
+   already shows in the net every month, so warning about it every month is noise. */
+function instalmentsThisMonth() {
+  const mkey = nowKey();
+  return (S.deductions || [])
+    .filter(d => d && (DED_FREQS.includes(d.freq) ? d.freq : 'monthly') !== 'monthly' && dedActive(d, mkey))
+    .map(d => ({id: d.id, name: d.name, amount: Number(d.amount) || 0}));
+}
+function instCard() {
+  const list = instalmentsThisMonth();
+  if (!list.length) return '';
+  if ((S.instSeen || {})[nowKey()]) return '';
+  const total = list.reduce((a, d) => a + d.amount, 0);
+  const np = nextPayday();
+  const soon = np && np.days <= 3;
+  return '<div class="sec" style="margin-top:2px"><div class="card inst-card">' +
+    '<div class="inst-head"><b>' + esc(t('inst.title')) + '</b>' +
+      (list.length > 1 ? '<span class="sum num" dir="ltr">' + esc(t('inst.total', {amt: fmt(total)})) + '</span>' : '') + '</div>' +
+    list.map(d => '<div class="inst-row"><span class="nm">' + esc(d.name) + '</span>' +
+      '<span class="am num" dir="ltr">' + fmt(d.amount) + ' ' + esc(t('c.egp')) + '</span></div>').join('') +
+    (soon ? '<div class="inst-note" style="color:var(--accent);margin-top:7px">' +
+      esc(np.days <= 0 ? t('inst.dueToday') : t('inst.due', {n: np.days})) + '</div>' : '') +
+    '<div class="inst-foot"><span class="inst-note">' + esc(t('inst.body')) + '</span>' +
+      '<button class="link-btn tap" data-instdismiss="1">' + esc(t('inst.ok')) + '</button></div>' +
+    '</div></div>';
+}
+function notifState() {
+  try {
+    if (typeof Notification === 'undefined') return 'unsupported';
+    return Notification.permission;
+  } catch (e) { return 'unsupported'; }
+}
+function pushNotify(title, body, tag) {
+  if (notifState() !== 'granted') return false;
+  const opts = {body: body, tag: tag, dir: S.lang === 'ar' ? 'rtl' : 'ltr', lang: S.lang,
+    icon: 'icon-192.png', badge: 'icon-192.png'};
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready
+        .then(reg => { try { reg.showNotification(title, opts); } catch (e) {} })
+        .catch(() => { try { new Notification(title, opts); } catch (e) {} });
+      return true;
+    }
+  } catch (e) {}
+  try { new Notification(title, opts); return true; } catch (e) { return false; }
+}
+let nudgeTimer = null;
+function scheduleNudge() {
+  if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null; }
+  const n = nudgeCfg();
+  if (!n.on) return;
+  const now = new Date();
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), n.hour, 0, 0, 0);
+  const ms = at - now;
+  if (ms > 0 && ms < 12 * 3600 * 1000) {
+    nudgeTimer = setTimeout(() => { nudgeTimer = null; bootNudges(); if (cur === 'home') render(); }, ms + 500);
+  }
+}
+function bootNudges() {
+  try {
+    if (nudgeDue() && notifState() === 'granted') {
+      if (pushNotify(t('nudge.notifTitle'), t('nudge.notifBody'), 'daily-nudge')) {
+        S.nudge = Object.assign(nudgeCfg(), {last: today()});
+        saveState();
+        if (cur === 'home') render();
+      }
+    }
+    const list = instalmentsThisMonth();
+    const mkey = nowKey();
+    if (list.length && S.instNotified !== mkey && notifState() === 'granted') {
+      const body = list.length === 1
+        ? list[0].name + ' ' + t('inst.notifBody', {amt: fmt(list[0].amount)})
+        : t('inst.title') + ': ' + fmt(list.reduce((a, d) => a + d.amount, 0)) + ' ' + t('c.egp');
+      pushNotify(t('inst.notifTitle'), body, 'inst-' + mkey);
+      S.instNotified = mkey;
+      saveState();
+    }
+  } catch (e) {}
+  scheduleNudge();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') bootNudges();
+});
+/* Item 53. The browser's own speech recognition reads the sentence; the amount and the
+   category are pulled out of the text here, and the result lands on the normal add screen
+   with the numbers filled in, so nothing is saved until he presses save. */
+const VOICE_CATS = [
+  ['fuel', ['بنزين', 'سولار', 'وقود', 'gas', 'petrol', 'fuel', 'diesel']],
+  ['moto', ['موتوسيكل', 'موتوسكل', 'موتوسيكلات', 'moto', 'motorcycle']],
+  ['car', ['عربيه', 'سياره', 'غسيل عربيه', 'صيانه عربيه', 'car', 'wash']],
+  ['transport', ['مواصلات', 'تاكسي', 'اوبر', 'كريم', 'ميكروباص', 'اتوبيس', 'مترو', 'توك توك', 'توكتوك', 'سواق', 'taxi', 'uber', 'metro', 'bus']],
+  ['groceries', ['سوبرماركت', 'بقاله', 'خضار', 'فاكهه', 'لحمه', 'فراخ', 'سوق', 'جمعيه', 'groceries', 'supermarket']],
+  ['food', ['اكل', 'مطعم', 'فطار', 'فطور', 'غدا', 'غداء', 'عشا', 'عشاء', 'كشري', 'ساندوتش', 'ساندويتش', 'قهوه', 'كافيه', 'عصير', 'حلويات', 'دليفري', 'فينو', 'lunch', 'dinner', 'breakfast', 'coffee', 'food', 'restaurant', 'snack']],
+  ['bills', ['فاتوره', 'كهربا', 'كهرباء', 'غاز', 'مياه', 'انترنت', 'تليفون', 'موبايل', 'رصيد', 'bill', 'internet', 'phone', 'electricity', 'water']],
+  ['insurance', ['تامين', 'insurance']],
+  ['shopping', ['هدوم', 'ملابس', 'شنطه', 'جزمه', 'تسوق', 'شراء', 'لبس', 'shopping', 'clothes', 'shoes']],
+  ['health', ['دكتور', 'دوا', 'دواء', 'صيدليه', 'تحليل', 'كشف', 'مستشفي', 'علاج', 'pharmacy', 'doctor', 'medicine', 'clinic']],
+  ['fun', ['خروجه', 'سينما', 'لعبه', 'فسح', 'ترفيه', 'cinema', 'game', 'fun']],
+  ['other', ['هديه', 'gift']]
+];
+const VOICE_CUR = [['USD', ['دولار', 'dollar', 'dollars']], ['EUR', ['يورو', 'euro', 'euros']],
+  ['SAR', ['ريال', 'riyal', 'sar']], ['AED', ['درهم', 'dirham', 'aed']],
+  ['GBP', ['استرليني', 'جنيه استرليني', 'pound', 'pounds', 'sterling']]];
+const NUM_WORDS = {'واحد': 1, 'واحده': 1, 'اتنين': 2, 'اثنين': 2, 'تنين': 2, 'تلاته': 3, 'ثلاثه': 3, 'تلات': 3,
+  'اربعه': 4, 'اربع': 4, 'خمسه': 5, 'خمس': 5, 'سته': 6, 'ست': 6, 'سبعه': 7, 'سبع': 7, 'تمانيه': 8, 'ثمانيه': 8,
+  'تسعه': 9, 'تسع': 9, 'عشره': 10, 'عشر': 10, 'عشرين': 20, 'تلاتين': 30, 'ثلاثين': 30, 'اربعين': 40,
+  'خمسين': 50, 'ستين': 60, 'سبعين': 70, 'تمنين': 80, 'تمانين': 80, 'ثمانين': 80, 'تسعين': 90,
+  'ميه': 100, 'مايه': 100, 'مئه': 100, 'ميتين': 200, 'تلتميه': 300, 'تلاتميه': 300, 'اربعميه': 400,
+  'خمسميه': 500, 'ستميه': 600, 'سبعميه': 700, 'تمنميه': 800, 'ثمانميه': 800, 'تسعميه': 900,
+  'الف': 1000, 'الاف': 1000, 'الفين': 2000, 'الفان': 2000, 'مليون': 1000000, 'مليونين': 2000000,
+  'نص': 0.5, 'ربع': 0.25,
+  'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+  'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16,
+  'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+  'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90, 'hundred': 100, 'thousand': 1000,
+  'million': 1000000, 'half': 0.5, 'quarter': 0.25};
+function normSpeech(str) {
+  return String(str == null ? '' : str)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[،؛؟]/g, ' ')
+    .toLowerCase();
+}
+function parseSpokenAmount(normIn) {
+  /* digits and words are read in one pass, so "12 الف و 500" is 12500, not 12 */
+  const norm = normIn.replace(/(\d),\s*(\d{3})(?!\d)/g, '$1$2');
+  const tokens = norm.replace(/[^0-9a-z\u0600-\u06FF\s.]/g, ' ').split(/\s+/).filter(Boolean);
+  let total = 0, cur = 0, found = false;
+  tokens.forEach(tk0 => {
+    let tk = tk0.replace(/^[.]+|[.]+$/g, '');
+    let v = null;
+    if (/^\d+(\.\d{1,2})?$/.test(tk)) v = parseFloat(tk);
+    else {
+      if (!(tk in NUM_WORDS) && tk.length > 2 && tk.charAt(0) === 'و' && (tk.slice(1) in NUM_WORDS)) tk = tk.slice(1);
+      if (tk in NUM_WORDS) v = NUM_WORDS[tk];
+    }
+    if (v == null) return;
+    found = true;
+    if (v === 100) { cur = (cur || 1) * 100; }
+    else if (v >= 1000) { total += (cur || 1) * v; cur = 0; }
+    else { cur += v; }
+  });
+  const out = total + cur;
+  if (!found || !(out > 0) || out > 1000000) return null;
+  return Math.round(out * 100) / 100;
+}
+function parseSpokenCat(norm) {
+  const tokens = norm.replace(/[^0-9a-z\u0600-\u06FF\s.]/g, ' ').split(/\s+/).filter(Boolean);
+  for (let i = 0; i < VOICE_CATS.length; i++) {
+    const words = VOICE_CATS[i][1];
+    for (let j = 0; j < words.length; j++) {
+      const w = normSpeech(words[j]);
+      if (!w) continue;
+      const hit = (w.indexOf(' ') < 0 && w.length <= 3) ? tokens.indexOf(w) >= 0 : norm.indexOf(w) >= 0;
+      if (hit) return VOICE_CATS[i][0];
+    }
+  }
+  return null;
+}
+function parseSpokenCur(norm) {
+  for (let i = 0; i < VOICE_CUR.length; i++) {
+    const words = VOICE_CUR[i][1];
+    for (let j = 0; j < words.length; j++) {
+      const w = normSpeech(words[j]);
+      if (w && norm.indexOf(w) >= 0) return VOICE_CUR[i][0];
+    }
+  }
+  return 'EGP';
+}
+function parseSpokenExpense(text) {
+  const raw = String(text || '').trim();
+  const norm = normSpeech(raw);
+  return {amount: parseSpokenAmount(norm), cat: parseSpokenCat(norm), cur: parseSpokenCur(norm), text: raw};
+}
+function applyVoiceText(text) {
+  const r = parseSpokenExpense(text);
+  closeSheet();
+  if (!draft) draft = blankDraft();
+  if (r.amount != null) draft.amount = String(r.amount);
+  if (r.cat) draft.cat = r.cat;
+  if (r.cur && r.cur !== 'EGP') draft.cur = r.cur;
+  draft.note = (r.text || '').slice(0, 60);
+  go('add');
+  const parts = [];
+  if (r.text) parts.push(t('voice.heard', {txt: r.text}));
+  if (r.amount == null) parts.push(t('voice.noAmount'));
+  if (!r.cat) parts.push(t('voice.noCat'));
+  if (parts.length) toast(parts.join(' · '));
+}
+let voiceRecog = null;
+function voiceMsg(kind) {
+  return (kind === 'not-allowed' || kind === 'service-not-allowed') ? t('voice.denied')
+    : kind === 'network' ? t('voice.nonet')
+    : kind === 'no-speech' ? t('voice.nospeech') : t('voice.failed');
+}
+function voiceSupported() {
+  try { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); } catch (e) { return false; }
+}
+function stopVoice() {
+  if (voiceRecog) { try { voiceRecog.stop(); } catch (e) {} }
+}
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(t('voice.unsupported')); return; }
+  if (voiceRecog) { try { voiceRecog.abort(); } catch (e) {} voiceRecog = null; }
+  let rec;
+  try { rec = new SR(); } catch (e) { toast(t('voice.failed')); return; }
+  voiceRecog = rec;
+  rec.lang = S.lang === 'ar' ? 'ar-EG' : 'en-US';
+  rec.continuous = false;
+  rec.interimResults = false;
+  rec.maxAlternatives = 3;
+  sheet = {type: 'voice', state: 'live'};
+  renderSheet();
+  rec.onresult = ev => {
+    let said = '';
+    try { said = (ev.results[0][0] || {}).transcript || ''; } catch (e) {}
+    voiceRecog = null;
+    if (said.trim()) applyVoiceText(said);
+    else { closeSheet(); toast(t('voice.nospeech')); }
+  };
+  rec.onerror = ev => {
+    const kind = (ev && ev.error) || '';
+    voiceRecog = null;
+    /* the sheet stays open with the reason inside it: a flash and a toast loses him */
+    sheet = {type: 'voice', state: 'error', msg: voiceMsg(kind)};
+    renderSheet();
+  };
+  rec.onend = () => {
+    voiceRecog = null;
+    if (sheet && sheet.type === 'voice' && sheet.state === 'live') { sheet = {type: 'voice', state: 'idle'}; renderSheet(); }
+  };
+  try { rec.start(); } catch (e) { voiceRecog = null; closeSheet(); toast(t('voice.failed')); }
 }
 
 /* ---------- add / edit expense ---------- */
@@ -1661,6 +2049,7 @@ function addView() {
       '<div class="cur-pills" style="justify-content:center;margin-top:8px">' +
         CURRENCIES.map(c => '<button class="cur-pill tap' + ((d.cur || 'EGP') === c ? ' on' : '') + '" data-txcur="' + c + '">' + c + '</button>').join('') + '</div>' +
       '<div class="dim" id="catHint" style="font-size:11.5px;margin-top:6px">' + esc(editing ? t('add.editTitle') : (d.cat ? catName(d.cat) : t('add.pickCat'))) + '</div>' +
+      '<button class="mic-btn tap' + (voiceSupported() ? '' : ' off') + '" data-voice="1">' + ICON.mic + esc(t('voice.mic')) + '</button>' +
     '</div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('add.cat')) + '</span>' +
       (d.cat ? '<span class="sec-link" style="color:' + CAT_COLOR[d.cat] + '">' + esc(catName(d.cat)) + '</span>' : '') +
@@ -1986,6 +2375,7 @@ function rateRows() {
 }
 
 function settingsView() {
+  const nc = nudgeCfg();
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
   const manage = all.length
     ? '<div class="card manage-tx" style="padding:4px 16px">' + all.map(x => txRow(x, {manage: true})).join('') + '</div>'
@@ -2012,6 +2402,20 @@ function settingsView() {
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.currency')) + '</b><span>' + esc(t('set.currencyHint')) + '</span></div>' +
         '<span class="pill">' + ICON.lock + 'EGP</span></div>' +
     '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('nudge.secTitle')) + '</span></div>' +
+      '<div class="card" style="padding:4px 18px">' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('nudge.setTitle')) + '</b><span>' + esc(t('nudge.setHint')) + '</span></div>' +
+          '<button class="pill' + (nc.on ? ' acc' : '') + ' tap" data-nudgetoggle="1">' + esc(nc.on ? t('nudge.on') : t('nudge.off')) + '</button></div>' +
+        (nc.on ? '<div class="set-row"><div class="lbl"><b>' + esc(t('nudge.hour')) + '</b></div>' +
+          '<select id="nudgeHour" class="dim" style="margin-inline-start:auto;font-size:14px;color:var(--text);font-weight:600">' +
+          Array.from({length: 24}, (_, i) => i).map(h => '<option value="' + h + '"' + (h === nc.hour ? ' selected' : '') + '>' + (h < 10 ? '0' + h : h) + ':00</option>').join('') +
+          '</select></div>' : '') +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('nudge.permTitle')) + '</b><span>' + esc(t('nudge.note')) + '</span></div>' +
+          (notifState() === 'granted' ? '<span class="pill acc">' + esc(t('nudge.permOn')) + '</span>'
+            : notifState() === 'unsupported' ? '<span class="dim" style="font-size:11px">' + esc(t('nudge.permNo')) + '</span>'
+            : notifState() === 'denied' ? '<span class="dim" style="font-size:11px;color:var(--danger)">' + esc(t('nudge.permDenied')) + '</span>'
+            : '<button class="pill acc tap" data-nudgeperm="1">' + esc(t('nudge.permAsk')) + '</button>') + '</div>' +
+      '</div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.cur')) + '</span></div>' +
       '<div class="card" style="padding:4px 18px">' +
         '<div class="set-row" style="flex-direction:column;align-items:flex-start;gap:9px;padding:14px 0">' +
@@ -2689,6 +3093,19 @@ function renderSheet() {
       '<div style="display:grid;gap:9px;margin-top:14px">' +
         '<button class="btn ghost tap" data-close="1">' + esc(t('c.close')) + '</button>' +
       '</div></div>';
+  } else if (sheet.type === 'voice') {
+    const vst = sheet.state || 'idle';
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(t('voice.title')) + '</h3>' +
+      '<p class="sub">' + esc(t('voice.body')) + '</p>' +
+      '<button class="voice-mic' + (vst === 'live' ? ' live' : '') + ' tap" data-voicestart="1" aria-label="' + esc(t('voice.start')) + '">' + ICON.mic + '</button>' +
+      '<div class="voice-heard' + (vst === 'error' ? ' err' : '') + '">' +
+        esc(vst === 'live' ? t('voice.listening') : vst === 'error' ? (sheet.msg || t('voice.failed')) : t('voice.start')) + '</div>' +
+      '<div style="display:grid;gap:9px;margin-top:14px">' +
+        (vst === 'error' ? '<button class="btn tap" data-voicestart="1">' + ICON.mic + esc(t('voice.retry')) + '</button>' : '') +
+        '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+      '</div></div>';
   } else if (sheet.type === 'confirm') {
     inner = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<div class="grab"></div>' +
@@ -2838,7 +3255,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot][data-qmonth][data-qclear][data-pdf][data-pdfmonth]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot][data-qmonth][data-qclear][data-pdf][data-pdfmonth][data-nudgedismiss][data-nudgetoggle][data-nudgeperm][data-instdismiss][data-voice][data-voicestart]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -3115,6 +3532,28 @@ document.addEventListener('click', ev => {
     S.subs.push(sub);
     saveState(); closeSheet(); toast(t('to.sub')); render(); return;
   }
+  if (d.nudgedismiss) {
+    S.nudge = Object.assign(nudgeCfg(), {dismissed: today()}); saveState(); render(); return;
+  }
+  if (d.nudgetoggle) {
+    const n = nudgeCfg();
+    S.nudge = Object.assign(n, {on: !n.on, last: null}); saveState(); toast(t('nudge.saved')); scheduleNudge(); render(); return;
+  }
+  if (d.nudgeperm) {
+    if (notifState() === 'unsupported') { toast(t('nudge.permNo')); return; }
+    try {
+      Notification.requestPermission().then(p => {
+        toast(p === 'granted' ? t('nudge.permOn') : p === 'denied' ? t('nudge.permDenied') : t('nudge.permAsk'));
+        render();
+      }).catch(() => {});
+    } catch (e) { toast(t('nudge.permNo')); }
+    return;
+  }
+  if (d.instdismiss) {
+    S.instSeen = Object.assign({}, S.instSeen || {}, {[nowKey()]: true}); saveState(); render(); return;
+  }
+  if (d.voice) { startVoice(); return; }
+  if (d.voicestart) { if (sheet && sheet.state === 'live') stopVoice(); else startVoice(); return; }
   if (d.lang) { setLang(d.lang); return; }
   if (d.hint) { S.seenHint = true; saveState(); render(); return; }
   if (d.reset) {
@@ -3172,6 +3611,12 @@ document.addEventListener('change', ev => {
     el.value = '';
     return;
   }
+  if (el.id === 'nudgeHour') {
+    const h = parseInt(el.value, 10);
+    S.nudge = Object.assign(nudgeCfg(), {hour: clamp(isNaN(h) ? 21 : h, 0, 23), last: null});
+    saveState(); toast(t('nudge.saved')); scheduleNudge();
+    return;
+  }
   if (el.id.indexOf('rate-') === 0) {
     const code = el.id.slice(5);
     const v = parseFloat(el.value.replace(/,/g, ''));
@@ -3214,6 +3659,7 @@ document.addEventListener('visibilitychange', () => {
     locked = true; pinBuf = ''; pinErr = ''; renderLock();
   }
 });
+bootNudges();
 if (location.protocol === 'http:' || location.protocol === 'https:') setTimeout(maybeAutoFetchRates, 900);
 </script>
 </body>
