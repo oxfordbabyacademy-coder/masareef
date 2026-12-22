@@ -947,6 +947,9 @@ const I18N = {
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
     'pdf.rangeDay':'{a} {m} {y}',
     'pdf.customHead':'نطاق مخصص', 'pdf.factsRange':'أرقام المدّة', 'pdf.badRange':'تاريخ البداية بعد النهاية',
+    'pdf.emptyTitle':'مفيش داتا في المدى ده', 'pdf.emptyBody':'مفيش ولا عملية بين {a} و{b}، فمفيش تقرير يتطبع.',
+    'pdf.emptyBefore':'أقرب داتا قبله: {d}', 'pdf.emptyAfter':'أقرب داتا بعده: {d}', 'pdf.emptyNone':'مفيش ولا عملية خالص',
+    'pdf.emptyOk':'تمام',
     'pdf.lineTop':'أكبر فئة هي {cat} بنسبة {pct} من المصروف.',
     'pdf.lineUnder':'فضل معاك {amt} ج.م من الميزانية.', 'pdf.lineOver':'تجاوزت الميزانية بـ {amt} ج.م.',
     'pdf.lineDaily':'متوسط الصرف في اليوم {amt} ج.م على {n} يوم.', 'pdf.lineNet':'صرفت {pct} من صافي دخل الشهر.',
@@ -1237,6 +1240,9 @@ const I18N = {
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
     'pdf.rangeDay':'{a} {m} {y}',
     'pdf.customHead':'Custom range', 'pdf.factsRange':'Range figures', 'pdf.badRange':'The start date is after the end date',
+    'pdf.emptyTitle':'No entries in this range', 'pdf.emptyBody':'There is nothing between {a} and {b}, so there is no report to print.',
+    'pdf.emptyBefore':'Nearest entry before it: {d}', 'pdf.emptyAfter':'Nearest entry after it: {d}', 'pdf.emptyNone':'No entries at all yet',
+    'pdf.emptyOk':'OK',
     'pdf.lineTop':'The biggest category is {cat}, {pct} of the month.',
     'pdf.lineUnder':'{amt} EGP of the budget was left.', 'pdf.lineOver':'You went {amt} EGP over the budget.',
     'pdf.lineDaily':'About {amt} EGP a day across {n} days.', 'pdf.lineNet':'{pct} of the net income for the month went out.',
@@ -4549,10 +4555,33 @@ async function buildMonthPdf(mkey) {
   const end = pdfMonthEnd(mkey), now = today();
   return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
 }
+/* the nearest entries either side of a range that has none, so the refusal can point somewhere */
+function pdfNearestDates(from, to) {
+  let before = null, after = null;
+  S.txs.forEach(x => {
+    if (x.date < from && (!before || x.date > before)) before = x.date;
+    if (x.date > to && (!after || x.date < after)) after = x.date;
+  });
+  return {before: before, after: after};
+}
+/* a range with nothing in it prints nothing: it says so and points at the nearest data */
+function pdfRefuseEmpty(r) {
+  const near = pdfNearestDates(r.from, r.to);
+  const lines = [t('pdf.emptyBody', {a: fullDate(r.from), b: fullDate(r.to)})];
+  if (near.before || near.after) {
+    if (near.before) lines.push(t('pdf.emptyBefore', {d: fullDate(near.before)}));
+    if (near.after) lines.push(t('pdf.emptyAfter', {d: fullDate(near.after)}));
+  } else {
+    lines.push(t('pdf.emptyNone'));
+  }
+  sheet = {type: 'pdfempty', title: t('pdf.emptyTitle'), body: lines.join('\n')};
+  renderSheet();
+}
 /* the export as it stands: the month on the chip, or the two dates he set */
 async function savePdfNow() {
   const r = pdfRangeDates();
   if (!r.ok) { toast(t('pdf.badRange')); return; }
+  if (!S.txs.some(x => x.date >= r.from && x.date <= r.to)) { pdfRefuseEmpty(r); return; }
   try {
     const bytes = await buildPdfFor(r.from, r.to);
     if (!bytes) { toast(t('pdf.fail')); return; }
@@ -4800,6 +4829,14 @@ function renderSheet() {
         '<button class="btn tap" data-auth="submit">' + ICON.check + esc(authMode === 'signup' ? t('acc.create') : t('acc.signIn')) + '</button>' +
         '<button class="btn ghost tap" data-auth="mode">' + esc(authMode === 'signup' ? t('acc.haveAccount') : t('acc.noAccount')) + '</button>' +
         '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+      '</div></div>';
+  } else if (sheet.type === 'pdfempty') {
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(sheet.title) + '</h3>' +
+      '<p class="sub" style="white-space:pre-line">' + esc(sheet.body) + '</p>' +
+      '<div style="display:grid;gap:9px">' +
+        '<button class="btn tap" data-close="1">' + esc(t('pdf.emptyOk')) + '</button>' +
       '</div></div>';
   } else if (sheet.type === 'confirm') {
     inner = '<div class="sheet" role="dialog" aria-modal="true">' +
