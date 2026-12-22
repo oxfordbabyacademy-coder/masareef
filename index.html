@@ -2,8 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5e02edb0-94dd-4f18-a4f2-d45e4fe86717
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self' https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="theme-color" content="#07080A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -360,6 +363,73 @@ b,strong{font-weight:650}
 .screen-foot{height:8px}
 @media (max-width:359px){.big{font-size:40px}.amount-line .v{font-size:44px}.chips{gap:7px}.chip{font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- topbar: search entry ---------- */
+.topbar-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+/* the bar has to hold the mark, the search button and the month on a 390px screen:
+   the brand gives way first, then the tagline clips, and the bar never spills sideways */
+.topbar{gap:10px}
+.topbar .brand{min-width:0}
+.topbar .wordmark small{overflow:hidden;text-overflow:clip;max-width:100%}
+.topbar .month{padding:7px 9px;font-size:11.5px}
+.topbar-btn{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:0 0 auto;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);transition:transform .15s,color .2s,border-color .2s,background .2s}
+.topbar-btn svg{width:16px;height:16px;stroke-width:1.9}
+.topbar-btn:active{transform:scale(.92)}
+.topbar-btn.on{color:var(--accent);border-color:rgba(200,255,77,.35);background:var(--accent-soft)}
+
+/* ---------- search across old entries ---------- */
+.search-bar{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid var(--line-hi);
+  border-radius:var(--r-md);padding:11px 13px;transition:border-color .2s,background .2s}
+.search-bar:focus-within{border-color:rgba(200,255,77,.4);background:rgba(255,255,255,.06)}
+.search-bar>svg{width:17px;height:17px;color:var(--dim);flex:0 0 auto}
+.search-bar input{flex:1;min-width:0;font-size:14.5px;font-weight:500;color:var(--text);outline:none;background:none}
+.search-bar input::placeholder{color:var(--dim);font-weight:450}
+.search-clear{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.09);color:var(--muted)}
+.search-clear svg{width:11px;height:11px;stroke-width:2.4}
+.search-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:13px 4px 0;
+  font-size:11.5px;color:var(--dim);font-weight:500}
+.search-meta b{font-size:13px;color:var(--text);font-weight:680;font-variant-numeric:tabular-nums}
+.srow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);
+  width:100%;text-align:start;background:none;font-family:inherit;color:inherit;transition:opacity .15s}
+.srow:last-child{border-bottom:0}
+.srow:active{opacity:.65}
+.srow .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+.srow .ic svg{width:17px;height:17px;stroke-width:1.7}
+.srow .mid{flex:1;min-width:0}
+.srow .t1{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .t2{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .amt{font-size:14px;font-weight:680;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.srow .amt small{font-size:9.5px;color:var(--dim);font-weight:550;margin-inline-start:3px}
+.chip-lite{font-size:11px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap;transition:all .18s}
+.chip-lite.on{color:var(--accent);border-color:rgba(200,255,77,.42);background:var(--accent-soft)}
+.month-scroll{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.month-scroll::-webkit-scrollbar{display:none}
+
+/* ---------- monthly pdf ---------- */
+.pdf-card{padding:16px 16px 15px}
+.pdf-months{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.pdf-chip{font-size:11px;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pdf-chip.on{color:var(--accent);border-color:rgba(200,255,77,.45);background:var(--accent-soft)}
+.pdf-chip svg{width:11px;height:11px;stroke-width:2.6}
+.pdf-nudge{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:var(--r-md);
+  background:linear-gradient(140deg,rgba(200,255,77,.1),rgba(255,255,255,.02));border:1px solid rgba(200,255,77,.18);
+  text-align:start;font-family:inherit;color:inherit;transition:transform .15s}
+.pdf-nudge:active{transform:scale(.985)}
+.pdf-nudge .ic{width:34px;height:34px;border-radius:11px;background:rgba(200,255,77,.14);display:grid;
+  place-items:center;flex:0 0 auto;color:var(--accent)}
+.pdf-nudge .ic svg{width:17px;height:17px}
+.pdf-nudge b{display:block;font-size:12.8px;font-weight:650;margin-bottom:3px}
+.pdf-nudge p{font-size:11.3px;color:var(--muted);line-height:1.5}
+.pdf-nudge .chev{color:var(--dim);display:flex;align-items:center;align-self:center}
+.pdf-nudge .chev svg{width:14px;height:14px}
+
+/* ---------- backup ---------- */
+.bk-body{font-size:11.8px;color:var(--muted);line-height:1.6}
+.file-hide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;inset-inline-start:-9999px}
 </style>
 </head>
 <body>
@@ -369,7 +439,10 @@ b,strong{font-weight:650}
       <span class="glyph" id="brandGlyph"></span>
       <span class="wordmark" id="wordmark"><span class="name">كل تفصيلة و فيها تغفيلة</span><small id="tagline">فلوسك تحت السيطرة</small></span>
     </div>
-    <div class="month" id="monthPill"></div>
+    <div class="topbar-actions">
+      <button class="topbar-btn tap" id="searchBtn" data-nav="search" aria-label="Search"><span id="searchIco"></span></button>
+      <div class="month" id="monthPill"></div>
+    </div>
   </header>
   <main class="view" id="view"></main>
   <nav class="tabbar" aria-label="التنقل">
@@ -425,7 +498,9 @@ const ICON = {
   salary: SVG('<rect x="3.2" y="6.4" width="17.6" height="11.4" rx="2.8"/><circle cx="12" cy="12.1" r="2.6"/><path d="M6.6 12.1h.01M17.4 12.1h.01"/>'),
   bell: SVG('<path d="M6.5 10.2a5.5 5.5 0 0 1 11 0v3.4l1.5 2.6H5l1.5-2.6v-3.4Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/>'),
   bolt: SVG('<path d="M13.2 3 5.8 13.4h5.2L10.4 21l7.6-10.6h-5.3L13.2 3Z"/>'),
-  download: SVG('<path d="M12 4v11.4"/><path d="M7.8 11.4 12 15.6l4.2-4.2"/><path d="M5 19.4h14"/>')
+  download: SVG('<path d="M12 4v11.4"/><path d="M7.8 11.4 12 15.6l4.2-4.2"/><path d="M5 19.4h14"/>'),
+  search: SVG('<circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.5 15.5 20.5 20.5" stroke-width="2"/>'),
+  upload: SVG('<path d="M12 20V8.6"/><path d="M7.8 12.8 12 8.6l4.2 4.2"/><path d="M5 4.6h14"/>')
 };
 const CATS = ['food','groceries','transport','bills','insurance','fuel','moto','car','shopping','health','fun','other'];
 const CAT_COLOR = {food:'#FF8A5B',groceries:'#7BD88F',transport:'#6BA6FF',bills:'#C08CFF',insurance:'#8FA6FF',fuel:'#FFB05C',moto:'#B48CFF',car:'#5FD3A0',shopping:'#FF7AA8',health:'#4FD1C5',fun:'#FFC94F',other:'#8B93A7'};
@@ -545,7 +620,35 @@ const I18N = {
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز.',
     'cf.yes':'احذف', 'cf.yesReset':'امسح الكل',
     'a2hs.title':'ضيفه على شاشتك', 'a2hs.body':'من سفاري أو كروم: زر المشاركة ← إضافة إلى الشاشة الرئيسية. هيفتح زي أي تطبيق، من غير إنترنت.',
-    'a2hs.got':'تمام'
+    'a2hs.got':'تمام',
+    'sr.open':'بحث', 'sr.ph':'اكتب ملاحظة أو فئة أو مبلغ', 'sr.all':'كل الشهور', 'sr.total':'الإجمالي',
+    'sr.none':'مفيش مصاريف مطابقة. جرّب كلمة تانية أو غيّر الشهر.', 'sr.noData':'لسه مفيش مصاريف مسجلة.',
+    'sr.count':'{n} مصروف', 'sr.countOne':'مصروف واحد', 'sr.countFew':'{n} مصاريف', 'sr.hint':'دوس على أي مصروف تعدّله',
+    'bk.title':'النسخة الاحتياطية', 'bk.hint':'حفظ واسترجاع',
+    'bk.body':'ملف واحد فيه كل حاجة: المصاريف، الدخل، الدخل الإضافي، الخصومات، الاشتراكات، الميزانية، الاحتياطي، الأمانة، العملات وأسعار الصرف، والإعدادات.',
+    'bk.inside':'المصاريف: {e} · مصادر الدخل: {i} · الدخل الإضافي: {o} · الخصومات: {d} · الاشتراكات: {s}',
+    'bk.export':'نزّل نسخة احتياطية', 'bk.import':'رجّع من ملف', 'bk.exported':'النسخة اتنزّلت',
+    'bk.fail':'مش قدرنا نكمّل', 'bk.badFile':'الملف ده مش نسخة احتياطية صالحة',
+    'bk.confirmTitle':'ترجّع النسخة دي؟',
+    'bk.confirmBody':'النسخة بتاريخ {d}. فيها: المصاريف {e} · مصادر الدخل {i} · الاشتراكات {s} · الشهور {m} · إجمالي المصروف {amt} ج.م. كل اللي على الجهاز دلوقتي هيتبدّل باللي في الملف.',
+    'bk.confirmYes':'رجّع النسخة', 'bk.restored':'رجعت البيانات', 'bk.unknownDate':'تاريخ غير معروف',
+    'bk.lastExport':'آخر نسخة: {d}', 'bk.never':'لسه ماخدتش نسخة احتياطية',
+    'bk.undo':'رجّع اللي كان قبل آخر استرجاع', 'bk.undone':'رجعت بيانات ما قبل الاسترجاع', 'bk.noUndo':'مفيش حاجة نرجّعها',
+    'bk.undoTitle':'ترجّع بيانات ما قبل الاسترجاع؟', 'bk.undoBody':'هيتبدّل اللي على الجهاز باللي كان قبل آخر استرجاع.', 'bk.undoYes':'رجّعها',
+    'pdf.title':'تقرير الشهر PDF', 'pdf.hint':'صفحة واحدة', 'pdf.month':'الشهر', 'pdf.save':'نزّل التقرير PDF',
+    'pdf.savedOn':'اتنزّل قبل كده · {d}', 'pdf.notYet':'لسه ما اتنزّلش', 'pdf.saved':'التقرير اتنزّل',
+    'pdf.fail':'مش قدرنا نعمل الملف', 'pdf.readyTitle':'تقرير {m} جاهز',
+    'pdf.readyBody':'الشهر خلص. صفحة واحدة فيها كل تحليل الصرف.',
+    'pdf.spent':'إجمالي المصروف', 'pdf.budget':'الميزانية', 'pdf.entries':'{n} عملية', 'pdf.entryOne':'عملية واحدة', 'pdf.entryFew':'{n} عمليات',
+    'pdf.usedPct':'صرفت {p} من الميزانية', 'pdf.leftAmt':'الباقي {amt} ج.م', 'pdf.overAmt':'زيادة {amt} ج.م',
+    'pdf.byCat':'التوزيع على الفئات', 'pdf.share':'النسبة', 'pdf.amount':'المبلغ',
+    'pdf.analysis':'تحليل الصرف', 'pdf.facts':'أرقام الشهر', 'pdf.net':'صافي الدخل', 'pdf.subs':'الاشتراكات',
+    'pdf.reserve':'الاحتياطي', 'pdf.entrusted':'أمانة', 'pdf.noSpend':'مفيش مصاريف في الشهر ده.',
+    'pdf.generated':'اتعمل يوم {d}', 'pdf.page':'صفحة 1 من 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'تقرير {m}',
+    'pdf.lineTop':'أكبر فئة هي {cat} بنسبة {pct} من المصروف.',
+    'pdf.lineUnder':'فضل معاك {amt} ج.م من الميزانية.', 'pdf.lineOver':'تجاوزت الميزانية بـ {amt} ج.م.',
+    'pdf.lineDaily':'متوسط الصرف في اليوم {amt} ج.م على {n} يوم.', 'pdf.lineNet':'صرفت {pct} من صافي دخل الشهر.',
+    'pdf.lineBig':'أكبر عملية: {name} بـ {amt} ج.م يوم {d}.', 'pdf.lineNone':'الشهر ده من غير مصاريف مسجلة.',
   },
   en: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'Your money, in control',
@@ -650,7 +753,35 @@ const I18N = {
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device.',
     'cf.yes':'Delete', 'cf.yesReset':'Erase all',
     'a2hs.title':'Add it to your home screen', 'a2hs.body':'In Safari or Chrome: Share then "Add to Home Screen". It opens like an app, no internet needed.',
-    'a2hs.got':'Got it'
+    'a2hs.got':'Got it',
+    'sr.open':'Search', 'sr.ph':'Search a note, a category or an amount', 'sr.all':'All months', 'sr.total':'Total',
+    'sr.none':'No expenses match. Try another word or another month.', 'sr.noData':'No expenses recorded yet.',
+    'sr.count':'{n} expenses', 'sr.countOne':'1 expense', 'sr.countFew':'{n} expenses', 'sr.hint':'Tap any expense to edit it',
+    'bk.title':'Backup', 'bk.hint':'Save it, bring it back',
+    'bk.body':'One file with everything: expenses, income, extra income, deductions, subscriptions, the budget, the reserve, the entrusted money, the currencies and rates, and the settings.',
+    'bk.inside':'Expenses: {e} · Income sources: {i} · Extra income: {o} · Deductions: {d} · Subscriptions: {s}',
+    'bk.export':'Download a backup', 'bk.import':'Restore from a file', 'bk.exported':'Backup downloaded',
+    'bk.fail':'That did not work', 'bk.badFile':'That file is not a valid backup',
+    'bk.confirmTitle':'Restore this backup?',
+    'bk.confirmBody':'Backup from {d}. It holds: {e} expenses · {i} income sources · {s} subscriptions · {m} months · {amt} EGP spent. Everything on this device will be replaced by it.',
+    'bk.confirmYes':'Restore it', 'bk.restored':'Data restored', 'bk.unknownDate':'an unknown date',
+    'bk.lastExport':'Last backup: {d}', 'bk.never':'No backup taken yet',
+    'bk.undo':'Undo the last restore', 'bk.undone':'Back to the data before the restore', 'bk.noUndo':'Nothing to undo',
+    'bk.undoTitle':'Go back to the data before the restore?', 'bk.undoBody':'What is on this device now will be replaced by what it held before the last restore.', 'bk.undoYes':'Go back',
+    'pdf.title':'Monthly report PDF', 'pdf.hint':'One page', 'pdf.month':'Month', 'pdf.save':'Download the PDF',
+    'pdf.savedOn':'Downloaded before · {d}', 'pdf.notYet':'Not downloaded yet', 'pdf.saved':'Report downloaded',
+    'pdf.fail':'Could not build the file', 'pdf.readyTitle':'The {m} report is ready',
+    'pdf.readyBody':'The month is over. One page with the whole spending analysis.',
+    'pdf.spent':'Total spent', 'pdf.budget':'Budget', 'pdf.entries':'{n} entries', 'pdf.entryOne':'1 entry', 'pdf.entryFew':'{n} entries',
+    'pdf.usedPct':'{p} of the budget used', 'pdf.leftAmt':'{amt} EGP left', 'pdf.overAmt':'{amt} EGP over',
+    'pdf.byCat':'Where it went', 'pdf.share':'Share', 'pdf.amount':'Amount',
+    'pdf.analysis':'The analysis', 'pdf.facts':'Month figures', 'pdf.net':'Net income', 'pdf.subs':'Subscriptions',
+    'pdf.reserve':'Reserve', 'pdf.entrusted':'Entrusted', 'pdf.noSpend':'Nothing spent this month.',
+    'pdf.generated':'Made on {d}', 'pdf.page':'Page 1 of 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'{m} report',
+    'pdf.lineTop':'The biggest category is {cat}, {pct} of the month.',
+    'pdf.lineUnder':'{amt} EGP of the budget was left.', 'pdf.lineOver':'You went {amt} EGP over the budget.',
+    'pdf.lineDaily':'About {amt} EGP a day across {n} days.', 'pdf.lineNet':'{pct} of the net income for the month went out.',
+    'pdf.lineBig':'The biggest single expense was {amt} EGP on {d} ({name}).', 'pdf.lineNone':'No expenses recorded this month.',
   }
 };
 const t = (k, vars) => {
@@ -982,7 +1113,8 @@ const subsMonthly = () => S.subs.reduce((a, s) => a + (Number(s.amount) || 0), 0
 const STORE_KEY = 'masareef.v1';
 const CURRENCIES = ['EGP','USD','EUR','SAR','AED','GBP'];
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
-  cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false};
+  cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
+  pdfs:{}, backupAt:null};
 let S = loadState();
 let cur = 'home';                 // current screen
 let draft = null;                 // add-expense draft
@@ -1048,7 +1180,18 @@ function loadState() {
       oneOffs: Array.isArray(p.oneOffs) ? p.oneOffs.filter(x => x && x.name && Number(x.amount) > 0 && /^\d{4}-\d{2}$/.test(String(x.month || '')))
         .map(x => ({id: x.id || uid(), name: String(x.name), amount: Number(x.amount), month: String(x.month).slice(0, 7),
           cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
-      seenHint: !!p.seenHint
+      seenHint: !!p.seenHint,
+      pdfs: (function () {
+        const src = (p.pdfs && typeof p.pdfs === 'object' && !Array.isArray(p.pdfs)) ? p.pdfs : {};
+        const out = {};
+        Object.keys(src).forEach(k => {
+          if (!/^\d{4}-\d{2}$/.test(k)) return;
+          const v = String(src[k] || '');
+          if (/^\d{4}-\d{2}-\d{2}$/.test(v)) out[k] = v;
+        });
+        return out;
+      })(),
+      backupAt: /^\d{4}-\d{2}-\d{2}$/.test(String(p.backupAt || '')) ? String(p.backupAt) : null
     };
   } catch (e) { return Object.assign({}, DEFAULT_STATE); }
 }
@@ -1071,9 +1214,11 @@ function render() {
   const root = document.documentElement;
   root.lang = S.lang; root.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   $('#brandGlyph').innerHTML = ICON.mark;
+  const sb = $('#searchBtn');
+  if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
   $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView};
+  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
@@ -1215,7 +1360,7 @@ function homeView() {
     ? '<div class="card tx-list" style="padding:6px 16px">' + recent.map(x => txRow(x)).join('') + '</div>'
     : emptyState('wallet', t('home.emptyTitle'), t('home.emptyBody'), t('home.emptyCta'), 'add');
 
-  return hero + hint +
+  return hero + hint + lastMonthPdfStrip() +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('home.recent')) + '</span>' +
     (S.txs.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
     '</div>' + list + '</div><div class="screen-foot"></div>';
@@ -1308,8 +1453,8 @@ function saveExpense() {
 }
 
 /* ---------- reports ---------- */
-function monthGroups() {
-  const rows = txOfMonth(nowKey());
+function monthGroups(mkey) {
+  const rows = txOfMonth(mkey || nowKey());
   const by = {};
   rows.forEach(x => { const c = CATS.includes(x.cat) ? x.cat : 'other'; by[c] = (by[c] || 0) + toEGP(x.amount, x.cur); });
   return CATS.map(c => ({cat: c, amount: by[c] || 0, color: CAT_COLOR[c]}))
@@ -1334,7 +1479,8 @@ function reportsView() {
   const groups = monthGroups(), total = sumEGP(txOfMonth(nowKey())), rows = txOfMonth(nowKey());
   if (!total) {
     return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.title')) + '</span></div>' +
-      emptyState('chart', t('report.emptyTitle'), t('report.emptyBody'), t('report.emptyCta'), 'add') + '</div><div class="screen-foot"></div>';
+      emptyState('chart', t('report.emptyTitle'), t('report.emptyBody'), t('report.emptyCta'), 'add') + '</div>' +
+      pdfSection() + '<div class="screen-foot"></div>';
   }
   const budget = Number(S.budget) || 0;
   const top = groups[0];
@@ -1363,6 +1509,7 @@ function reportsView() {
       '<div class="card" style="padding:8px 16px"><div class="rank">' + rank + '</div></div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.insight')) + '</span></div>' +
       '<div class="insight">' + ICON.spark + '<p>' + lines.map(esc).join(' ') + '</p></div></div>' +
+    pdfSection() +
     '<div class="screen-foot"></div>';
 }
 
@@ -1588,6 +1735,7 @@ function settingsView() {
           ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
         '</div>' +
       '</div></div>' +
+    backupSection() +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
       '<span class="sec-link">' + esc(t('set.txHint')) + '</span></div>' + manage + '</div>' +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
@@ -1598,6 +1746,566 @@ function settingsView() {
     '<button class="btn danger tap" data-reset="1" style="margin-top:12px">' + ICON.trash + esc(t('set.reset')) + '</button>' +
     '<div class="dim" style="font-size:11px;text-align:center;margin-top:9px">' + esc(t('set.resetHint')) + '</div>' +
     '</div><div class="screen-foot"></div>';
+}
+
+
+/* =========================================================
+   search across old entries
+   ========================================================= */
+let searchText = '';
+let searchMonth = '';
+
+/* folds the Arabic letters that people type interchangeably, drops the diacritics,
+   so a search for "قهوه" finds "قهوة" and "اكل" finds "أكل" */
+function normSearch(s) {
+  return String(s == null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[،,]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function txHaystack(x) {
+  const cat = CATS.includes(x.cat) ? x.cat : 'other';
+  return normSearch([
+    x.note || '', catName(cat), I18N.ar['cat.' + cat] || '', I18N.en['cat.' + cat] || '',
+    fmt(x.amount), String(x.amount), x.date, fullDate(x.date),
+    monthLabel(monthKey(x.date)), monthLabelShort(monthKey(x.date)),
+    curLabel(x.cur), x.cur || ''
+  ].join(' '));
+}
+function searchTerms() { return normSearch(searchText).split(' ').filter(Boolean); }
+function searchHits() {
+  const terms = searchTerms();
+  return S.txs.filter(x => {
+    if (searchMonth && monthKey(x.date) !== searchMonth) return false;
+    if (!terms.length) return true;
+    const hay = txHaystack(x);
+    return terms.every(w => hay.indexOf(w) >= 0);
+  }).sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+}
+function searchRowHTML(x) {
+  const cat = CATS.includes(x.cat) ? x.cat : 'other';
+  const c = CAT_COLOR[cat];
+  const name = (x.note || '').trim() || catName(cat);
+  return '<button class="srow tap" data-edit="' + esc(x.id) + '">' +
+    '<span class="ic" style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' + ICON[cat] + '</span>' +
+    '<span class="mid"><span class="t1">' + esc(name) + '</span>' +
+      '<span class="t2">' + esc(catName(cat)) + ' · ' + esc(fullDate(x.date)) + '</span></span>' +
+    '<span class="amt" dir="ltr">−' + fmt(x.amount) + '<small>' + esc(curLabel(x.cur)) + '</small></span>' +
+    '</button>';
+}
+function searchMonths() {
+  const set = new Set(S.txs.map(x => monthKey(x.date)));
+  set.add(nowKey());
+  if (searchMonth) set.add(searchMonth);
+  return Array.from(set).sort().reverse().slice(0, 12);
+}
+function searchResultsHTML() {
+  const hits = searchHits();
+  if (!hits.length) {
+    const msg = (!searchTerms().length && !searchMonth) ? t('sr.noData')
+      : (S.txs.length ? t('sr.none') : t('sr.noData'));
+    return '<div class="card flat" style="padding:26px 18px;text-align:center">' +
+      '<div class="muted" style="font-size:12.5px;line-height:1.65">' + esc(msg) + '</div></div>';
+  }
+  return '<div class="card" style="padding:4px 16px">' + hits.map(searchRowHTML).join('') + '</div>';
+}
+function searchMetaHTML() {
+  const hits = searchHits();
+  const n = hits.length;
+  const total = sumEGP(hits);
+  return '<span><b>' + esc(plural(n, 'sr.countOne', 'sr.countFew', 'sr.count')) + '</b>' +
+      (searchMonth ? ' · ' + esc(monthLabel(searchMonth)) : '') + '</span>' +
+    '<span>' + esc(t('sr.total')) + ' <b dir="ltr">' + fmt(total) + '</b> ' + esc(t('c.egp')) + '</span>';
+}
+function refreshSearch() {
+  const r = $('#searchResults'); if (r) r.innerHTML = searchResultsHTML();
+  const m = $('#srMeta'); if (m) m.innerHTML = searchMetaHTML();
+  const c = $('[data-qclear]'); if (c) c.style.display = searchText ? 'grid' : 'none';
+}
+function searchView() {
+  const chips = ['<button class="chip-lite tap' + (searchMonth ? '' : ' on') + '" data-qmonth="all">' + esc(t('sr.all')) + '</button>']
+    .concat(searchMonths().map(k => '<button class="chip-lite tap' + (searchMonth === k ? ' on' : '') + '" data-qmonth="' + k + '">' +
+      esc(monthChip(k)) + '</button>')).join('');
+  return '<button class="back-link tap" data-nav="home">' + ICON.back + esc(t('c.back')) + '</button>' +
+    '<div class="search-bar">' + ICON.search +
+      '<input id="q" type="text" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" ' +
+        'placeholder="' + esc(t('sr.ph')) + '" value="' + esc(searchText) + '">' +
+      '<button class="search-clear tap" data-qclear="1" aria-label="' + esc(t('c.close')) + '" style="display:' + (searchText ? 'grid' : 'none') + '">' + ICON.close + '</button>' +
+    '</div>' +
+    '<div class="month-scroll">' + chips + '</div>' +
+    '<div class="search-meta" id="srMeta">' + searchMetaHTML() + '</div>' +
+    '<div class="sec" style="margin-top:10px"><div id="searchResults">' + searchResultsHTML() + '</div></div>' +
+    (S.txs.length ? '<div class="dim" style="font-size:11px;text-align:center;margin-top:14px">' + esc(t('sr.hint')) + '</div>' : '') +
+    '<div class="screen-foot"></div>';
+}
+
+/* =========================================================
+   backup and restore
+   ========================================================= */
+const BK_PREV_KEY = 'masareef.v1.prev';
+const BK_KIND = 'masareef.backup';
+
+function backupCounts(d) {
+  const txs = Array.isArray(d.txs) ? d.txs : [];
+  return {
+    incomes: Array.isArray(d.incomes) ? d.incomes.length : 0,
+    oneOffs: Array.isArray(d.oneOffs) ? d.oneOffs.length : 0,
+    deductions: Array.isArray(d.deductions) ? d.deductions.length : 0,
+    subs: Array.isArray(d.subs) ? d.subs.length : 0,
+    expenses: txs.length,
+    months: Array.from(new Set(txs.map(x => monthKey(x.date)))).length,
+    spent: Math.round(sumEGP(txs) * 100) / 100
+  };
+}
+function backupPayload() {
+  const data = JSON.parse(JSON.stringify(S));
+  return {app: 'masareef', kind: BK_KIND, version: 1, exportedAt: new Date().toISOString(),
+    lang: S.lang, counts: backupCounts(data), data: data};
+}
+function backupFileName() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return 'masareef-backup-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json';
+}
+function saveBlob(blob, filename) {
+  let url = null;
+  try {
+    url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 8000);
+    return true;
+  } catch (e) {
+    try { if (url) URL.revokeObjectURL(url); } catch (e2) {}
+    return false;
+  }
+}
+function exportBackup() {
+  try {
+    /* the date goes in first, so the file holds exactly the state the app is left in */
+    S.backupAt = today();
+    saveState();
+    const ok = saveBlob(new Blob([JSON.stringify(backupPayload(), null, 2)], {type: 'application/json'}), backupFileName());
+    if (!ok) { toast(t('bk.fail')); return; }
+    toast(t('bk.exported'));
+    if (cur === 'settings') render();
+  } catch (e) { toast(t('bk.fail')); }
+}
+function readBackupFile(file) {
+  const rd = new FileReader();
+  rd.onerror = () => toast(t('bk.badFile'));
+  rd.onload = () => {
+    let obj = null;
+    try { obj = JSON.parse(String(rd.result)); } catch (e) { toast(t('bk.badFile')); return; }
+    /* a backup made by this app, or a raw state object */
+    const data = (obj && obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) ? obj.data
+      : (obj && Array.isArray(obj.txs) ? obj : null);
+    if (!data) { toast(t('bk.badFile')); return; }
+    const c = backupCounts(data);
+    const when = (obj && typeof obj.exportedAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(obj.exportedAt))
+      ? fullDate(obj.exportedAt.slice(0, 10)) : t('bk.unknownDate');
+    askConfirm(t('bk.confirmTitle'), t('bk.confirmBody', {d: when, e: c.expenses, i: c.incomes,
+      s: c.subs, m: c.months, amt: fmt(c.spent)}), t('bk.confirmYes'), () => applyBackup(data));
+  };
+  rd.readAsText(file);
+}
+function applyBackup(data) {
+  try {
+    const prev = localStorage.getItem(STORE_KEY);
+    if (prev) { try { localStorage.setItem(BK_PREV_KEY, prev); } catch (e) {} }
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    S = loadState();
+    /* a backup from a newer build keeps the fields this build does not know yet */
+    Object.keys(data).forEach(k => { if (!(k in S)) S[k] = data[k]; });
+    saveState();
+    draft = null; searchText = ''; searchMonth = ''; pdfMonth = nowKey();
+    closeSheet(); cur = 'home'; render();
+    toast(t('bk.restored'));
+  } catch (e) { toast(t('bk.fail')); }
+}
+function hasUndo() { try { return !!localStorage.getItem(BK_PREV_KEY); } catch (e) { return false; } }
+function undoImport() {
+  let raw = null;
+  try { raw = localStorage.getItem(BK_PREV_KEY); } catch (e) {}
+  if (!raw) { toast(t('bk.noUndo')); return; }
+  try {
+    localStorage.setItem(STORE_KEY, raw);
+    localStorage.removeItem(BK_PREV_KEY);
+    S = loadState(); saveState();
+    draft = null; searchText = ''; searchMonth = '';
+    closeSheet(); cur = 'home'; render();
+    toast(t('bk.undone'));
+  } catch (e) { toast(t('bk.fail')); }
+}
+function backupSection() {
+  const c = backupCounts(S);
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('bk.title')) + '</span>' +
+      '<span class="sec-link">' + esc(t('bk.hint')) + '</span></div>' +
+    '<div class="card" style="padding:16px">' +
+      '<p class="bk-body">' + esc(t('bk.body')) + '</p>' +
+      '<div class="dim" style="font-size:11px;margin-top:9px">' +
+        esc(t('bk.inside', {e: c.expenses, i: c.incomes, o: c.oneOffs, d: c.deductions, s: c.subs})) + '</div>' +
+      '<div style="display:grid;gap:9px;margin-top:13px">' +
+        '<button class="btn sm tap" data-export="1">' + ICON.download + esc(t('bk.export')) + '</button>' +
+        '<button class="btn ghost sm tap" data-import="1">' + ICON.upload + esc(t('bk.import')) + '</button>' +
+      '</div>' +
+      '<div class="dim" style="font-size:10.5px;margin-top:11px">' +
+        esc(S.backupAt ? t('bk.lastExport', {d: fullDate(S.backupAt)}) : t('bk.never')) + '</div>' +
+      (hasUndo() ? '<button class="link-btn tap" data-undo="1" style="margin-top:10px">' + ICON.back + esc(t('bk.undo')) + '</button>' : '') +
+      '<input id="importFile" class="file-hide" type="file" accept="application/json,.json" aria-hidden="true" tabindex="-1">' +
+    '</div></div>';
+}
+
+/* =========================================================
+   the month, as one page of pdf
+   ========================================================= */
+const PDF_W = 595.276, PDF_H = 841.89;      /* A4, in points */
+const PDF_PX = 1654;                        /* 200 dpi */
+const PDF_FONT = '"Noto Sans Arabic","SF Arabic","Geeza Pro","Segoe UI",system-ui,sans-serif';
+let pdfMonth = nowKey();
+
+function prevMonthKey(key) {
+  const y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7));
+  const d = new Date(y, m - 2, 1);
+  return iso(d).slice(0, 7);
+}
+function monthsWithTx() { return Array.from(new Set(S.txs.map(x => monthKey(x.date)))).sort().reverse(); }
+function pdfMonthList() {
+  const set = new Set(monthsWithTx());
+  set.add(nowKey()); set.add(prevMonthKey(nowKey()));
+  if (pdfMonth) set.add(pdfMonth);
+  return Array.from(set).filter(k => /^\d{4}-\d{2}$/.test(k)).sort().reverse().slice(0, 10);
+}
+function pdfNum(v) { return fmt(Math.round((Number(v) || 0) * 100) / 100); }
+/* Arabic counts 1, then 2-10 as a plural, then 11 and up as a singular again */
+function plural(n, kOne, kFew, kMany) {
+  if (n === 1) return t(kOne);
+  if (S.lang === 'ar' && n >= 2 && n <= 10) return t(kFew, {n: n});
+  return t(kMany, {n: n});
+}
+/* a month on a chip: short enough that a row of months fits a 390px screen */
+function monthChip(key) {
+  const m = Number(String(key).slice(5, 7)), y = String(key).slice(2, 4);
+  return (MONTHS_SHORT[S.lang] || MONTHS[S.lang])[m - 1] + ' ' + y;
+}
+/* every figure on the page comes from the same helpers the screens use */
+function monthModel(mkey) {
+  const rows = txOfMonth(mkey);
+  const total = sumEGP(rows);
+  const budget = budgetFor(mkey);
+  const gross = grossFor(mkey), ded = deductionsFor(mkey), net = netFor(mkey);
+  const y = Number(mkey.slice(0, 4)), mo = Number(mkey.slice(5, 7));
+  const lastDay = new Date(y, mo, 0).getDate();
+  const days = mkey === nowKey() ? clamp(new Date().getDate(), 1, lastDay) : lastDay;
+  const biggest = rows.slice().sort((a, b) => toEGP(b.amount, b.cur) - toEGP(a.amount, a.cur))[0] || null;
+  return {mkey: mkey, rows: rows, total: total, groups: monthGroups(mkey), budget: budget,
+    gross: gross, ded: ded, net: net, subs: subsMonthly(), days: days, lastDay: lastDay,
+    daily: days > 0 ? total / days : 0, biggest: biggest,
+    reserve: Number(S.reserve) || 0, entrusted: Number(S.entrusted) || 0};
+}
+function pdfRange(m) {
+  const y = Number(m.mkey.slice(0, 4)), mo = Number(m.mkey.slice(5, 7));
+  return t('pdf.range', {a: 1, b: m.lastDay, m: MONTHS[S.lang][mo - 1], y: y});
+}
+function pdfInsights(m) {
+  const out = [];
+  if (!m.total) { out.push(t('pdf.lineNone')); return out; }
+  const top = m.groups[0];
+  if (top) out.push(t('pdf.lineTop', {cat: catName(top.cat), pct: Math.round(top.amount / m.total * 100) + '%'}));
+  if (m.budget > 0) {
+    out.push(m.budget >= m.total ? t('pdf.lineUnder', {amt: pdfNum(m.budget - m.total)})
+      : t('pdf.lineOver', {amt: pdfNum(m.total - m.budget)}));
+  }
+  out.push(t('pdf.lineDaily', {amt: pdfNum(Math.round(m.daily)), n: m.days}));
+  if (m.net > 0) out.push(t('pdf.lineNet', {pct: Math.round(m.total / m.net * 100) + '%'}));
+  if (m.biggest) {
+    const b = m.biggest;
+    out.push(t('pdf.lineBig', {name: (b.note || '').trim() || catName(b.cat || 'other'),
+      amt: pdfNum(toEGP(b.amount, b.cur)), d: dayLabel(b.date)}));
+  }
+  return out;
+}
+function pdfRound(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, h / 2, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y); ctx.arcTo(x + w, y, x + w, y + rr, rr);
+  ctx.lineTo(x + w, y + h - rr); ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+  ctx.lineTo(x + rr, y + h); ctx.arcTo(x, y + h, x, y + h - rr, rr);
+  ctx.lineTo(x, y + rr); ctx.arcTo(x, y, x + rr, y, rr);
+  ctx.closePath();
+}
+function pdfText(ctx, str, x, y, size, weight, color, align, k) {
+  const s = String(str == null ? '' : str);
+  ctx.font = weight + ' ' + (size * k).toFixed(2) + 'px ' + PDF_FONT;
+  ctx.fillStyle = color;
+  /* the page follows the language it is written in; the bidi pass then keeps a name
+     or a number inside the other language's sentence in its right place */
+  ctx.direction = S.lang === 'ar' ? 'rtl' : 'ltr';
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(s, x, y);
+}
+function pdfWrap(ctx, s, maxW, size, weight, k) {
+  ctx.font = weight + ' ' + (size * k).toFixed(2) + 'px ' + PDF_FONT;
+  const words = String(s).split(' ');
+  const out = [];
+  let cur = '';
+  words.forEach(w => {
+    const test = cur ? cur + ' ' + w : w;
+    if (cur && ctx.measureText(test).width > maxW) { out.push(cur); cur = w; }
+    else cur = test;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+/* draws the whole page and returns the y it ended at, so the caller can tell whether it fit */
+function drawPdfPage(ctx, m, k) {
+  const ar = S.lang === 'ar';
+  const M = 34, W = PDF_W - M * 2, right = PDF_W - M, left = M;
+  const L = ar ? right : left, R = ar ? left : right;
+  const al = ar ? 'right' : 'left', ae = ar ? 'left' : 'right';
+  const ink = '#0F1216', sub = '#565D68', faint = '#98A0AB', rule = '#E4E7EC';
+  const T = (s, x, y2, size, weight, color, align) => pdfText(ctx, s, x, y2, size, weight, color, align, k);
+  let y = M + 6;
+
+  /* header */
+  T(t('brand.name'), L, y + 10, 12.5, '700', ink, al);
+  T(t('brand.tag'), L, y + 23, 8, '500', faint, al);
+  T(monthLabel(m.mkey), R, y + 10, 12.5, '700', ink, ae);
+  T(pdfRange(m), R, y + 23, 8, '500', faint, ae);
+  y += 32;
+  ctx.strokeStyle = rule; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+  y += 27;
+
+  /* the total */
+  T(t('pdf.spent'), L, y, 8.5, '600', sub, al);
+  if (m.budget > 0) T(t('pdf.budget'), R, y, 8.5, '600', sub, ae);
+  y += 26;
+  T(pdfNum(m.total) + ' ' + t('c.egp'), L, y, 28, '700', ink, al);
+  if (m.budget > 0) T(pdfNum(m.budget) + ' ' + t('c.egp'), R, y, 12, '600', sub, ae);
+  y += 12;
+  T(plural(m.rows.length, 'pdf.entryOne', 'pdf.entryFew', 'pdf.entries'), L, y, 8.5, '500', faint, al);
+  y += 12;
+
+  /* budget bar */
+  if (m.budget > 0) {
+    const pct = clamp(m.total / m.budget, 0, 1);
+    const over = m.total > m.budget;
+    ctx.fillStyle = '#EAEDF0';
+    pdfRound(ctx, left, y, W, 6.5, 3.2); ctx.fill();
+    if (pct > 0.004) {
+      const bw = Math.max(5, W * pct);
+      ctx.fillStyle = over ? '#D9444B' : '#7FA800';
+      pdfRound(ctx, ar ? right - bw : left, y, bw, 6.5, 3.2); ctx.fill();
+    }
+    y += 15;
+    T(t('pdf.usedPct', {p: Math.round(m.total / m.budget * 100) + '%'}), L, y, 8.5, '600', over ? '#B93A40' : '#5D7D00', al);
+    T(over ? t('pdf.overAmt', {amt: pdfNum(m.total - m.budget)}) : t('pdf.leftAmt', {amt: pdfNum(m.budget - m.total)}),
+      R, y, 8.5, '600', over ? '#B93A40' : sub, ae);
+    y += 12;
+  }
+
+  /* categories */
+  y += 14;
+  T(t('pdf.byCat'), L, y, 10.5, '700', ink, al);
+  y += 15;
+  const xShare = ar ? R + 92 : R - 92;
+  if (m.groups.length) {
+    T(t('pdf.share'), xShare, y, 7.5, '600', faint, ae);
+    T(t('pdf.amount'), R, y, 7.5, '600', faint, ae);
+  }
+  y += 5;
+  ctx.strokeStyle = rule; ctx.lineWidth = 0.6;
+  ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+  y += 15;
+  const xName = ar ? right - 13 : left + 13;
+  /* the analysis, the month figures and the foot are fixed, and the category rows take
+     what is left over: the page is filled top to bottom and never runs past the sheet */
+  const wrapped = [];
+  pdfInsights(m).forEach(s => pdfWrap(ctx, s, W - 26, 9.2, '500', k).forEach(l => wrapped.push(l)));
+  const panelH = 15 + (wrapped.length + 1) * 13.5 + 7;
+  const rowsTop = y;
+  const rowH = clamp((PDF_H - M - (panelH + 104) - rowsTop) / Math.max(1, m.groups.length), 20, 44);
+  if (!m.groups.length) {
+    T(t('pdf.noSpend'), L, y, 9.5, '500', faint, al);
+    y += 18;
+  }
+  m.groups.forEach(g => {
+    const share = m.total > 0 ? g.amount / m.total : 0;
+    const mid = y + (rowH - 20) / 2;
+    ctx.fillStyle = g.color;
+    pdfRound(ctx, ar ? right - 5.5 : left, mid - 5.2, 5.5, 5.5, 1.5); ctx.fill();
+    T(catName(g.cat), xName, mid, 10, '600', ink, al);
+    T(Math.round(share * 100) + '%', xShare, mid, 9, '600', sub, ae);
+    T(pdfNum(g.amount), R, mid, 10, '650', ink, ae);
+    const bw = Math.max(3, 0.5 * W * share);
+    ctx.fillStyle = g.color;
+    pdfRound(ctx, ar ? xName - bw : xName, mid + 5.2, bw, 2.6, 1.3); ctx.fill();
+    y += rowH;
+  });
+
+  /* the analysis */
+  y += 10;
+  ctx.fillStyle = '#F4F6F1';
+  pdfRound(ctx, left, y, W, panelH, 8); ctx.fill();
+  ctx.strokeStyle = '#E6EADD'; ctx.lineWidth = 0.6;
+  pdfRound(ctx, left, y, W, panelH, 8); ctx.stroke();
+  const xIn = ar ? right - 13 : left + 13;
+  let ly = y + 17;
+  T(t('pdf.analysis'), xIn, ly, 9.2, '700', '#44551A', al);
+  ly += 13.5;
+  wrapped.forEach(l => { T(l, xIn, ly, 9.2, '500', '#3C424B', al); ly += 13.5; });
+  y += panelH + 15;
+
+  /* the month's other numbers */
+  T(t('pdf.facts'), L, y, 10.5, '700', ink, al);
+  y += 16;
+  const facts = [
+    {k: t('pdf.net'), v: pdfNum(m.net) + ' ' + t('c.egp')},
+    {k: t('pdf.subs'), v: pdfNum(m.subs) + ' ' + t('c.egp')},
+    {k: t('pdf.reserve'), v: pdfNum(m.reserve) + ' ' + t('c.egp')},
+    {k: t('pdf.entrusted'), v: pdfNum(m.entrusted) + ' ' + t('c.egp')}
+  ];
+  const cw = W / 4;
+  facts.forEach((f, i) => {
+    const cx = ar ? right - i * cw : left + i * cw;
+    T(f.k, cx, y, 7.5, '600', faint, al);
+    T(f.v, cx, y + 14, 10, '700', ink, al);
+  });
+  y += 30;
+
+  /* foot */
+  ctx.strokeStyle = rule; ctx.lineWidth = 0.6;
+  ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+  y += 13;
+  T(t('pdf.generated', {d: fullDate(today())}), L, y, 7.5, '500', faint, al);
+  T(t('brand.name') + ' · ' + t('pdf.page'), R, y, 7.5, '500', faint, ae);
+  return y + 4;
+}
+function pdfHexString(s) {
+  let hex = 'FEFF';
+  for (const ch of String(s)) {
+    const c = ch.codePointAt(0);
+    if (c > 0xFFFF) {
+      const v = 0xD800 + ((c - 0x10000) >> 10), w = 0xDC00 + ((c - 0x10000) & 0x3FF);
+      hex += v.toString(16).toUpperCase().padStart(4, '0') + w.toString(16).toUpperCase().padStart(4, '0');
+    } else hex += c.toString(16).toUpperCase().padStart(4, '0');
+  }
+  return '<' + hex + '>';
+}
+function pdfDateStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const off = -d.getTimezoneOffset(), sign = off >= 0 ? '+' : '-', a = Math.abs(off);
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) +
+    sign + p(Math.floor(a / 60)) + "'" + p(a % 60) + "'";
+}
+function jpegBytes(dataUrl) {
+  const i = String(dataUrl).indexOf(',');
+  if (i < 0) return null;
+  const bin = atob(String(dataUrl).slice(i + 1));
+  const u8 = new Uint8Array(bin.length);
+  for (let n = 0; n < bin.length; n++) u8[n] = bin.charCodeAt(n) & 0xFF;
+  return u8;
+}
+/* one page, one image: the page is drawn on a canvas and wrapped in a PDF we build here,
+   so nothing is fetched and no library is needed */
+function buildPdfFile(jpeg, wpx, hpx, title) {
+  const parts = [];
+  let len = 0;
+  const put = u8 => { parts.push(u8); len += u8.length; };
+  const putStr = s => {
+    const a = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xFF;
+    put(a);
+  };
+  const offsets = [];
+  putStr('%PDF-1.4\n');
+  put(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const obj = (n, body) => { offsets[n] = len; putStr(n + ' 0 obj\n' + body + '\nendobj\n'); };
+  const content = 'q\n' + PDF_W.toFixed(2) + ' 0 0 ' + PDF_H.toFixed(2) + ' 0 0 cm\n/Im0 Do\nQ\n';
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PDF_W.toFixed(2) + ' ' + PDF_H.toFixed(2) + '] ' +
+    '/Resources << /XObject << /Im0 5 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 4 0 R >>');
+  obj(4, '<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream');
+  offsets[5] = len;
+  putStr('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + wpx + ' /Height ' + hpx +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+  put(jpeg);
+  putStr('\nendstream\nendobj\n');
+  obj(6, '<< /Title ' + pdfHexString(title) + ' /Creator ' + pdfHexString('masareef') +
+    ' /Producer ' + pdfHexString('masareef') + ' /CreationDate (D:' + pdfDateStamp() + ') >>');
+  const xrefAt = len;
+  putStr('xref\n0 7\n0000000000 65535 f \n');
+  for (let i = 1; i <= 6; i++) putStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  putStr('trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF\n');
+  const out = new Uint8Array(len);
+  let p = 0;
+  parts.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+}
+function buildMonthPdf(mkey) {
+  const m = monthModel(mkey);
+  const c = document.createElement('canvas');
+  c.width = PDF_PX;
+  c.height = Math.round(PDF_PX * PDF_H / PDF_W);
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  /* shrink the type until the whole page fits inside the sheet, never past it */
+  let used = 0;
+  for (let k = 1; k >= 0.68; k -= 0.04) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.setTransform(c.width / PDF_W, 0, 0, c.height / PDF_H, 0, 0);
+    used = drawPdfPage(ctx, m, k);
+    if (used <= PDF_H - 18) break;
+  }
+  const jpeg = jpegBytes(c.toDataURL('image/jpeg', 0.93));
+  if (!jpeg) return null;
+  return buildPdfFile(jpeg, c.width, c.height, t('pdf.fileTitle', {m: monthLabel(mkey)}));
+}
+function saveMonthPdf(mkey) {
+  try {
+    const bytes = buildMonthPdf(mkey);
+    if (!bytes) { toast(t('pdf.fail')); return; }
+    if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), 'masareef-' + mkey + '.pdf')) { toast(t('pdf.fail')); return; }
+    S.pdfs = Object.assign({}, S.pdfs || {}, {[mkey]: today()});
+    saveState();
+    toast(t('pdf.saved'));
+    if (cur === 'reports' || cur === 'home') render();
+  } catch (e) { toast(t('pdf.fail')); }
+}
+function pdfSection() {
+  const m = pdfMonth;
+  const savedAt = (S.pdfs || {})[m];
+  const chips = pdfMonthList().map(k =>
+    '<button class="pdf-chip tap' + (k === m ? ' on' : '') + '" data-pdfmonth="' + k + '">' +
+    ((S.pdfs || {})[k] ? ICON.check : '') + esc(monthChip(k)) + '</button>').join('');
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('pdf.title')) + '</span>' +
+      '<span class="sec-link">' + esc(t('pdf.hint')) + '</span></div>' +
+    '<div class="card pdf-card">' +
+      '<div class="spread"><span class="eyebrow">' + esc(t('pdf.month')) + '</span>' +
+        '<span class="pill">' + ICON.calendar + esc(monthLabel(m)) + '</span></div>' +
+      '<div class="pdf-months">' + chips + '</div>' +
+      '<div class="dim" style="font-size:11px;margin-top:11px;line-height:1.55">' +
+        esc(savedAt ? t('pdf.savedOn', {d: fullDate(savedAt)}) : t('pdf.notYet')) + '</div>' +
+      '<div style="margin-top:12px"><button class="btn sm tap" data-pdf="1">' + ICON.download + esc(t('pdf.save')) + '</button></div>' +
+    '</div></div>';
+}
+function lastMonthPdfStrip() {
+  const prev = prevMonthKey(nowKey());
+  if ((S.pdfs || {})[prev]) return '';
+  if (!txOfMonth(prev).length) return '';
+  return '<button class="pdf-nudge tap" data-pdf="prev" style="width:100%;margin-top:12px">' +
+    '<span class="ic">' + ICON.download + '</span>' +
+    '<span style="flex:1;min-width:0"><b>' + esc(t('pdf.readyTitle', {m: monthLabel(prev)})) + '</b>' +
+      '<p>' + esc(t('pdf.readyBody')) + '</p></span>' +
+    '<span class="chev">' + ICON.chevron + '</span></button>';
 }
 
 /* ---------- sheets, toast, dialogs ---------- */
@@ -1735,9 +2443,22 @@ function toast(msg) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-qmonth],[data-qclear],[data-export],[data-import],[data-undo],[data-pdf],[data-pdfmonth]');
   if (!el) return;
   const d = el.dataset;
+  /* ---- search, backup, the monthly pdf ---- */
+  if (d.nav === 'search') { searchText = ''; searchMonth = ''; }
+  if (d.qmonth != null) { searchMonth = d.qmonth === 'all' ? '' : d.qmonth; render(); return; }
+  if (d.qclear != null) {
+    searchText = '';
+    const qi = $('#q'); if (qi) { qi.value = ''; qi.focus(); }
+    refreshSearch(); return;
+  }
+  if (d.export) { exportBackup(); return; }
+  if (d.import) { const f = $('#importFile'); if (f) f.click(); return; }
+  if (d.undo) { askConfirm(t('bk.undoTitle'), t('bk.undoBody'), t('bk.undoYes'), undoImport); return; }
+  if (d.pdf) { const mk = d.pdf === 'prev' ? prevMonthKey(nowKey()) : pdfMonth; pdfMonth = mk; saveMonthPdf(mk); return; }
+  if (d.pdfmonth) { pdfMonth = d.pdfmonth; render(); return; }
   if (d.curinc || d.curexp) {
     const side = d.curinc ? 'income' : 'expense';
     const code = d.curinc || d.curexp;
@@ -1959,12 +2680,19 @@ document.addEventListener('input', ev => {
   }
   if (el.id === 'sheetUrl') { S.sheet.url = el.value.slice(0, 500); saveState(); }
   if (el.id === 'sheetCell') { S.sheet.cell = el.value.slice(0, 30); saveState(); }
+  if (el.id === 'q') { searchText = el.value; refreshSearch(); }
   if (el.id === 'budgetInput' || el.id === 'reserveInput' || el.id === 'entrustedInput' || el.id.indexOf('rate-') === 0) {
     el.value = el.value.replace(/[^\d.,]/g, '');
   }
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
+  if (el.id === 'importFile') {
+    const f = el.files && el.files[0];
+    try { el.value = ''; } catch (e) {}
+    if (f) readBackupFile(f);
+    return;
+  }
   if (el.id === 'budgetInput') {
     const v = parseFloat(el.value.replace(/,/g, '')) || 0;
     S.budget = Math.max(0, Math.round(v * 100) / 100); saveState();
@@ -2008,6 +2736,9 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'apple-touch-icon.png');
   link('icon', 'icon-192.png');
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+  }
 }
 render();
 if (location.protocol === 'http:' || location.protocol === 'https:') setTimeout(maybeAutoFetchRates, 900);
