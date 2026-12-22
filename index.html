@@ -702,12 +702,33 @@ const I18N = {
     'set.rateNever':'مفيش سعر من البنك لسه', 'set.rateRefresh':'حدّث سعر البنك', 'set.manualRate':'سعر يدوي احتياطي',
     'set.rateLoading':'بنجيب سعر البنك…', 'set.cbeSource':'المصدر: البنك المركزي المصري',
     'set.rateStale':'آخر سعر متاح، مش محدّث النهاردة', 'set.rateSell':'سعر البيع',
-    'set.sheetTitle':'الأمانة من Google Sheet', 'set.sheetHint':'لينك الشيت والخلية اللي فيها الرقم',
+    'set.sheetTitle':'الأمانة من ملف على درايف', 'set.sheetHint':'لينك ملف الإكسل أو الشيت، والخلية اللي فيها الرقم',
     'set.sheetUrl':'لينك الشيت', 'set.sheetCell':'الخلية', 'set.sheetRead':'اقرأ الرقم',
     'set.sheetOk':'تم قراءة الرقم', 'set.sheetFail':'مقدرناش نقرا الرقم، فضل الرقم الأخير زي ما هو',
     'set.sheetEmpty':'الخلية فاضية', 'set.sheetNotSheet':'لازم يكون Google Sheet، مش ملف مرفوع',
     'set.sheetBadCell':'اكتب الخلية زي B2', 'set.sheetNever':'لسه مقريناش من شيت',
     'set.sheetTaken':'اتقرأ {d}', 'set.sheetClear':'امسح القراءة', 'set.sheetReading':'بنجيب الرقم…',
+    'set.sheetNoPermission':'الملف مش متشارك مع حساب التطبيق', 'set.sheetNotXlsx':'الملف مش إكسل',
+    'set.sheetNotNumber':'الخلية مش رقم', 'set.sheetNoFile':'مفيش ملف متحدد',
+    'set.sheetNoSession':'سجل دخول الأول عشان نقرا من درايف', 'set.sheetSaToken':'حساب التطبيق مش قادر يدخل جوجل',
+    'set.sheetNotFound':'الملف مش موجود', 'set.sheetDownload':'مقدرناش نجيب الملف من درايف',
+    'set.sheetShareWith':'شارك ملف الإكسل مع الإيميل ده، وهو اللي هيقراه',
+    'set.sheetCopyEmail':'انسخ الإيميل', 'set.sheetCopied':'اتنسخ',
+    'set.sheetNeedSignIn':'ملف الإكسل بيتقرأ من السيرفر، فمحتاج تسجيل دخول. الشيت العادي بيشتغل من غير دخول.',
+    'set.sheetAuto':'مسجل دخول، الرقم بيتقرأ لوحده من غير أي إعداد منك',
+    'acc.title':'الحساب', 'acc.signedOut':'مفيش حساب مسجل', 'acc.signedOutHint':'سجل دخولك عشان الشيت يشتغل لوحده',
+    'acc.signIn':'تسجيل الدخول', 'acc.signOut':'خروج', 'acc.create':'إنشاء حساب',
+    'acc.signedInHint':'مسجل دخول على الجهاز ده',
+    'acc.body':'الحساب بيقول مين إنت، وبيخلي الشيت يقرأ لوحده. بياناتك على جهازك زي ما هي، والخروج مش بيمسح حاجة.',
+    'acc.google':'بجوجل', 'acc.apple':'بحساب آبل',
+    'acc.providerOff':'جوجل وآبل محتاجين إعداد من حسابك الأول. الإيميل والباسورد شغالين دلوقتي.',
+    'acc.password':'الباسورد، ١٠ حروف على الأقل', 'acc.noAccount':'معنديش حساب، اعمل واحد',
+    'acc.haveAccount':'عندي حساب، سجل دخول', 'acc.needBoth':'اكتب الإيميل والباسورد',
+    'acc.welcome':'تم تسجيل الدخول', 'acc.signedOutToast':'تم الخروج',
+    'acc.err.bad_credentials':'الإيميل أو الباسورد غلط', 'acc.err.exists':'الإيميل ده مسجل قبل كده',
+    'acc.err.weak_password':'الباسورد قصير، ١٠ حروف على الأقل', 'acc.err.too_many':'محاولات كتير، استنى ربع ساعة',
+    'acc.err.bad_email':'اكتب إيميل صح', 'acc.err.provider_not_configured':'ده محتاج إعداد منك الأول',
+    'acc.err.offline':'مفيش اتصال بالسيرفر دلوقتي', 'acc.err.generic':'حصلت مشكلة، جرب تاني',
     'set.side':'برّه الميزانية الرئيسية', 'set.sideHint':'مش بتأثر على الإجمالي ولا على الميزانية ولا على الصافي',
     'set.reserve':'الاحتياطي', 'set.reserveHint':'فلوس بتحوشها على جنب',
     'set.entrusted':'أمانة مش بتاعتك', 'set.entrustedHint':'فلوس محفوظة عندك لحد ما ترجع لصاحبها',
@@ -911,12 +932,33 @@ const I18N = {
     'set.rateNever':'No bank rate yet', 'set.rateRefresh':'Refresh the bank rate', 'set.manualRate':'Manual rate, as a fallback',
     'set.rateLoading':'Fetching the bank rate…', 'set.cbeSource':'Source: Central Bank of Egypt',
     'set.rateStale':'last available rate, not today\u2019s', 'set.rateSell':'sell rate',
-    'set.sheetTitle':'Entrusted from a Google Sheet', 'set.sheetHint':'The sheet link and the cell that holds the number',
+    'set.sheetTitle':'Entrusted from a file on Drive', 'set.sheetHint':'The Excel or Sheet link, and the cell that holds the number',
     'set.sheetUrl':'Sheet link', 'set.sheetCell':'Cell', 'set.sheetRead':'Read the number',
     'set.sheetOk':'Number read', 'set.sheetFail':'Could not read the number, the last one stays',
     'set.sheetEmpty':'The cell is empty', 'set.sheetNotSheet':'It has to be a Google Sheet, not an uploaded file',
     'set.sheetBadCell':'Write the cell like B2', 'set.sheetNever':'Nothing read from a sheet yet',
     'set.sheetTaken':'read {d}', 'set.sheetClear':'Clear the read', 'set.sheetReading':'Reading the number…',
+    'set.sheetNoPermission':'The file is not shared with the app account', 'set.sheetNotXlsx':'That file is not an Excel file',
+    'set.sheetNotNumber':'That cell is not a number', 'set.sheetNoFile':'No file chosen',
+    'set.sheetNoSession':'Sign in first to read from Drive', 'set.sheetSaToken':'The app account cannot reach Google',
+    'set.sheetNotFound':'The file is not there', 'set.sheetDownload':'Could not fetch the file from Drive',
+    'set.sheetShareWith':'Share the Excel file with this address, it is what reads it',
+    'set.sheetCopyEmail':'Copy the address', 'set.sheetCopied':'Copied',
+    'set.sheetNeedSignIn':'An Excel file is read on the server, so it needs a sign-in. A plain Google Sheet works without one.',
+    'set.sheetAuto':'Signed in, the number is read by itself with nothing to set up',
+    'acc.title':'Account', 'acc.signedOut':'No account on this device', 'acc.signedOutHint':'Sign in so the sheet works by itself',
+    'acc.signIn':'Sign in', 'acc.signOut':'Sign out', 'acc.create':'Create an account',
+    'acc.signedInHint':'Signed in on this device',
+    'acc.body':'The account says who you are, and it lets the sheet read by itself. Your entries stay on your device, and signing out deletes nothing.',
+    'acc.google':'With Google', 'acc.apple':'With Apple',
+    'acc.providerOff':'Google and Apple need setup from your own account first. Email and password work now.',
+    'acc.password':'Password, 10 characters at least', 'acc.noAccount':'I have no account, create one',
+    'acc.haveAccount':'I have an account, sign in', 'acc.needBoth':'Write the email and the password',
+    'acc.welcome':'Signed in', 'acc.signedOutToast':'Signed out',
+    'acc.err.bad_credentials':'Wrong email or password', 'acc.err.exists':'That email is already registered',
+    'acc.err.weak_password':'The password is short, 10 characters at least', 'acc.err.too_many':'Too many tries, wait a quarter of an hour',
+    'acc.err.bad_email':'Write a valid email', 'acc.err.provider_not_configured':'That one needs setup from you first',
+    'acc.err.offline':'No connection to the server right now', 'acc.err.generic':'Something went wrong, try again',
     'set.side':'Outside the main budget', 'set.sideHint':'Does not touch the totals, the budget or the net',
     'set.reserve':'Reserve', 'set.reserveHint':'Money you keep aside',
     'set.entrusted':'Entrusted', 'set.entrustedHint':'Money you hold until it goes back to its owner',
@@ -1157,6 +1199,10 @@ const incomeTotal = () => sumOf(S.incomes);
 const DED_FREQS = ['monthly', 'quarterly', 'semiannual', 'annual'];
 const DED_PERIOD = {monthly: 1, quarterly: 3, semiannual: 6, annual: 12};
 const RATES_URL = '/.netlify/functions/rates';
+const SHEET_FN = '/.netlify/functions/sheet';
+const AUTH_FN = '/.netlify/functions/auth';
+/* the bank moves during the day; a fresh read every half hour, not every six hours */
+const RATES_TTL_MS = 30 * 60 * 1000;
 let rateFetch = 'idle';          // idle | loading | ok | fail
 function cbeRate(code) {
   const r = S.cbe && S.cbe.rates ? S.cbe.rates[code] : null;
@@ -1207,7 +1253,7 @@ function refreshRates(manual) {
     render();
   };
   try {
-    fetch(RATES_URL, {cache: 'no-store'})
+    fetch(RATES_URL + '?v=' + Date.now() + (manual ? '&refresh=1' : ''), {cache: 'no-store', credentials: 'same-origin'})
       .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
       .then(j => {
         const clean = normalizeCbe(j);
@@ -1217,15 +1263,123 @@ function refreshRates(manual) {
       .catch(() => done(false));
   } catch (e) { done(false); }
 }
+/* ---------- the account: who he is, and what the server can do for him ---------- */
+let account = null;                 // {email} once the cookie answers, else null
+let providersCfg = {password: true, google: false, apple: false};
+let saEmail = null;                 // the app's own Google account, when it exists
+let sheetCfg = {configured: false, default_cell: null};
+let authMode = 'signin';            // signin | signup
+let authError = '';
+
+const isSignedIn = () => !!(account && account.email);
+
+async function refreshAccount() {
+  try {
+    const r = await fetch(AUTH_FN + '?action=me', {cache: 'no-store', credentials: 'same-origin'});
+    const j = await r.json();
+    if (j && j.providers) providersCfg = j.providers;
+    account = (j && j.ok && j.user) ? j.user : null;
+  } catch (e) { account = null; }
+  if (account && /[?&]auth=ok/.test(location.search)) toast(t('acc.welcome'));
+  if (cur === 'settings') render();
+  if (account) autoReadSheet();
+}
+
+async function loadSheetConfig() {
+  try {
+    const r = await fetch(SHEET_FN + '?action=config', {cache: 'no-store', credentials: 'same-origin'});
+    const j = await r.json();
+    if (j && j.ok) {
+      saEmail = j.service_account_email || saEmail;
+      sheetCfg = {configured: !!j.configured, default_cell: j.default_cell || null};
+      if (!(S.sheet || {}).cell && sheetCfg.default_cell) S.sheet.cell = sheetCfg.default_cell;
+      if (cur === 'settings') render();
+    }
+  } catch (e) { /* the app works without the server */ }
+}
+
+function authMessage(code) {
+  const known = ['bad_credentials','exists','weak_password','too_many','bad_email','provider_not_configured'];
+  return t('acc.err.' + (known.indexOf(code) >= 0 ? code : 'generic'));
+}
+
+function accountBlock() {
+  const head = '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('acc.title')) + '</span></div>';
+  if (!isSignedIn()) {
+    return head + '<div class="card" style="padding:4px 18px"><div class="set-row">' +
+      '<div class="lbl"><b>' + esc(t('acc.signedOut')) + '</b><span>' + esc(t('acc.signedOutHint')) + '</span></div>' +
+      '<button class="pill acc tap" data-auth="open">' + esc(t('acc.signIn')) + '</button>' +
+    '</div></div></div>';
+  }
+  return head + '<div class="card" style="padding:4px 18px"><div class="set-row">' +
+    '<div class="lbl"><b dir="ltr" style="font-size:12.5px;word-break:break-all;overflow-wrap:anywhere">' + esc(account.email) + '</b><span>' + esc(t('acc.signedInHint')) + '</span></div>' +
+    '<button class="pill tap" data-auth="signout">' + esc(t('acc.signOut')) + '</button>' +
+  '</div></div></div>';
+}
+
+async function doAuth(kind) {
+  if (kind === 'open') { authMode = 'signin'; authError = ''; openSheet('auth'); return; }
+  if (kind === 'mode') {
+    sheet = Object.assign({}, sheet, {email: (($('#authEmail') || {}).value || ''), pass: (($('#authPass') || {}).value || '')});
+    authMode = authMode === 'signup' ? 'signin' : 'signup';
+    authError = '';
+    renderSheet();
+    return;
+  }
+  if (kind === 'google' || kind === 'apple') {
+    if (!providersCfg[kind]) { authError = t('acc.err.provider_not_configured'); renderSheet(); return; }
+    location.href = AUTH_FN + '?action=start&provider=' + kind;
+    return;
+  }
+  if (kind === 'signout') {
+    try { await fetch(AUTH_FN + '?action=signout', {method: 'POST', credentials: 'same-origin'}); } catch (e) { /* cookie clears anyway */ }
+    account = null;
+    toast(t('acc.signedOutToast'));
+    render();
+    return;
+  }
+  if (kind === 'submit') {
+    const em = (($('#authEmail') || {}).value || '').trim();
+    const pw = (($('#authPass') || {}).value || '');
+    if (!em || !pw) { authError = t('acc.needBoth'); renderSheet(); return; }
+    authError = '';
+    try {
+      const r = await fetch(AUTH_FN + '?action=' + (authMode === 'signup' ? 'signup' : 'signin'), {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({email: em, password: pw})
+      });
+      const j = await r.json();
+      if (j && j.ok) {
+        account = j.user;
+        closeSheet();
+        toast(t('acc.welcome'));
+        render();
+        autoReadSheet();
+        return;
+      }
+      authError = authMessage(j && j.code);
+    } catch (e) { authError = t('acc.err.offline'); }
+    sheet = Object.assign({}, sheet, {email: em, pass: pw});
+    renderSheet();
+  }
+}
+
 /* ---------- the entrusted number, read from a Google Sheet ---------- */
+/* a Google Sheet link keeps the CSV route that already ships; a Drive .xlsx link
+   goes to our own function, which reads the file without converting it */
 function parseSheetUrl(url) {
   const u = String(url || '').trim();
-  if (!u) return {ok: false, reason: 'empty'};
-  if (/drive\.google\.com\/file\/d\//i.test(u) || /\.xlsx(\?|#|$)/i.test(u)) return {ok: false, reason: 'notsheet'};
-  const m = u.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{10,})/);
-  if (!m) return {ok: false, reason: 'notsheet'};
-  const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1] || null;
-  return {ok: true, id: m[1], gid};
+  if (!u) return {ok: false, reason: 'empty', kind: null};
+  const sh = u.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{10,})/);
+  if (sh) {
+    const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1] || null;
+    return {ok: true, kind: 'sheet', id: sh[1], gid};
+  }
+  const dr = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{10,})/i)
+    || u.match(/[?&]id=([A-Za-z0-9_-]{20,})/);
+  if (dr) return {ok: true, kind: 'xlsx', id: dr[1], gid: null};
+  return {ok: false, reason: 'notsheet', kind: null};
 }
 function csvUrl(p) {
   return 'https://docs.google.com/spreadsheets/d/' + p.id + '/export?format=csv' + (p.gid ? '&gid=' + p.gid : '');
@@ -1267,40 +1421,89 @@ function sheetStatusLine() {
   if (st === 'badcell') return t('set.sheetBadCell');
   if (st === 'empty') return t('set.sheetEmpty');
   if (st === 'fail') return t('set.sheetFail');
+  if (st === 'nopermission') return t('set.sheetNoPermission');
+  if (st === 'notxlsx') return t('set.sheetNotXlsx');
+  if (st === 'notanumber') return t('set.sheetNotNumber');
+  if (st === 'nofile') return t('set.sheetNoFile');
+  if (st === 'no_session') return t('set.sheetNoSession');
+  if (st === 'sa_token') return t('set.sheetSaToken');
+  if (st === 'notfound') return t('set.sheetNotFound');
+  if (st === 'download') return t('set.sheetDownload');
   if (st === 'ok' && S.sheet.readAt) return t('set.sheetTaken', {d: fullDate(S.sheet.readAt)});
   return t('set.sheetNever');
 }
-/* reads the CSV export of the sheet he linked; keeps the last good number on any failure */
+/* reads the number from the file he linked and keeps the last good one on any
+   failure. Three ways in: a Drive .xlsx through our function, a Google Sheet
+   through its CSV export, or, once signed in, the site's own file with nothing
+   to set up. */
 function readSheet(manual) {
-  const parsed = parseSheetUrl(S.sheet.url);
-  if (!parsed.ok) { S.sheet.status = 'notsheet'; saveState(); if (manual) toast(t('set.sheetNotSheet')); render(); return; }
-  const pos = parseCell(S.sheet.cell);
-  if (!pos) { S.sheet.status = 'badcell'; saveState(); if (manual) toast(t('set.sheetBadCell')); render(); return; }
-  S.sheet.status = 'loading'; render();
-  const fail = () => { S.sheet.status = 'fail'; saveState(); if (manual) toast(t('set.sheetFail')); render(); };
+  const st = S.sheet = (S.sheet || {});
+  const raw = String(st.url || '').trim();
+  const parsed = parseSheetUrl(raw);
+  const pos = parseCell(st.cell);
+  if (raw && !parsed.ok) { st.status = 'notsheet'; saveState(); if (manual) toast(t('set.sheetNotSheet')); render(); return; }
+  if (!pos) { st.status = 'badcell'; saveState(); if (manual) toast(t('set.sheetBadCell')); render(); return; }
+  st.status = 'loading'; render();
+  const fail = code => {
+    st.status = code || 'fail';
+    saveState();
+    if (manual) toast(t('set.sheetFail'));
+    render();
+  };
+  if (parsed.ok && parsed.kind === 'sheet') {
+    try {
+      fetch(csvUrl(parsed), {cache: 'no-store'})
+        .then(r => { if (!r.ok) throw new Error('http'); return r.text(); })
+        .then(txt => {
+          if (/^\s*<(!doctype|html)/i.test(txt.slice(0, 200))) throw new Error('html');
+          const v = cellValue(parseCsv(txt), pos);
+          const num = Number(String(v == null ? '' : v).replace(/[^\d.-]/g, ''));
+          if (v == null || v === '' || !isFinite(num) || num < 0) {
+            st.status = 'empty'; saveState(); if (manual) toast(t('set.sheetEmpty')); render(); return;
+          }
+          S.entrusted = Math.round(num * 100) / 100;
+          st.readAt = today();
+          st.status = 'ok';
+          st.via = 'sheet';
+          saveState(); if (manual) toast(t('set.sheetOk')); render();
+        })
+        .catch(() => fail('fail'));
+    } catch (e) { fail('fail'); }
+    return;
+  }
+  const qs = '?cell=' + encodeURIComponent(st.cell || '')
+    + (parsed.ok && parsed.kind === 'xlsx' ? '&file=' + encodeURIComponent(parsed.id) : '');
   try {
-    fetch(csvUrl(parsed), {cache: 'no-store'})
-      .then(r => { if (!r.ok) throw new Error('http'); return r.text(); })
-      .then(txt => {
-        if (/^\s*<(!doctype|html)/i.test(txt.slice(0, 200))) throw new Error('html');
-        const v = cellValue(parseCsv(txt), pos);
-        const num = Number(String(v == null ? '' : v).replace(/[^\d.-]/g, ''));
-        if (v == null || v === '' || !isFinite(num) || num < 0) {
-          S.sheet.status = 'empty'; saveState(); if (manual) toast(t('set.sheetEmpty')); render(); return;
-        }
-        S.entrusted = Math.round(num * 100) / 100;
-        S.sheet.readAt = today();
-        S.sheet.status = 'ok';
+    fetch(SHEET_FN + qs, {cache: 'no-store', credentials: 'same-origin'})
+      .then(r => r.json())
+      .then(j => {
+        if (!j || !j.ok) { fail((j && j.code) || 'fail'); return; }
+        S.entrusted = Math.round(Number(j.value) * 100) / 100;
+        st.readAt = today();
+        st.status = 'ok';
+        st.via = j.via || 'service_account';
+        if (j.service_account_email) saEmail = j.service_account_email;
         saveState(); if (manual) toast(t('set.sheetOk')); render();
       })
-      .catch(fail);
-  } catch (e) { fail(); }
+      .catch(() => fail('fail'));
+  } catch (e) { fail('fail'); }
 }
+
+/* once signed in, the site's own file is read with nothing to set up */
+function autoReadSheet() {
+  if (!isSignedIn()) return;
+  const st = S.sheet || {};
+  if (st.status === 'loading') return;
+  const at = st.readAt ? Date.parse(st.readAt) : 0;
+  if (at && (Date.now() - at) < 6 * 3600 * 1000) return;
+  readSheet(false);
+}
+
 /* once on start, at most every six hours */
 function maybeAutoFetchRates() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   const at = S.cbe && S.cbe.fetchedAt ? Date.parse(S.cbe.fetchedAt) : 0;
-  if (at && (Date.now() - at) < 6 * 3600 * 1000) return;
+  if (at && (Date.now() - at) < RATES_TTL_MS) return;
   refreshRates(false);
 }
 function missingRate(code) { return !!code && code !== 'EGP' && !(rateOf(code) > 0); }
@@ -1482,7 +1685,7 @@ function normalizeState(p) {
       })(),
       sheet: (function () {
         const sh = (p.sheet && typeof p.sheet === 'object') ? p.sheet : {};
-        const status = ['idle','ok','fail','empty','notsheet','badcell','loading'].indexOf(sh.status) >= 0 ? sh.status : 'idle';
+        const status = ['idle','ok','fail','empty','notsheet','badcell','loading','nopermission','notxlsx','notanumber','nofile','no_session','sa_token','notfound','download'].indexOf(sh.status) >= 0 ? sh.status : 'idle';
         return {url: typeof sh.url === 'string' ? sh.url.slice(0, 500) : '',
           cell: typeof sh.cell === 'string' ? sh.cell.slice(0, 30) : '',
           readAt: /^\d{4}-\d{2}-\d{2}$/.test(String(sh.readAt || '')) ? String(sh.readAt) : null,
@@ -2381,7 +2584,7 @@ function settingsView() {
     ? '<div class="card manage-tx" style="padding:4px 16px">' + all.map(x => txRow(x, {manage: true})).join('') + '</div>'
     : '<div class="card flat" style="padding:18px;text-align:center"><span class="muted" style="font-size:12.5px">' + esc(t('set.txEmpty')) + '</span></div>';
 
-  return '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
+  return accountBlock() + '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
     '<div class="card" style="padding:4px 18px">' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.budget')) + '</b><span>' + esc(t('set.budgetHint')) +
           (function () { const d = budgetDual(Number(S.budget) || 0); return d ? '<em style="display:block;font-style:normal;color:var(--accent);font-size:11px;margin-top:3px" dir="ltr">' + fmt(Math.round(d.amount * 100) / 100) + ' ' + esc(d.code) + '</em>' : ''; })() +
@@ -2437,12 +2640,21 @@ function settingsView() {
           '<label class="inline-input"><input id="entrustedInput" type="text" inputmode="numeric" value="' + (S.entrusted ? fmt(S.entrusted) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
         '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
           '<div class="lbl"><b>' + esc(t('set.sheetTitle')) + '</b><span>' + esc(t('set.sheetHint')) + '</span></div>' +
-          '<label class="field" style="padding:10px 12px"><input id="sheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" value="' + esc((S.sheet || {}).url || '') + '" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
+          '<label class="field" style="padding:10px 12px"><input id="sheetUrl" type="text" inputmode="url" placeholder="https://drive.google.com/file/d/…" value="' + esc((S.sheet || {}).url || '') + '" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
           '<div class="row" style="gap:8px">' +
             '<label class="field" style="padding:10px 12px;flex:1"><input id="sheetCell" type="text" placeholder="B2" value="' + esc((S.sheet || {}).cell || '') + '" maxlength="12" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
             '<button class="pill acc tap" data-readsheet="1">' + esc((S.sheet || {}).status === 'loading' ? t('set.sheetReading') : t('set.sheetRead')) + '</button>' +
           '</div>' +
-          '<div class="dim" style="font-size:10.5px' + (['notsheet','badcell','empty','fail'].indexOf((S.sheet || {}).status) >= 0 ? ';color:var(--danger)' : '') + '">' + esc(sheetStatusLine()) + '</div>' +
+          '<div class="dim" style="font-size:10.5px' + (['notsheet','badcell','empty','fail','nopermission','notxlsx','notanumber','nofile','no_session','sa_token','notfound','download'].indexOf((S.sheet || {}).status) >= 0 ? ';color:var(--danger)' : '') + '">' + esc(sheetStatusLine()) + '</div>' +
+          (isSignedIn() && sheetCfg.configured && !((S.sheet || {}).url || '').trim()
+            ? '<div class="dim" style="font-size:10.5px;color:var(--accent)">' + esc(t('set.sheetAuto')) + '</div>' : '') +
+          (saEmail
+            ? '<div class="dim" style="font-size:10.5px;line-height:1.6">' + esc(t('set.sheetShareWith')) +
+                '<br><code dir="ltr" style="font-size:10.2px;word-break:break-all;overflow-wrap:anywhere">' + esc(saEmail) + '</code></div>' +
+              '<button class="link-btn tap" data-copysa="1" style="font-size:10.5px">' + esc(t('set.sheetCopyEmail')) + '</button>'
+            : '') +
+          (!isSignedIn()
+            ? '<div class="dim" style="font-size:10.5px">' + esc(t('set.sheetNeedSignIn')) + '</div>' : '') +
           ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
         '</div>' +
       '</div></div>' +
@@ -3106,6 +3318,23 @@ function renderSheet() {
         (vst === 'error' ? '<button class="btn tap" data-voicestart="1">' + ICON.mic + esc(t('voice.retry')) + '</button>' : '') +
         '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
       '</div></div>';
+  } else if (sheet.type === 'auth') {
+    const canG = !!providersCfg.google, canA = !!providersCfg.apple;
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(authMode === 'signup' ? t('acc.create') : t('acc.signIn')) + '</h3>' +
+      '<p class="sub">' + esc(t('acc.body')) + '</p>' +
+      '<div style="display:grid;gap:9px">' +
+        '<button class="btn ghost tap" data-auth="google"' + (canG ? '' : ' disabled style="opacity:.45"') + '>' + esc(t('acc.google')) + '</button>' +
+        '<button class="btn ghost tap" data-auth="apple"' + (canA ? '' : ' disabled style="opacity:.45"') + '>' + esc(t('acc.apple')) + '</button>' +
+        ((canG && canA) ? '' : '<div class="dim" style="font-size:10.5px;line-height:1.6">' + esc(t('acc.providerOff')) + '</div>') +
+        '<label class="field">' + ICON.salary + '<input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.com" value="' + esc(sheet.email || '') + '" style="direction:ltr;text-align:start"></label>' +
+        '<label class="field">' + ICON.lock + '<input id="authPass" type="password" autocomplete="current-password" placeholder="' + esc(t('acc.password')) + '" value="' + esc(sheet.pass || '') + '" style="direction:ltr;text-align:start"></label>' +
+        (authError ? '<div class="dim" style="font-size:11px;color:var(--danger)">' + esc(authError) + '</div>' : '') +
+        '<button class="btn tap" data-auth="submit">' + ICON.check + esc(authMode === 'signup' ? t('acc.create') : t('acc.signIn')) + '</button>' +
+        '<button class="btn ghost tap" data-auth="mode">' + esc(authMode === 'signup' ? t('acc.haveAccount') : t('acc.noAccount')) + '</button>' +
+        '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+      '</div></div>';
   } else if (sheet.type === 'confirm') {
     inner = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<div class="grab"></div>' +
@@ -3255,7 +3484,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot][data-qmonth][data-qclear][data-pdf][data-pdfmonth][data-nudgedismiss][data-nudgetoggle][data-nudgeperm][data-instdismiss][data-voice][data-voicestart]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot][data-qmonth][data-qclear][data-pdf][data-pdfmonth][data-nudgedismiss][data-nudgetoggle][data-nudgeperm][data-instdismiss][data-voice][data-voicestart][data-auth][data-copysa]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -3319,6 +3548,13 @@ document.addEventListener('click', ev => {
     S.rates = Object.assign({}, S.rates, {[d.saverate]: Math.round(v * 10000) / 10000});
     S.rateDate = today();
     saveState(); toast(t('set.rateSaved')); render(); return;
+  }
+  if (d.auth) { doAuth(d.auth); return; }
+  if (d.copysa) {
+    const done = () => toast(t('set.sheetCopied'));
+    if (navigator.clipboard && navigator.clipboard.writeText && saEmail) navigator.clipboard.writeText(saEmail).then(done).catch(() => toast(saEmail));
+    else toast(saEmail || '');
+    return;
   }
   if (d.fetchrates) { refreshRates(true); return; }
   if (d.readsheet) { readSheet(true); return; }
@@ -3660,7 +3896,11 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 bootNudges();
-if (location.protocol === 'http:' || location.protocol === 'https:') setTimeout(maybeAutoFetchRates, 900);
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  setTimeout(maybeAutoFetchRates, 900);
+  setTimeout(refreshAccount, 700);
+  setTimeout(loadSheetConfig, 800);
+}
 </script>
 </body>
 </html>
