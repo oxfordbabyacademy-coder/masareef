@@ -129,13 +129,15 @@ b,strong{font-weight:650}
 .screen-add .amount-panel{padding:14px 16px 10px}
 .screen-add .amount-line{min-height:52px}
 .screen-add .amount-line .v{font-size:44px}
-.screen-add .chips{gap:8px}
+.screen-add .chips{gap:7px}
 .screen-add .chip{padding:9px 3px 7px;font-size:10.5px;gap:5px}
 .screen-add .chip svg{width:19px;height:19px}
 .screen-add .field{padding:10px 13px}
 .screen-add .key{height:44px;font-size:19px}
 .screen-add .keypad{gap:7px;margin-top:0}
 .screen-add .btn{height:48px}
+.screen-add .btn.keep{flex:0 0 auto;width:auto;padding:0 14px;height:48px;font-size:13px;box-shadow:none;color:var(--text);
+  background:rgba(255,255,255,.06);border:1px solid var(--line-hi)}
 
 
 /* ---------- home ---------- */
@@ -182,7 +184,7 @@ b,strong{font-weight:650}
   direction:ltr;unicode-bidi:isolate}
 .amount-line .v.ph{color:var(--dim)}
 .amount-line .c{font-size:13px;font-weight:600;color:var(--muted)}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:11px 4px 9px;
   border-radius:var(--r-md);background:rgba(255,255,255,.038);border:1px solid var(--line);color:var(--muted);
   font-size:11px;font-weight:550;transition:all .18s;position:relative;overflow:hidden}
@@ -280,6 +282,46 @@ b,strong{font-weight:650}
 .icon-btn svg{width:16px;height:16px;stroke-width:1.8}
 .icon-btn:active{transform:scale(.9);background:rgba(255,255,255,.09)}
 .icon-btn.dgr{color:var(--danger);background:var(--danger-soft);border-color:rgba(255,107,107,.18)}
+.icon-btn.eye{width:30px;height:30px;border-radius:10px}
+.icon-btn.eye.on{color:var(--accent);background:var(--accent-soft);border-color:rgba(200,255,77,.4)}
+.hero-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.photo-cell{position:relative;width:46px;flex:0 0 auto;border-radius:var(--r-md);border:1px dashed var(--line-hi);
+  background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--dim);overflow:hidden}
+.photo-cell svg{width:18px;height:18px}
+.photo-cell input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.photo-cell.has{border-style:solid;border-color:var(--line)}
+.photo-cell.has img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-cell .px{position:absolute;top:2px;inset-inline-end:2px;width:18px;height:18px;border-radius:50%;
+  background:rgba(0,0,0,.66);color:#fff;display:grid;place-items:center}
+.photo-cell .px svg{width:11px;height:11px;stroke-width:2.4}
+.tx .ic.photo{padding:0;overflow:hidden}
+.tx .ic.photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.photo-view{width:100%;border-radius:var(--r-md);overflow:hidden;background:#000;display:grid;place-items:center;min-height:120px}
+.photo-view img{width:100%;height:auto;display:block}
+.locked-ui .scrim{z-index:300}
+.lockwrap{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;
+  padding:calc(24px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto}
+.lockwrap .lk-top{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12vh}
+.lockwrap .lk-glyph{width:52px;height:52px;border-radius:16px;background:var(--accent);display:grid;place-items:center;
+  box-shadow:0 10px 30px rgba(200,255,77,.24)}
+.lockwrap .lk-glyph svg{width:28px;height:28px;color:var(--ink)}
+.lockwrap h3{font-size:17px;font-weight:700}
+.lockwrap p{font-size:12.5px;color:var(--muted);text-align:center;max-width:260px;line-height:1.6}
+.lockwrap .dots{display:flex;gap:11px;margin:18px 0 4px;direction:ltr}
+.lockwrap .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line-hi);display:block}
+.lockwrap .dots i.on{background:var(--accent);border-color:var(--accent)}
+.lockwrap .err{font-size:12px;color:var(--danger);min-height:16px;font-weight:600}
+.lockwrap .lk-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;direction:ltr}
+.lockwrap .lk-key{height:58px;border-radius:var(--r-md);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  font-size:23px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.lockwrap .lk-key:active{background:rgba(255,255,255,.1);transform:scale(.97)}
+.lockwrap .lk-key svg{width:21px;height:21px;color:var(--muted)}
+.lockwrap .lk-foot{margin-top:14px;text-align:center}
+.lockwrap .lk-foot button{font-size:12.5px;color:var(--muted);font-weight:600;padding:8px}
+.trash-row .t2{color:var(--dim)}
+.trash-row .icon-btn{width:auto;padding:0 12px;height:32px;color:var(--accent);background:var(--accent-soft);
+  border-color:rgba(200,255,77,.28);font-size:12px;font-weight:650;display:inline-flex;gap:5px;align-items:center}
+.trash-row .icon-btn svg{width:14px;height:14px}
 
 /* ---------- settings ---------- */
 .set-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -376,6 +418,7 @@ b,strong{font-weight:650}
     <div class="tabbar-in" id="tabbar"></div>
   </nav>
 </div>
+<div id="lockwrap"></div>
 <div id="overlays"></div>
 <script>
 "use strict";
@@ -425,10 +468,16 @@ const ICON = {
   salary: SVG('<rect x="3.2" y="6.4" width="17.6" height="11.4" rx="2.8"/><circle cx="12" cy="12.1" r="2.6"/><path d="M6.6 12.1h.01M17.4 12.1h.01"/>'),
   bell: SVG('<path d="M6.5 10.2a5.5 5.5 0 0 1 11 0v3.4l1.5 2.6H5l1.5-2.6v-3.4Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/>'),
   bolt: SVG('<path d="M13.2 3 5.8 13.4h5.2L10.4 21l7.6-10.6h-5.3L13.2 3Z"/>'),
-  download: SVG('<path d="M12 4v11.4"/><path d="M7.8 11.4 12 15.6l4.2-4.2"/><path d="M5 19.4h14"/>')
+  download: SVG('<path d="M12 4v11.4"/><path d="M7.8 11.4 12 15.6l4.2-4.2"/><path d="M5 19.4h14"/>'),
+  eye: SVG('<path d="M2.8 12S6.4 5.9 12 5.9 21.2 12 21.2 12 17.6 18.1 12 18.1 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/>'),
+  eyeOff: SVG('<path d="M4.2 4.2 19.8 19.8"/><path d="M9.8 6.1A9.8 9.8 0 0 1 12 5.9c5.6 0 9.2 6.1 9.2 6.1a17 17 0 0 1-3.5 4.1"/><path d="M6.5 7.7A17.4 17.4 0 0 0 2.8 12s3.6 6.1 9.2 6.1a9.6 9.6 0 0 0 4-.9"/><path d="M9.9 10a2.9 2.9 0 0 0 4 4"/>'),
+  furnish: SVG('<path d="M4.8 12.4V8.9a1.9 1.9 0 0 1 1.9-1.9h10.6a1.9 1.9 0 0 1 1.9 1.9v3.5"/><path d="M3.2 12.4h17.6v4.3H3.2z"/><path d="M5.6 16.7v2.5M18.4 16.7v2.5"/><path d="M8.7 7v5.4M15.3 7v5.4"/>'),
+  image: SVG('<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3"/><circle cx="8.8" cy="9.5" r="1.4"/><path d="M4.4 17.4 9.8 12l3.3 3.1 2.5-2.3 4 4.2"/>'),
+  undo: SVG('<path d="M4.4 9.7h9.4a5 5 0 0 1 0 10H8.8"/><path d="M7.9 5.6 3.6 9.7l4.3 4.1"/>'),
+  upload: SVG('<path d="M12 15.4V4"/><path d="M7.8 8.2 12 4l4.2 4.2"/><path d="M5 19.4h14"/>')
 };
-const CATS = ['food','groceries','transport','bills','insurance','fuel','moto','car','shopping','health','fun','other'];
-const CAT_COLOR = {food:'#FF8A5B',groceries:'#7BD88F',transport:'#6BA6FF',bills:'#C08CFF',insurance:'#8FA6FF',fuel:'#FFB05C',moto:'#B48CFF',car:'#5FD3A0',shopping:'#FF7AA8',health:'#4FD1C5',fun:'#FFC94F',other:'#8B93A7'};
+const CATS = ['food','groceries','transport','bills','insurance','fuel','moto','car','shopping','health','fun','furnish','other'];
+const CAT_COLOR = {food:'#FF8A5B',groceries:'#7BD88F',transport:'#6BA6FF',bills:'#C08CFF',insurance:'#8FA6FF',fuel:'#FFB05C',moto:'#B48CFF',car:'#5FD3A0',shopping:'#FF7AA8',health:'#4FD1C5',fun:'#FFC94F',furnish:'#D8A45E',other:'#8B93A7'};
 
 /* ---------- strings: every word the app says lives here ---------- */
 const MONTHS = {
@@ -453,7 +502,7 @@ const I18N = {
     'home.recent':'آخر المصاريف', 'home.all':'الكل', 'home.used':'مستخدم',
     'home.emptyTitle':'لسه مفيش مصاريف', 'home.emptyBody':'ابدأ بتسجيل أول مصروف، وهتلاقي هنا ملخص شهرك كله.',
     'home.emptyCta':'سجّل أول مصروف', 'home.noBudget':'حدّد ميزانية الشهر من الإعدادات',
-    'home.pctUsed':'{p}% من الميزانية', 'home.spentToday':'مصروف النهارده', 'home.avgDay':'متوسط اليوم', 'home.setBudget':'حدّد ميزانية الشهر',
+    'home.pctUsed':'{p} من الميزانية', 'home.spentToday':'مصروف النهارده', 'home.avgDay':'متوسط اليوم', 'home.setBudget':'حدّد ميزانية الشهر',
     'home.payday':'أقرب مرتب', 'home.addIncome':'ضيف مصدر دخل', 'home.income':'الدخل الشهري',
     'home.incomeFrom':'من {n} مصادر', 'home.incomeOne':'من مصدر واحد',
     'income.title':'مصادر الدخل', 'income.total':'إجمالي الدخل الشهري', 'income.count':'{n} مصادر', 'income.countOne':'مصدر واحد',
@@ -490,6 +539,40 @@ const I18N = {
     'cat.food':'أكل', 'cat.groceries':'سوبرماركت', 'cat.transport':'مواصلات', 'cat.bills':'فواتير',
     'cat.insurance':'تأمين', 'cat.fuel':'بنزين', 'cat.moto':'صيانة الموتوسيكل', 'cat.car':'صيانة السيارة',
     'cat.shopping':'تسوق', 'cat.health':'صحة', 'cat.fun':'ترفيه', 'cat.other':'أخرى',
+    'cat.furnish':'توضيب الشقة',
+    'add.saveKeep':'احفظ وكمّل', 'add.photoAdd':'صورة', 'add.photoChange':'غيّر',
+    'add.photoHint':'صورة للمصروف', 'add.photoFail':'الصورة مش اتحفظت، بس المصروف اتحفظ',
+    'to.savedKeep':'اتحفظ — كمّل',
+    'to.trashed':'اتحذف — تقدر ترجّعه من الإعدادات خلال ٣٠ يوم',
+    'to.restored':'رجعت تاني',
+    'set.hideNums':'إخفاء الأرقام', 'set.hideNumsHint':'الأرقام تتخفي وانت لسه بتستخدم التطبيق عادي',
+    'set.endMonth':'ينتهي في', 'set.endMonthNone':'من غير نهاية',
+    'c.ended':'انتهى',
+    'set.trash':'سلة المحذوفات', 'set.trashHint':'أي حاجة تحذفها ترجّعها من هنا خلال ٣٠ يوم',
+    'set.trashEmpty':'مفيش حاجة محذوفة', 'set.restore':'رجّع',
+    'trash.tx':'مصروف', 'trash.sub':'اشتراك', 'trash.income':'مصدر دخل',
+    'trash.ded':'خصم', 'trash.one':'دخل شهر',
+    'lock.title':'التطبيق مقفول', 'lock.body':'اكتب الرقم السري اللي اخترته',
+    'lock.wrong':'الرقم غلط', 'lock.forgot':'نسيت الرقم؟',
+    'lock.forgotTitle':'تشيل القفل؟', 'lock.forgotBody':'القفل هيتشال وكل بياناتك زي ما هي، مفيش حاجة هتتمسح.',
+    'lock.forgotYes':'شيل القفل',
+    'lock.setTitle':'قفل التطبيق', 'lock.setBody':'اختار رقم سري من ٤ أرقام. القفل بيغطي الشاشة، وبياناتك بتفضل على جهازك زي ما هي.',
+    'lock.pin':'الرقم السري', 'lock.pin2':'أكده تاني', 'lock.save':'فعّل القفل',
+    'lock.bad':'٤ أرقام بالظبط', 'lock.mismatch':'الرقمين مش زي بعض',
+    'lock.off':'مفتوح', 'lock.askOff':'اكتب الرقم السري عشان تشيل القفل',
+    'lock.remove':'شيل القفل', 'lock.removed':'القفل اتشال', 'lock.on':'اتفعّل',
+    'lock.tooTry':'استنى شوية وجرب تاني',
+    'lock.hint':'القفل شاشة قدام التطبيق. بياناتك مش متشفرة، وباقية على جهازك زي ما هي.',
+    'bak.title':'النسخة الاحتياطية', 'bak.hint':'ملف على جهازك',
+    'bak.down':'نزّل نسخة من بياناتك', 'bak.downHint':'ملف واحد فيه كل حاجة: المصاريف، الدخل، الخصومات، الاشتراكات، الميزانية والدائرتين والإعدادات',
+    'bak.downBtn':'نزّل', 'bak.load':'حمّل نسخة', 'bak.loadHint':'يفتح نسخة كنت نزّلتها ويرجّع كل حاجة زي ما كانت',
+    'bak.loadBtn':'اختار ملف',
+    'bak.bad':'الملف ده مش نسخة من التطبيق',
+    'bak.done':'النسخة نزلت',
+    'bak.confirmTitle':'تحمّل النسخة؟',
+    'bak.confirmBody':'البيانات اللي على الجهاز دلوقتي هتتبدل باللي في الملف: {summary}.',
+    'bak.yes':'حمّلها',
+    'bak.loaded':'النسخة اتحملت',
     'add.title':'مصروف جديد', 'add.editTitle':'تعديل المصروف', 'add.amount':'المبلغ', 'add.cat':'الفئة',
     'add.note':'ملاحظة', 'add.notePh':'مثلاً: غدا مع الشلة', 'add.date':'التاريخ',
     'add.save':'حفظ المصروف', 'add.update':'حفظ التعديل', 'add.delete':'حذف المصروف', 'add.ph':'0',
@@ -541,7 +624,7 @@ const I18N = {
     'to.budget':'تم حفظ الميزانية', 'to.sub':'تم حفظ الاشتراك', 'to.subDeleted':'تم حذف الاشتراك',
     'to.reset':'تم مسح كل البيانات', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
-    'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك نهائي ومش هينفع ترجعه.',
+    'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك، وتقدر ترجّعه من الإعدادات خلال ٣٠ يوم.',
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز.',
     'cf.yes':'احذف', 'cf.yesReset':'امسح الكل',
     'a2hs.title':'ضيفه على شاشتك', 'a2hs.body':'من سفاري أو كروم: زر المشاركة ← إضافة إلى الشاشة الرئيسية. هيفتح زي أي تطبيق، من غير إنترنت.',
@@ -558,7 +641,7 @@ const I18N = {
     'home.recent':'Recent activity', 'home.all':'All', 'home.used':'used',
     'home.emptyTitle':'No expenses yet', 'home.emptyBody':'Add your first expense and your whole month will show up here.',
     'home.emptyCta':'Add first expense', 'home.noBudget':'Set your monthly budget in Settings',
-    'home.pctUsed':'{p}% of budget', 'home.spentToday':'Spent today', 'home.avgDay':'Daily average', 'home.setBudget':'Set monthly budget',
+    'home.pctUsed':'{p} of budget', 'home.spentToday':'Spent today', 'home.avgDay':'Daily average', 'home.setBudget':'Set monthly budget',
     'home.payday':'Next payday', 'home.addIncome':'Add income source', 'home.income':'Monthly income',
     'home.incomeFrom':'from {n} sources', 'home.incomeOne':'from one source',
     'income.title':'Income sources', 'income.total':'Total monthly income', 'income.count':'{n} sources', 'income.countOne':'1 source',
@@ -595,6 +678,40 @@ const I18N = {
     'cat.food':'Food', 'cat.groceries':'Groceries', 'cat.transport':'Transport', 'cat.bills':'Bills',
     'cat.insurance':'Insurance', 'cat.fuel':'Petrol', 'cat.moto':'Motorcycle service', 'cat.car':'Car service',
     'cat.shopping':'Shopping', 'cat.health':'Health', 'cat.fun':'Fun', 'cat.other':'Other',
+    'cat.furnish':'Flat furnishing',
+    'add.saveKeep':'Save and keep going', 'add.photoAdd':'Photo', 'add.photoChange':'Change',
+    'add.photoHint':'A photo of the expense', 'add.photoFail':"The photo didn't save, but the expense did",
+    'to.savedKeep':'Saved, keep going',
+    'to.trashed':'Deleted. You can bring it back from Settings for 30 days',
+    'to.restored':'Back again',
+    'set.hideNums':'Hide the numbers', 'set.hideNumsHint':'Figures are hidden; you can still use the app',
+    'set.endMonth':'Ends in', 'set.endMonthNone':'No end',
+    'c.ended':'Ended',
+    'set.trash':'Deleted items', 'set.trashHint':'Anything you delete comes back from here within 30 days',
+    'set.trashEmpty':'Nothing deleted', 'set.restore':'Bring back',
+    'trash.tx':'Expense', 'trash.sub':'Subscription', 'trash.income':'Income source',
+    'trash.ded':'Deduction', 'trash.one':'One-off income',
+    'lock.title':'The app is locked', 'lock.body':'Enter the PIN you chose',
+    'lock.wrong':'Wrong PIN', 'lock.forgot':'Forgot the PIN?',
+    'lock.forgotTitle':'Remove the lock?', 'lock.forgotBody':'The lock comes off and all your data stays exactly as it is. Nothing is deleted.',
+    'lock.forgotYes':'Remove the lock',
+    'lock.setTitle':'App lock', 'lock.setBody':'Choose a 4-digit PIN. The lock covers the screen; your data stays on this device as it is.',
+    'lock.pin':'PIN', 'lock.pin2':'Confirm the PIN', 'lock.save':'Turn the lock on',
+    'lock.bad':'Exactly 4 digits', 'lock.mismatch':"The two PINs don't match",
+    'lock.off':'Off', 'lock.askOff':'Enter the PIN to remove the lock',
+    'lock.remove':'Remove the lock', 'lock.removed':'The lock is off', 'lock.on':'On',
+    'lock.tooTry':'Wait a moment and try again',
+    'lock.hint':'The lock is a screen in front of the app. Your data is not encrypted, and stays on this device as it is.',
+    'bak.title':'Backup', 'bak.hint':'A file on your device',
+    'bak.down':'Download a copy of your data', 'bak.downHint':'One file with everything: expenses, income, deductions, subscriptions, the budget, the circles and the settings',
+    'bak.downBtn':'Download', 'bak.load':'Load a copy', 'bak.loadHint':'Opens a copy you downloaded and puts everything back as it was',
+    'bak.loadBtn':'Choose a file',
+    'bak.bad':"That file isn't a copy from this app",
+    'bak.done':'The copy is downloaded',
+    'bak.confirmTitle':'Load this copy?',
+    'bak.confirmBody':'What is on this device now will be replaced by what is in the file: {summary}.',
+    'bak.yes':'Load it',
+    'bak.loaded':'The copy is loaded',
     'add.title':'New expense', 'add.editTitle':'Edit expense', 'add.amount':'Amount', 'add.cat':'Category',
     'add.note':'Note', 'add.notePh':'e.g. lunch with friends', 'add.date':'Date',
     'add.save':'Save expense', 'add.update':'Save changes', 'add.delete':'Delete expense', 'add.ph':'0',
@@ -646,7 +763,7 @@ const I18N = {
     'to.budget':'Budget saved', 'to.sub':'Subscription saved', 'to.subDeleted':'Subscription deleted',
     'to.reset':'All data erased', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
-    'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It will be removed from your record for good.',
+    'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It comes out of your record, and you can bring it back from Settings for 30 days.',
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device.',
     'cf.yes':'Delete', 'cf.yesReset':'Erase all',
     'a2hs.title':'Add it to your home screen', 'a2hs.body':'In Safari or Chrome: Share then "Add to Home Screen". It opens like an app, no internet needed.',
@@ -666,8 +783,12 @@ const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const nf = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
-const fmt = n => nf.format(Math.round((Number(n) || 0) * 100) / 100);
-const fmtRate = n => (Number(n) || 0).toLocaleString(S.lang === 'ar' ? 'en-EG' : 'en-US',
+/* item 56: every figure the app prints goes through these, so one switch hides them all */
+const HIDDEN = () => !!(S && S.hideNums);
+const fmtRaw = n => nf.format(Math.round((Number(n) || 0) * 100) / 100);
+const fmt = n => HIDDEN() ? '\u2022\u2022\u2022\u2022' : fmtRaw(n);
+const pctTxt = n => HIDDEN() ? '\u2066\u2022\u2022%\u2069' : String(n) + '%';
+const fmtRate = n => HIDDEN() ? '\u2022\u2022\u2022\u2022' : (Number(n) || 0).toLocaleString(S.lang === 'ar' ? 'en-EG' : 'en-US',
   {minimumFractionDigits: 0, maximumFractionDigits: 4});
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const iso = d => { const p = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
@@ -751,6 +872,7 @@ function nextPayday() {
   const base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   let best = null;
   S.incomes.forEach(inc => {
+    if (!incActive(inc, nowKey())) return;
     let p = paydayInMonth(d.getFullYear(), d.getMonth(), inc.day, inc.day2);
     if (p.endDate < base) p = paydayInMonth(d.getFullYear(), d.getMonth() + 1, inc.day, inc.day2);
     const days = daysUntil(p.date), daysEnd = daysUntil(p.endDate);
@@ -945,7 +1067,7 @@ const toEGP = (amount, code) => (Number(amount) || 0) * rateOf(code || 'EGP');
 const curLabel = code => (!code || code === 'EGP') ? t('c.egp') : code;
 const sumEGP = arr => arr.reduce((a, x) => a + toEGP(x.amount, x.cur), 0);
 const oneOffTotal = mkey => sumEGP((S.oneOffs || []).filter(o => o.month === mkey));
-const fixedFor = mkey => sumEGP(S.incomes || []);
+const fixedFor = mkey => sumEGP((S.incomes || []).filter(i => incActive(i, mkey)));
 const grossFor = mkey => fixedFor(mkey) + oneOffTotal(mkey);
 function anyMissingRate() {
   const used = new Set();
@@ -958,8 +1080,18 @@ function anyMissingRate() {
 }
 /* a deduction is either a plain monthly amount or a quarterly installment that falls
    only in its own months, counted from the month it starts from */
+/* item 40: a monthly entry can carry an end month; from the month after it, it stops counting */
+function entryActive(rec, mkey) {
+  if (!rec) return false;
+  const em = rec.endMonth;
+  if (!em || !/^\d{4}-\d{2}$/.test(String(em))) return true;
+  return String(mkey || nowKey()) <= String(em).slice(0, 7);
+}
+const incActive = (inc, mkey) => entryActive(inc, mkey);
+const subActive = (sub, mkey) => entryActive(sub, mkey);
 function dedActive(ded, mkey) {
   if (!ded) return false;
+  if (!entryActive(ded, mkey)) return false;
   const freq = DED_FREQS.includes(ded.freq) ? ded.freq : 'monthly';
   if (freq === 'monthly') return true;
   const start = ded.startMonth || nowKey();
@@ -976,13 +1108,92 @@ function budgetFor(mkey) { return Number(S.budget) || 0; }
 const txOfMonth = key => S.txs.filter(x => monthKey(x.date) === key);
 const sumOf = arr => arr.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 const monthSpent = () => sumEGP(txOfMonth(nowKey()));
-const subsMonthly = () => S.subs.reduce((a, s) => a + (Number(s.amount) || 0), 0);
+const subsMonthly = () => S.subs.filter(s => subActive(s, nowKey())).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+
+/* ---------- photos: item 51 keeps them in their own store, so a big photo can never
+   take the entries down with it. Nothing here is allowed to block saving an expense. ---------- */
+const PhotoDB = (function () {
+  let dbp = null;
+  function open() {
+    return new Promise((res, rej) => {
+      if (dbp) return res(dbp);
+      if (!window.indexedDB) return rej(new Error('no-idb'));
+      let r;
+      try { r = indexedDB.open('masareef-photos', 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos'); };
+      r.onsuccess = () => { dbp = r.result; res(dbp); };
+      r.onerror = () => rej(r.error || new Error('idb'));
+      r.onblocked = () => rej(new Error('blocked'));
+    });
+  }
+  function run(mode, fn) {
+    return open().then(db => new Promise((res, rej) => {
+      let out, t;
+      try { t = db.transaction('photos', mode); } catch (e) { return rej(e); }
+      const req = fn(t.objectStore('photos'));
+      if (req) { req.onsuccess = () => { out = req.result; }; req.onerror = () => rej(req.error); }
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error('abort'));
+    }));
+  }
+  return {
+    put: (k, v) => run('readwrite', st => st.put(v, k)),
+    get: k => run('readonly', st => st.get(k)),
+    del: k => run('readwrite', st => st.delete(k)),
+    thumbs: () => run('readonly', st => st.getAllKeys()).then(keys => {
+      const ks = (keys || []).map(String).filter(k => k.indexOf('thumb:') === 0);
+      return ks.reduce((chain, k) => chain.then(acc =>
+        run('readonly', st => st.get(k)).then(v => { if (v) acc[k.slice(6)] = v; return acc; })), Promise.resolve({}));
+    })
+  };
+})();
+const photoThumbs = {};
+function loadThumbs() {
+  PhotoDB.thumbs().then(m => {
+    const keys = Object.keys(m);
+    if (!keys.length) return;
+    keys.forEach(k => { photoThumbs[k] = m[k]; });
+    render();
+  }).catch(() => {});
+}
+/* shrinks what he picked to something a phone can keep: a big copy and a 120px thumb */
+function readPhotoFile(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('read'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => rej(new Error('img'));
+      img.onload = () => {
+        try {
+          const max = 1100, sc = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * sc)), h = Math.max(1, Math.round((img.height || 1) * sc));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const full = c.toDataURL('image/jpeg', 0.72);
+          const tw = Math.min(120, w), th = Math.max(1, Math.round(h * (tw / w)));
+          const t2 = document.createElement('canvas'); t2.width = tw; t2.height = th;
+          t2.getContext('2d').drawImage(img, 0, 0, tw, th);
+          res({full: full, thumb: t2.toDataURL('image/jpeg', 0.6)});
+        } catch (e) { rej(e); }
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
 
 /* ---------- state ---------- */
 const STORE_KEY = 'masareef.v1';
 const CURRENCIES = ['EGP','USD','EUR','SAR','AED','GBP'];
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
-  cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false};
+  cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[],
+  seenHint:false, hideNums:false, trash:[], lock:null};
+/* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
+const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
+const TRASH_DAYS = 30;
+const TRASH_ARR = {tx: 'txs', sub: 'subs', income: 'incomes', ded: 'deductions', one: 'oneOffs'};
 let S = loadState();
 let cur = 'home';                 // current screen
 let draft = null;                 // add-expense draft
@@ -992,8 +1203,13 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return Object.assign({}, DEFAULT_STATE);
-    const p = JSON.parse(raw);
-    return {
+    return normalizeState(JSON.parse(raw));
+  } catch (e) { return Object.assign({}, DEFAULT_STATE); }
+}
+/* the one place that decides what a saved state looks like, so a copy he loads back is exactly a reload */
+function normalizeState(p) {
+  if (!p || typeof p !== 'object') p = {};
+  return {
       lang: p.lang === 'en' ? 'en' : 'ar',
       budget: Number(p.budget) || 0,
       reserve: Math.max(0, Number(p.reserve) || 0),
@@ -1036,24 +1252,71 @@ function loadState() {
             cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'};
           const d2 = Number(x.day2);
           if (d2 >= rec.day && d2 <= 31) rec.day2 = d2;
+          if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
           return rec;
         }) : [],
       txs: Array.isArray(p.txs) ? p.txs.filter(x => x && x.amount != null && x.date)
         .map(x => Object.assign({}, x, {cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
-      subs: Array.isArray(p.subs) ? p.subs.filter(x => x && x.name) : [],
+      subs: Array.isArray(p.subs) ? p.subs.filter(x => x && x.name).map(x => {
+        const rec = {id: x.id || uid(), name: String(x.name), amount: Number(x.amount) || 0, day: clamp(Number(x.day) || 1, 1, 31)};
+        if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
+        return rec;
+      }) : [],
       deductions: Array.isArray(p.deductions) ? p.deductions.filter(x => x && x.name && Number(x.amount) > 0)
-        .map(x => ({id: x.id || uid(), name: String(x.name), amount: Number(x.amount),
-          freq: DED_FREQS.includes(x.freq) ? x.freq : 'monthly',
-          startMonth: (x.freq && x.freq !== 'monthly') ? (String(x.startMonth || '').slice(0, 7) || nowKey()) : null})) : [],
+        .map(x => {
+          const rec = {id: x.id || uid(), name: String(x.name), amount: Number(x.amount),
+            freq: DED_FREQS.includes(x.freq) ? x.freq : 'monthly',
+            startMonth: (x.freq && x.freq !== 'monthly') ? (String(x.startMonth || '').slice(0, 7) || nowKey()) : null};
+          if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
+          return rec;
+        }) : [],
       oneOffs: Array.isArray(p.oneOffs) ? p.oneOffs.filter(x => x && x.name && Number(x.amount) > 0 && /^\d{4}-\d{2}$/.test(String(x.month || '')))
         .map(x => ({id: x.id || uid(), name: String(x.name), amount: Number(x.amount), month: String(x.month).slice(0, 7),
           cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
-      seenHint: !!p.seenHint
+      seenHint: !!p.seenHint,
+      hideNums: !!p.hideNums,
+      trash: Array.isArray(p.trash) ? p.trash.filter(e => e && TRASH_KINDS.indexOf(e.kind) >= 0 && e.rec && e.rec.id &&
+          /^\d{4}-\d{2}-\d{2}$/.test(String(e.at || '')))
+        .map(e => ({id: String(e.rec.id), kind: e.kind, rec: e.rec, at: String(e.at)})) : [],
+      lock: (function () {
+        const l = p.lock;
+        if (!l || typeof l !== 'object' || !l.on) return null;
+        if (typeof l.salt !== 'string' || typeof l.hash !== 'string' || !l.salt || !l.hash) return null;
+        return {on: true, salt: l.salt.slice(0, 40), hash: l.hash.slice(0, 40)};
+      })()
     };
-  } catch (e) { return Object.assign({}, DEFAULT_STATE); }
 }
 function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function purgeTrash() {
+  const cut = new Date(); cut.setDate(cut.getDate() - TRASH_DAYS);
+  const cutIso = iso(cut);
+  const list = S.trash || [];
+  const drop = list.filter(e => e.at < cutIso);
+  if (!drop.length) return;
+  S.trash = list.filter(e => e.at >= cutIso);
+  drop.forEach(e => { if (e.kind === 'tx') PhotoDB.del('photo:' + e.id).catch(() => {}), PhotoDB.del('thumb:' + e.id).catch(() => {}); });
+  saveState();
+}
+function trashPut(kind, rec) {
+  if (!rec || !rec.id) return;
+  S.trash = (S.trash || []).filter(e => !(e.kind === kind && e.id === rec.id));
+  S.trash.unshift({id: rec.id, kind: kind, rec: JSON.parse(JSON.stringify(rec)), at: today()});
+  purgeTrash();
+}
+function trashRestore(id, kind) {
+  const list = S.trash || [];
+  const i = list.findIndex(e => e.id === id && e.kind === kind);
+  if (i < 0) return false;
+  const arr = TRASH_ARR[kind];
+  if (!arr || !Array.isArray(S[arr])) return false;
+  const rec = list[i].rec;
+  if (!S[arr].some(x => x.id === rec.id)) S[arr] = S[arr].concat([rec]);
+  S.trash.splice(i, 1);
+  saveState();
+  return true;
 }
 
 /* ---------- router / shell ---------- */
@@ -1102,8 +1365,10 @@ function txRow(x, opts) {
       '<div class="row" style="gap:6px"><button class="icon-btn tap" data-edit="' + x.id + '" aria-label="' + esc(t('c.edit')) + '">' + ICON.edit + '</button>' +
       '<button class="icon-btn dgr tap" data-del="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button></div>'
     : '<div class="amt num"><span dir="ltr">−' + fmt(x.amount) + '</span><small>' + esc(curLabel(x.cur)) + '</small></div>';
+  const th = photoThumbs[x.id];
   return '<div class="tx">' +
-    '<div class="ic" style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' + ICON[x.cat] + '</div>' +
+    '<div class="ic' + (th ? ' photo tap' : '') + '"' + (th ? ' data-photo="' + x.id + '"' : '') + ' style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' +
+      (th ? '<img src="' + esc(th) + '" alt="">' : ICON[x.cat]) + '</div>' +
     '<div class="mid"><div class="t1">' + esc(name) + '</div><div class="t2">' + esc(meta) + '</div></div>' + right + '</div>';
 }
 function emptyState(art, title, body, cta, action) {
@@ -1155,9 +1420,13 @@ function homeView() {
         (noRate.length ? '<button class="link-btn tap" data-nav="settings" style="color:var(--danger);font-size:11px">' + esc(t('home.rateMissing')) + '</button>' : '')
     : '<button class="link-btn tap" data-nav="settings">' + ICON.target + esc(t('home.setBudget')) + '</button>';
 
+  const eyeBtn = '<button class="icon-btn eye tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '">' +
+    (S.hideNums ? ICON.eyeOff : ICON.eye) + '</button>';
   const hero = '<section class="card hero">' +
     '<div class="hero-top"><span class="eyebrow">' + esc(t('home.spent')) + '</span>' +
-      (budget > 0 ? '<span class="pill ' + (over ? 'bad' : 'acc') + '">' + esc(over ? t('home.over') : t('home.pctUsed', {p: Math.round(pct * 100)})) + '</span>' : '') +
+      '<span class="hero-tools">' + eyeBtn +
+      (budget > 0 ? '<span class="pill ' + (over ? 'bad' : 'acc') + '">' + esc(over ? t('home.over') : t('home.pctUsed', {p: pctTxt(Math.round(pct * 100))})) + '</span>' : '') +
+      '</span>' +
     '</div>' +
     '<div class="hero-foot">' +
       '<div style="min-width:0;flex:1">' +
@@ -1165,7 +1434,7 @@ function homeView() {
         '<div class="hero-sub">' + sub + '</div>' +
       '</div>' +
       (budget > 0 ? '<div class="ring-wrap">' + ringSVG(pct, 88) +
-        '<div class="ring-txt"><b class="num">' + Math.round(clamp(pct, 0, 9.99) * 100) + '%</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
+        '<div class="ring-txt"><b class="num">' + pctTxt(Math.round(clamp(pct, 0, 9.99) * 100)) + '</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
     '</div>' +
     '<div class="stat-grid">' +
       (np
@@ -1254,7 +1523,13 @@ function addView() {
       (d.cat ? '<span class="sec-link" style="color:' + CAT_COLOR[d.cat] + '">' + esc(catName(d.cat)) + '</span>' : '') +
       '</div><div class="chips">' + chips + '</div></div>' +
     '<div class="sec" style="display:grid;gap:9px">' +
-      '<label class="field">' + ICON.note + '<input id="noteInput" type="text" maxlength="60" placeholder="' + esc(t('add.notePh')) + '" value="' + esc(d.note) + '" autocomplete="off"></label>' +
+      '<div class="row" style="gap:9px;align-items:stretch">' +
+        '<label class="field" style="flex:1;min-width:0">' + ICON.note + '<input id="noteInput" type="text" maxlength="60" placeholder="' + esc(t('add.notePh')) + '" value="' + esc(d.note) + '" autocomplete="off"></label>' +
+        (d.photo
+          ? '<div class="photo-cell has"><img src="' + esc(d.photo.thumb || d.photo.full) + '" alt="">' +
+            '<button class="px tap" data-photodel="1" aria-label="' + esc(t('c.delete')) + '">' + ICON.close + '</button></div>'
+          : '<label class="photo-cell tap" aria-label="' + esc(t('add.photoAdd')) + '">' + ICON.image + '<input id="photoInput" type="file" accept="image/*"></label>') +
+      '</div>' +
       '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(fullDate(d.date)) + '</span>' + '<span class="chev">' + ICON.chevron + '</span>' +
         '<input id="dateInput" type="date" value="' + esc(d.date) + '"></label>' +
     '</div>' +
@@ -1263,7 +1538,10 @@ function addView() {
       key('.') + key('0') + key('del') +
     '</div></div>' +
     '<div class="sec" style="display:grid;gap:9px">' +
-      '<button class="btn tap" data-save="1"' + (canSave ? '' : ' disabled') + '>' + ICON.check + esc(editing ? t('add.update') : t('add.save')) + '</button>' +
+      '<div class="row" style="gap:9px;align-items:stretch">' +
+        '<button class="btn tap" data-save="1" style="flex:1;min-width:0"' + (canSave ? '' : ' disabled') + '>' + ICON.check + esc(editing ? t('add.update') : t('add.save')) + '</button>' +
+        (!editing ? '<button class="btn ghost tap keep" data-savekeep="1"' + (canSave ? '' : ' disabled') + '>' + ICON.plus + esc(t('add.saveKeep')) + '</button>' : '') +
+      '</div>' +
       (editing ? '<button class="btn ghost tap" data-del="' + d.id + '" style="color:var(--danger)">' + ICON.trash + esc(t('add.delete')) + '</button>' : '') +
     '</div><div class="screen-foot"></div>';
 }
@@ -1290,19 +1568,42 @@ function refreshAmount() {
   line.classList.toggle('ph', !txt);
   const btn = $('[data-save]');
   if (btn) btn.disabled = !(Number(draft.amount) > 0 && draft.cat);
+  const kbtn = $('[data-savekeep]');
+  if (kbtn) kbtn.disabled = !(Number(draft.amount) > 0 && draft.cat);
   $$('.chip').forEach(c => c.classList.toggle('on', c.dataset.cat === draft.cat));
 }
-function saveExpense() {
+function saveExpense(keep) {
   const amount = Math.round(Number(draft.amount) * 100) / 100;
   if (!(amount > 0) || !draft.cat) return;
   const rec = {id: draft.id || uid(), amount, cat: draft.cat, note: (draft.note || '').trim(), date: draft.date || today(),
     cur: CURRENCIES.includes(draft.cur) ? draft.cur : 'EGP'};
+  const photo = draft.photo || null;
+  const photoGone = !!draft.photoRemoved;
+  const id = rec.id;
   if (draft.id) {
     S.txs = S.txs.map(x => x.id === draft.id ? rec : x);
     saveState(); toast(t('to.updated'));
   } else {
     S.txs.push(rec);
-    saveState(); toast(t('to.saved'));
+    saveState(); toast(keep ? t('to.savedKeep') : t('to.saved'));
+  }
+  /* the photo lives apart from the entries: if it cannot be written, the expense still stands */
+  if (photo && photo.full) {
+    PhotoDB.put('photo:' + id, photo.full)
+      .then(() => PhotoDB.put('thumb:' + id, photo.thumb))
+      .then(() => { photoThumbs[id] = photo.thumb; render(); })
+      .catch(() => toast(t('add.photoFail')));
+  } else if (photoGone) {
+    PhotoDB.del('photo:' + id).catch(() => {});
+    PhotoDB.del('thumb:' + id).catch(() => {});
+    delete photoThumbs[id];
+  }
+  if (keep) {
+    /* item 42: keep the category, the date and the currency, clear the amount and the photo */
+    const keepCat = draft.cat, keepDate = draft.date, keepCur = draft.cur;
+    draft = {id: null, amount: '', cat: keepCat, note: '', date: keepDate, cur: keepCur};
+    render();
+    return;
   }
   draft = null; go('home');
 }
@@ -1339,7 +1640,7 @@ function reportsView() {
   const budget = Number(S.budget) || 0;
   const top = groups[0];
   const lines = [];
-  lines.push(t('report.insightTop', {cat: catName(top.cat), pct: Math.round(top.amount / total * 100) + '%', amt: fmt(top.amount)}));
+  lines.push(t('report.insightTop', {cat: catName(top.cat), pct: pctTxt(Math.round(top.amount / total * 100)), amt: fmt(top.amount)}));
   if (budget > 0) lines.push(budget >= total ? t('report.insightUnder', {amt: fmt(budget - total)}) : t('report.insightOver', {amt: fmt(total - budget)}));
   const days = Math.max(1, new Date().getDate());
   lines.push(t('report.insightDaily', {amt: fmt(total / days)}));
@@ -1348,12 +1649,14 @@ function reportsView() {
     const pct = Math.round(g.amount / total * 100);
     return '<div class="rank-row"><span class="dot" style="background:' + g.color + '"></span>' +
       '<div class="nm"><b>' + esc(catName(g.cat)) + '</b><div class="b"><i style="width:' + Math.max(3, pct) + '%;background:' + g.color + '"></i></div></div>' +
-      '<span class="pc">' + pct + '%</span><span class="am">' + fmt(g.amount) + '</span></div>';
+      '<span class="pc">' + pctTxt(pct) + '</span><span class="am">' + fmt(g.amount) + '</span></div>';
   }).join('');
 
   return '<div class="card" style="padding:16px 18px 10px">' +
       '<div class="spread"><span class="eyebrow">' + esc(t('report.total')) + '</span>' +
-        '<span class="pill">' + ICON.calendar + esc(monthLabel(nowKey())) + '</span></div>' +
+        '<span class="hero-tools"><button class="icon-btn eye tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '">' +
+        (S.hideNums ? ICON.eyeOff : ICON.eye) + '</button>' +
+        '<span class="pill">' + ICON.calendar + esc(monthLabel(nowKey())) + '</span></span></div>' +
       '<div class="donut-wrap" style="margin-top:6px">' + donutSVG(groups, total) +
         '<div class="donut-center"><span class="l">' + esc(t('report.total')) + '</span>' +
         '<span class="v num">' + fmt(total) + '</span><span class="c">' + esc(t('c.egp')) + ' · ' + rows.length + ' ' + esc(t('report.entries')) + '</span></div>' +
@@ -1379,15 +1682,17 @@ function subsView() {
   const total = subsMonthly();
   const list = S.subs.slice().sort((a, b) => Number(a.day) - Number(b.day));
   const rows = list.map(s => {
+    const on = subActive(s, nowKey());
     const nc = nextCharge(s.day);
-    const when = nc.days === 0 ? t('subs.dueToday') : dueLabel(nc.days);
-    return '<div class="sub row wrap">' +
+    const when = on ? (nc.days === 0 ? t('subs.dueToday') : dueLabel(nc.days)) : t('c.ended');
+    return '<div class="sub row wrap"' + (on ? '' : ' style="opacity:.55"') + '>' +
       '<div class="ic">' + ICON.repeat + '</div>' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(s.name) + '</div>' +
-        '<div class="t2">' + esc(t('subs.day')) + ' ' + esc(s.day) + ' · ' + esc(when) + '</div></div>' +
+        '<div class="t2">' + esc(t('subs.day')) + ' ' + esc(s.day) + ' · ' + esc(when) +
+          (s.endMonth ? ' · ' + esc(t('set.endMonth') + ' ' + monthLabel(s.endMonth)) : '') + '</div></div>' +
       '<div class="amt num">' + fmt(s.amount) + '<small>' + esc(t('c.egp')) + '</small></div>' +
       '<button class="icon-btn dgr tap" data-delsub="' + s.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
-      (nc.p.shifted ? '<div class="shift-note">' + esc(shiftNote(nc.p)) + '</div>' : '') +
+      ((on && nc.p.shifted) ? '<div class="shift-note">' + esc(shiftNote(nc.p)) + '</div>' : '') +
       '</div>';
   }).join('');
 
@@ -1441,7 +1746,8 @@ function incomeView() {
     if (inc.day2) notes.push(rangeLabel({days: daysUntil(p.date), daysEnd: daysUntil(p.endDate)}));
     else notes.push(dueLabel(Math.max(0, daysUntil(p.date))));
     if (p.shifted) notes.push(shiftNote(p));
-    return '<div class="sub row wrap">' +
+    if (inc.endMonth) notes.push(t('set.endMonth') + ' ' + monthLabel(inc.endMonth) + (incActive(inc, mkey) ? '' : ' · ' + t('c.ended')));
+    return '<div class="sub row wrap"' + (incActive(inc, mkey) ? '' : ' style="opacity:.55"') + '>' +
       '<div class="ic">' + ICON.salary + '</div>' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(inc.name) + '</div>' +
         '<div class="t2">' + esc(t('income.dayFmt', {n: windowLabel(p)})) + '</div></div>' +
@@ -1468,17 +1774,16 @@ function incomeView() {
     const on = dedActive(d, mkey);
     const fq = DED_FREQS.includes(d.freq) ? d.freq : 'monthly';
     const kind = t('ded.' + fq);
-    const note = (fq !== 'monthly')
-      ? t('ded.startsFrom', {m: monthLabel(d.startMonth || mkey)}) + (on ? '' : ' · ' + t('ded.notThisMonth'))
-      : '';
-    return '<div class="sub row wrap"' + (on ? '' : ' style="opacity:.55"') + '>' +
+    const notes = [];
+    if (fq !== 'monthly') notes.push(t('ded.startsFrom', {m: monthLabel(d.startMonth || mkey)}) + (on ? '' : ' · ' + t('ded.notThisMonth')));
+    if (d.endMonth) notes.push(t('set.endMonth') + ' ' + monthLabel(d.endMonth) + (entryActive(d, mkey) ? '' : ' · ' + t('c.ended')));
+    return '<div class="sub row wrap tap" data-editd="' + d.id + '"' + (on ? '' : ' style="opacity:.55"') + '>' +
       '<div class="ic">' + ICON.trend + '</div>' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;line-height:1.3">' + esc(d.name) + '</div>' +
         '<div class="t2">' + esc(kind) + '</div></div>' +
       '<div class="amt num" dir="ltr">−' + fmt(d.amount) + '<small>' + esc(t('c.egp')) + '</small></div>' +
-      '<button class="icon-btn tap" data-editd="' + d.id + '" aria-label="' + esc(t('c.edit')) + '">' + ICON.edit + '</button>' +
       '<button class="icon-btn dgr tap" data-deld="' + d.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
-      (note ? '<div class="shift-note" style="color:' + (on ? 'var(--accent)' : 'var(--dim)') + '">' + esc(note) + '</div>' : '') +
+      (notes.length ? '<div class="shift-note" style="color:' + (on ? 'var(--accent)' : 'var(--dim)') + '">' + esc(notes.join(' · ')) + '</div>' : '') +
       '</div>';
   }).join('');
 
@@ -1552,6 +1857,10 @@ function settingsView() {
           (anyMissingRate().length ? esc(t('home.rateMissing'))
             : ((S.incomes.length || (S.oneOffs || []).length) ? fmt(netFor(nowKey())) + ' ' + esc(t('c.egp')) : esc(t('set.incomeEmpty')))) +
           '<span class="chev">' + ICON.chevron + '</span></button></div>' +
+      '<div class="set-row"><div class="lbl"><b>' + esc(t('set.hideNums')) + '</b><span>' + esc(t('set.hideNumsHint')) + '</span></div>' +
+        '<button class="switch tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '"></button></div>' +
+      '<div class="set-row"><div class="lbl"><b>' + esc(t('lock.setTitle')) + '</b><span>' + esc(t('lock.hint')) + '</span></div>' +
+        '<button class="switch tap' + ((S.lock && S.lock.on) ? ' on' : '') + '" data-locktoggle="1" aria-label="' + esc(t('lock.setTitle')) + '"></button></div>' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.lang')) + '</b><span>' + esc(t('set.langHint')) + '</span></div>' +
         '<div class="seg"><button class="tap' + (S.lang === 'ar' ? ' on' : '') + '" data-lang="ar">العربية</button>' +
         '<button class="tap' + (S.lang === 'en' ? ' on' : '') + '" data-lang="en">EN</button></div></div>' +
@@ -1588,6 +1897,16 @@ function settingsView() {
           ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
         '</div>' +
       '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('bak.title')) + '</span>' +
+      '<span class="sec-link">' + esc(t('bak.hint')) + '</span></div>' +
+      '<div class="card" style="padding:4px 18px">' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('bak.down')) + '</b><span>' + esc(t('bak.downHint')) + '</span></div>' +
+          '<button class="pill acc tap" data-export="1">' + ICON.download + esc(t('bak.downBtn')) + '</button></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('bak.load')) + '</b><span>' + esc(t('bak.loadHint')) + '</span></div>' +
+          '<label class="pill tap" style="position:relative;overflow:hidden;cursor:pointer">' + ICON.upload + esc(t('bak.loadBtn')) +
+            '<input id="importInput" type="file" accept="application/json,.json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></label></div>' +
+      '</div></div>' +
+    trashSection() +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
       '<span class="sec-link">' + esc(t('set.txHint')) + '</span></div>' + manage + '</div>' +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
@@ -1598,6 +1917,26 @@ function settingsView() {
     '<button class="btn danger tap" data-reset="1" style="margin-top:12px">' + ICON.trash + esc(t('set.reset')) + '</button>' +
     '<div class="dim" style="font-size:11px;text-align:center;margin-top:9px">' + esc(t('set.resetHint')) + '</div>' +
     '</div><div class="screen-foot"></div>';
+}
+
+/* item 38: what was deleted, with a way back for 30 days */
+function trashSection() {
+  const list = (S.trash || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!list.length) return '';
+  const rows = list.map(e => {
+    const rec = e.rec || {};
+    const name = rec.name || rec.note || (rec.cat ? catName(rec.cat) : t('trash.' + e.kind));
+    const amount = Number(rec.amount) > 0 ? fmt(rec.amount) + ' ' + t('c.egp') : '';
+    return '<div class="sub row trash-row">' +
+      '<div class="ic">' + ICON.undo + '</div>' +
+      '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(name) + '</div>' +
+        '<div class="t2">' + esc(t('trash.' + e.kind)) + ' · ' + esc(dayLabel(e.at)) + (amount ? ' · ' + esc(amount) : '') + '</div></div>' +
+      '<button class="icon-btn tap" data-restore="' + esc(e.id) + '" data-restorekind="' + esc(e.kind) + '">' + ICON.undo + esc(t('set.restore')) + '</button>' +
+      '</div>';
+  }).join('');
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.trash')) + '</span>' +
+    '<span class="sec-link">' + esc(t('set.trashHint')) + '</span></div>' +
+    '<div class="card" style="padding:4px 16px">' + rows + '</div></div>';
 }
 
 /* ---------- sheets, toast, dialogs ---------- */
@@ -1623,6 +1962,9 @@ function renderSheet() {
         '<label class="field">' + ICON.calendar + '<span style="font-size:12.5px;color:var(--muted)">' + esc(t('subs.day')) + '</span>' +
           '<select id="subDay" class="dim" style="margin-inline-start:auto;font-size:14px;color:var(--text);font-weight:600">' +
           Array.from({length: 31}, (_, i) => i + 1).map(n => '<option value="' + n + '">' + n + '</option>').join('') + '</select></label>' +
+        '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(sheet.endMonth ? t('set.endMonth') + ' ' + monthLabel(sheet.endMonth) : t('set.endMonthNone')) + '</span>' +
+          '<span class="chev">' + ICON.chevron + '</span><input id="subEnd" type="month" value="' + esc(sheet.endMonth || '') + '"></label>' +
+        (sheet.endMonth ? '<button class="link-btn tap" data-clearend="1" style="font-size:11.5px">' + esc(t('set.endMonthNone')) + '</button>' : '') +
       '</div>' +
       '<div style="display:grid;gap:9px;margin-top:14px">' +
         '<button class="btn tap" data-savesub="1">' + ICON.check + esc(t('subs.save')) + '</button>' +
@@ -1642,6 +1984,9 @@ function renderSheet() {
           '<input id="incDay" type="text" inputmode="numeric" maxlength="6" placeholder="' + esc(t('income.dayPh')) + '" value="' + esc(sheet.day2 ? sheet.day + '-' + sheet.day2 : (sheet.day ? String(sheet.day) : '')) + '"' +
           ' style="width:96px;flex:0 0 auto;text-align:center;font-size:15px;font-weight:650;color:var(--text);direction:ltr">' +
           '</label>' +
+        '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(sheet.endMonth ? t('set.endMonth') + ' ' + monthLabel(sheet.endMonth) : t('set.endMonthNone')) + '</span>' +
+          '<span class="chev">' + ICON.chevron + '</span><input id="incEnd" type="month" value="' + esc(sheet.endMonth || '') + '"></label>' +
+        (sheet.endMonth ? '<button class="link-btn tap" data-clearend="1" style="font-size:11.5px">' + esc(t('set.endMonthNone')) + '</button>' : '') +
       '</div>' +
       '<div style="display:grid;gap:9px;margin-top:14px">' +
         '<button class="btn tap" data-saveinc="1">' + ICON.check + esc(t('income.save')) + '</button>' +
@@ -1667,6 +2012,9 @@ function renderSheet() {
         (isQ ? '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(t('ded.start')) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span>' +
           '<input id="dedStart" type="month" value="' + esc(sheet.startMonth || nowKey()) + '"></label>' : '') +
+        '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(sheet.endMonth ? t('set.endMonth') + ' ' + monthLabel(sheet.endMonth) : t('set.endMonthNone')) + '</span>' +
+          '<span class="chev">' + ICON.chevron + '</span><input id="dedEnd" type="month" value="' + esc(sheet.endMonth || '') + '"></label>' +
+        (sheet.endMonth ? '<button class="link-btn tap" data-clearend="1" style="font-size:11.5px">' + esc(t('set.endMonthNone')) + '</button>' : '') +
       '</div>' +
       '<div style="display:grid;gap:9px;margin-top:14px">' +
         '<button class="btn tap" data-saveded="1">' + ICON.check + esc(sheet.id ? t('c.save') : t('ded.save')) + '</button>' +
@@ -1706,6 +2054,37 @@ function renderSheet() {
         '<button class="btn tap" data-saveone="1">' + ICON.check + esc(sheet.id ? t('c.save') : t('one.save')) + '</button>' +
         '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
       '</div></div>';
+  } else if (sheet.type === 'lockset') {
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(t('lock.setTitle')) + '</h3>' +
+      '<p class="sub">' + esc(t('lock.setBody')) + '</p>' +
+      '<div style="display:grid;gap:9px">' +
+        '<label class="field">' + ICON.lock + '<input id="pin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + esc(t('lock.pin')) + '" style="direction:ltr;letter-spacing:6px;font-size:17px"></label>' +
+        '<label class="field">' + ICON.lock + '<input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + esc(t('lock.pin2')) + '" style="direction:ltr;letter-spacing:6px;font-size:17px"></label>' +
+      '</div>' +
+      '<div style="display:grid;gap:9px;margin-top:14px">' +
+        '<button class="btn tap" data-locksave="1">' + ICON.check + esc(t('lock.save')) + '</button>' +
+        '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+      '</div></div>';
+  } else if (sheet.type === 'lockoff') {
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(t('lock.setTitle')) + '</h3>' +
+      '<p class="sub">' + esc(t('lock.askOff')) + '</p>' +
+      '<label class="field">' + ICON.lock + '<input id="pinOff" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + esc(t('lock.pin')) + '" style="direction:ltr;letter-spacing:6px;font-size:17px"></label>' +
+      '<div style="display:grid;gap:9px;margin-top:14px">' +
+        '<button class="btn danger tap" data-lockremove="1">' + esc(t('lock.remove')) + '</button>' +
+        '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+      '</div></div>';
+  } else if (sheet.type === 'photo') {
+    inner = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grab"></div>' +
+      '<h3>' + esc(t('add.photoHint')) + '</h3>' +
+      '<div class="photo-view">' + (sheet.src ? '<img src="' + esc(sheet.src) + '" alt="">' : '<span class="muted" style="font-size:12px">…</span>') + '</div>' +
+      '<div style="display:grid;gap:9px;margin-top:14px">' +
+        '<button class="btn ghost tap" data-close="1">' + esc(t('c.close')) + '</button>' +
+      '</div></div>';
   } else if (sheet.type === 'confirm') {
     inner = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<div class="grab"></div>' +
@@ -1733,11 +2112,167 @@ function toast(msg) {
   toastTimer = setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 1900);
 }
 
+/* ---------- item 45: a copy he can keep, and load back into a fresh install ---------- */
+const BAK_APP = 'masareef';
+const BAK_VERSION = 1;
+function backupPayload(photos) {
+  return {app: BAK_APP, v: BAK_VERSION, at: new Date().toISOString(), state: S, photos: photos || {}};
+}
+function exportBackup() {
+  const name = 'masareef-backup-' + today() + '.json';
+  const send = photos => {
+    try {
+      const blob = new Blob([JSON.stringify(backupPayload(photos))], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      toast(t('bak.done'));
+    } catch (e) { toast(t('bak.bad')); }
+  };
+  const ids = (S.txs || []).map(x => x.id).filter(id => photoThumbs[id]);
+  if (!ids.length) return send({});
+  Promise.all(ids.map(id => PhotoDB.get('photo:' + id).then(full => [id, {full: full || photoThumbs[id], thumb: photoThumbs[id]}])))
+    .then(pairs => { const m = {}; pairs.forEach(pr => { m[pr[0]] = pr[1]; }); send(m); })
+    .catch(() => send({}));
+}
+function importSummary(st) {
+  const bits = [];
+  const push = (n, k) => { if (n) bits.push(n + ' ' + t(k)); };
+  push((st.txs || []).length, 'trash.tx');
+  push((st.incomes || []).length, 'trash.income');
+  push((st.deductions || []).length, 'trash.ded');
+  push((st.subs || []).length, 'trash.sub');
+  push((st.oneOffs || []).length, 'trash.one');
+  return bits.length ? bits.join(' \u00b7 ') : t('set.trashEmpty');
+}
+function importBackup(file) {
+  const fr = new FileReader();
+  fr.onerror = () => toast(t('bak.bad'));
+  fr.onload = () => {
+    let p = null;
+    try { p = JSON.parse(String(fr.result || '')); } catch (e) { p = null; }
+    if (!p || p.app !== BAK_APP || !p.state || typeof p.state !== 'object') { toast(t('bak.bad')); return; }
+    const next = normalizeState(p.state);
+    const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
+    askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
+      /* his current data is kept aside before anything is replaced */
+      try { localStorage.setItem(STORE_KEY + '.before-import', JSON.stringify(S)); } catch (e) {}
+      S = next;
+      purgeTrash();
+      saveState();
+      Object.keys(photos).forEach(id => {
+        const v = photos[id] || {};
+        if (v.full) PhotoDB.put('photo:' + id, v.full).catch(() => {});
+        if (v.thumb) { PhotoDB.put('thumb:' + id, v.thumb).catch(() => {}); photoThumbs[id] = v.thumb; }
+      });
+      draft = null; locked = false;
+      closeSheet(); cur = 'home'; renderLock(); render(); toast(t('bak.loaded'));
+    });
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- item 50: a lock in front of the app, never a key on the data ---------- */
+let locked = false, pinBuf = '', pinErr = '', pinTries = 0, pinBlockUntil = 0, hiddenAt = 0;
+function pinHash(pin, salt) {
+  let h = 5381;
+  const str = salt + '|' + pin;
+  for (let i = 0; i < str.length; i++) h = (((h << 5) + h) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function pinMatches(pin) {
+  if (!S.lock || !S.lock.on || !pin) return false;
+  return pinHash(String(pin), S.lock.salt) === S.lock.hash;
+}
+function renderLock() {
+  const w = $('#lockwrap');
+  /* while the lock is up, a sheet he opens from it (the way back) has to sit above the lock */
+  document.documentElement.classList.toggle('locked-ui', !!locked);
+  if (!w) return;
+  if (!locked) { w.innerHTML = ''; return; }
+  w.innerHTML = '<div class="lockwrap">' +
+    '<div class="lk-top">' +
+      '<div class="lk-glyph">' + ICON.mark + '</div>' +
+      '<h3>' + esc(t('lock.title')) + '</h3>' +
+      '<p>' + esc(t('lock.body')) + '</p>' +
+      '<div class="dots">' + [0, 1, 2, 3].map(i => '<i' + (pinBuf.length > i ? ' class="on"' : '') + '></i>').join('') + '</div>' +
+      '<div class="err">' + esc(pinErr) + '</div>' +
+    '</div>' +
+    '<div class="lk-keypad">' +
+      ['1','2','3','4','5','6','7','8','9'].map(k => '<button class="lk-key tap" data-lockkey="' + k + '">' + k + '</button>').join('') +
+      '<span></span>' +
+      '<button class="lk-key tap" data-lockkey="0">0</button>' +
+      '<button class="lk-key tap" data-lockdel="1" aria-label="' + esc(t('c.delete')) + '">' + ICON.close + '</button>' +
+    '</div>' +
+    '<div class="lk-foot"><button class="tap" data-lockforgot="1">' + esc(t('lock.forgot')) + '</button></div>' +
+    '</div>';
+}
+function pinPress(k) {
+  if (pinBlockUntil > Date.now()) { pinErr = t('lock.tooTry'); renderLock(); return; }
+  if (k === 'del') { pinBuf = pinBuf.slice(0, -1); pinErr = ''; renderLock(); return; }
+  if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
+  pinBuf += k; pinErr = '';
+  if (pinBuf.length < 4) { renderLock(); return; }
+  if (pinMatches(pinBuf)) {
+    locked = false; pinBuf = ''; pinTries = 0; renderLock(); render();
+  } else {
+    pinTries++; pinBuf = '';
+    if (pinTries >= 5) { pinBlockUntil = Date.now() + 30000; pinTries = 0; pinErr = t('lock.tooTry'); }
+    else pinErr = t('lock.wrong');
+    renderLock();
+  }
+}
+function openPhoto(id) {
+  sheet = {type: 'photo', id: id, src: photoThumbs[id] || null};
+  renderSheet();
+  PhotoDB.get('photo:' + id).then(full => {
+    if (sheet && sheet.type === 'photo' && sheet.id === id) { sheet.src = full || photoThumbs[id] || null; renderSheet(); }
+  }).catch(() => {});
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot]');
   if (!el) return;
   const d = el.dataset;
+  /* the lock answers first: nothing behind it is reachable while it is up */
+  if (d.lockkey != null) { pinPress(d.lockkey); return; }
+  if (d.lockdel) { pinPress('del'); return; }
+  if (d.lockforgot) {
+    askConfirm(t('lock.forgotTitle'), t('lock.forgotBody'), t('lock.forgotYes'), () => {
+      S.lock = null; saveState();
+      locked = false; pinBuf = ''; pinErr = ''; pinTries = 0; pinBlockUntil = 0;
+      renderLock(); render(); toast(t('lock.removed'));
+    });
+    return;
+  }
+  if (d.hidenums) { S.hideNums = !S.hideNums; saveState(); render(); return; }
+  if (d.savekeep) { saveExpense(true); return; }
+  if (d.photodel) { if (draft) { draft.photo = null; draft.photoRemoved = true; render(); } return; }
+  if (d.photo) { openPhoto(d.photo); return; }
+  if (d.export) { exportBackup(); return; }
+  if (d.locktoggle) { openSheet((S.lock && S.lock.on) ? 'lockoff' : 'lockset'); return; }
+  if (d.locksave) {
+    const a = String(($('#pin1') || {}).value || '').replace(/[^\d]/g, '');
+    const b = String(($('#pin2') || {}).value || '').replace(/[^\d]/g, '');
+    if (a.length !== 4) { toast(t('lock.bad')); return; }
+    if (a !== b) { toast(t('lock.mismatch')); return; }
+    const salt = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    S.lock = {on: true, salt: salt, hash: pinHash(a, salt)};
+    saveState(); closeSheet(); render(); toast(t('lock.on')); return;
+  }
+  if (d.lockremove) {
+    const p = String(($('#pinOff') || {}).value || '').replace(/[^\d]/g, '');
+    if (!pinMatches(p)) { toast(t('lock.wrong')); return; }
+    S.lock = null; saveState(); closeSheet(); render(); toast(t('lock.removed')); return;
+  }
+  if (d.restore) {
+    if (trashRestore(d.restore, d.restorekind)) { toast(t('to.restored')); render(); }
+    return;
+  }
+  if (d.clearend) { sheet = Object.assign({}, sheet, {endMonth: null}); renderSheet(); return; }
   if (d.curinc || d.curexp) {
     const side = d.curinc ? 'income' : 'expense';
     const code = d.curinc || d.curexp;
@@ -1765,9 +2300,10 @@ document.addEventListener('click', ev => {
   }
   if (d.dednamelist) {
     const n = ($('#dedName') || {}).value, a = ($('#dedAmount') || {}).value, st = ($('#dedStart') || {}).value;
+    const en = ($('#dedEnd') || {}).value;
     sheet = Object.assign({}, sheet, {type: 'dedname',
       name: (n != null ? n : (sheet.name || '')), amount: (a != null ? a : sheet.amount),
-      startMonth: (st || sheet.startMonth)});
+      startMonth: (st || sheet.startMonth), endMonth: (en || sheet.endMonth || null)});
     renderSheet(); return;
   }
   if (d.dednamepick) {
@@ -1786,28 +2322,36 @@ document.addEventListener('click', ev => {
     const lbl = $('.sec-head .sec-link'); if (lbl) { lbl.textContent = catName(d.cat); lbl.style.color = CAT_COLOR[d.cat]; }
     const hint = $('#catHint'); if (hint && !draft.id) hint.textContent = catName(d.cat);
     const btn = $('[data-save]'); if (btn) btn.disabled = !(Number(draft.amount) > 0 && draft.cat);
+    const kbtn = $('[data-savekeep]'); if (kbtn) kbtn.disabled = !(Number(draft.amount) > 0 && draft.cat);
     return;
   }
   if (d.save) { saveExpense(); return; }
   if (d.edit) {
     const x = S.txs.find(v => v.id === d.edit); if (!x) return;
-    draft = {id: x.id, amount: String(x.amount), cat: x.cat, note: x.note || '', date: x.date, cur: x.cur || 'EGP'};
+    draft = {id: x.id, amount: String(x.amount), cat: x.cat, note: x.note || '', date: x.date, cur: x.cur || 'EGP',
+      photo: photoThumbs[x.id] ? {thumb: photoThumbs[x.id], full: null} : null, photoRemoved: false};
     go('add'); return;
   }
   if (d.del) {
     const id = d.del;
     askConfirm(t('cf.deleteTxTitle'), t('cf.deleteTxBody'), t('cf.yes'), () => {
-      S.txs = S.txs.filter(v => v.id !== id); saveState();
+      const gone = S.txs.find(v => v.id === id);
+      S.txs = S.txs.filter(v => v.id !== id);
+      if (gone) trashPut('tx', gone);
+      saveState();
       if (draft && draft.id === id) draft = null;
-      closeSheet(); toast(t('to.deleted')); cur === 'add' ? go('home') : render();
+      closeSheet(); toast(t('to.trashed')); cur === 'add' ? go('home') : render();
     });
     return;
   }
   if (d.delsub) {
     const id = d.delsub;
     askConfirm(t('subs.deleteTitle'), t('subs.deleteBody'), t('cf.yes'), () => {
-      S.subs = S.subs.filter(v => v.id !== id); saveState();
-      closeSheet(); toast(t('to.subDeleted')); render();
+      const gone = S.subs.find(v => v.id === id);
+      S.subs = S.subs.filter(v => v.id !== id);
+      if (gone) trashPut('sub', gone);
+      saveState();
+      closeSheet(); toast(t('to.trashed')); render();
     });
     return;
   }
@@ -1815,13 +2359,16 @@ document.addEventListener('click', ev => {
   if (d.editinc) {
     const inc = S.incomes.find(v => v.id === d.editinc); if (!inc) return;
     sheet = {type: 'income', id: inc.id, name: inc.name, amount: inc.amount, day: inc.day, day2: inc.day2 || null,
-      cur: inc.cur || 'EGP'}; renderSheet(); return;
+      cur: inc.cur || 'EGP', endMonth: inc.endMonth || null}; renderSheet(); return;
   }
   if (d.delinc) {
     const id = d.delinc;
     askConfirm(t('income.deleteTitle'), t('income.deleteBody'), t('cf.yes'), () => {
-      S.incomes = S.incomes.filter(v => v.id !== id); saveState();
-      closeSheet(); toast(t('to.incomeDeleted')); render();
+      const gone = S.incomes.find(v => v.id === id);
+      S.incomes = S.incomes.filter(v => v.id !== id);
+      if (gone) trashPut('income', gone);
+      saveState();
+      closeSheet(); toast(t('to.trashed')); render();
     });
     return;
   }
@@ -1838,6 +2385,8 @@ document.addEventListener('click', ev => {
     const rec = {id: (sheet && sheet.id) || uid(), name, amount: Math.round(amount * 100) / 100, day: clamp(day, 1, 31),
       cur: CURRENCIES.includes(sheet && sheet.cur) ? sheet.cur : ((S.cur || {}).income || 'EGP')};
     if (day2 != null) rec.day2 = clamp(day2, 1, 31);
+    const em = String((($('#incEnd') || {}).value) || '');
+    if (/^\d{4}-\d{2}$/.test(em)) rec.endMonth = em;
     if (editing) S.incomes = S.incomes.map(v => v.id === sheet.id ? rec : v);
     else S.incomes.push(rec);
     saveState(); closeSheet(); toast(t(editing ? 'to.incomeUpdated' : 'to.incomeSaved')); render(); return;
@@ -1847,7 +2396,8 @@ document.addEventListener('click', ev => {
     const nEl = $('#dedName');
     const n = (nEl ? nEl.value : (sheet.name || '')), a = ($('#dedAmount') || {}).value || '';
     const st = ($('#dedStart') || {}).value || sheet.startMonth || nowKey();
-    sheet = Object.assign(sheet, {name: n, amount: a, startMonth: st});
+    const en = ($('#dedEnd') || {}).value;
+    sheet = Object.assign(sheet, {name: n, amount: a, startMonth: st, endMonth: (en || sheet.endMonth || null)});
     renderSheet(); return;
   }
   if (d.saveded) {
@@ -1859,6 +2409,8 @@ document.addEventListener('click', ev => {
     if (!name || !(amount > 0)) { toast(t('ded.needName')); return; }
     const editing = !!(sheet && sheet.id);
     const rec = {id: (sheet && sheet.id) || uid(), name, amount: Math.round(amount * 100) / 100, freq, startMonth};
+    const em = String((($('#dedEnd') || {}).value) || '');
+    if (/^\d{4}-\d{2}$/.test(em)) rec.endMonth = em;
     if (editing) S.deductions = (S.deductions || []).map(v => v.id === sheet.id ? rec : v);
     else S.deductions = (S.deductions || []).concat([rec]);
     saveState(); closeSheet(); toast(t(editing ? 'to.dedUpdated' : 'to.dedSaved')); render(); return;
@@ -1868,7 +2420,7 @@ document.addEventListener('click', ev => {
     if (!x) return;
     const known = ['Tax','Soc','Health','Life','LifeInv','Inst','Other'].some(k => t('ded.n' + k) === x.name);
     sheet = {type: 'ded', id: x.id, name: x.name, amount: String(x.amount),
-      freq: DED_FREQS.includes(x.freq) ? x.freq : 'monthly', startMonth: x.startMonth, custom: !known};
+      freq: DED_FREQS.includes(x.freq) ? x.freq : 'monthly', startMonth: x.startMonth, endMonth: x.endMonth || null, custom: !known};
     renderSheet(); return;
   }
   if (d.editone) {
@@ -1899,8 +2451,11 @@ document.addEventListener('click', ev => {
   if (d.deld) {
     const id = d.deld;
     askConfirm(t('ded.deleteTitle'), t('ded.deleteBody'), t('cf.yes'), () => {
-      S.deductions = (S.deductions || []).filter(v => v.id !== id); saveState();
-      closeSheet(); toast(t('to.dedDeleted')); render();
+      const gone = (S.deductions || []).find(v => v.id === id);
+      S.deductions = (S.deductions || []).filter(v => v.id !== id);
+      if (gone) trashPut('ded', gone);
+      saveState();
+      closeSheet(); toast(t('to.trashed')); render();
     });
     return;
   }
@@ -1919,8 +2474,11 @@ document.addEventListener('click', ev => {
   if (d.delone) {
     const id = d.delone;
     askConfirm(t('one.deleteTitle'), t('one.deleteBody'), t('cf.yes'), () => {
-      S.oneOffs = (S.oneOffs || []).filter(v => v.id !== id); saveState();
-      closeSheet(); toast(t('to.oneDeleted')); render();
+      const gone = (S.oneOffs || []).find(v => v.id === id);
+      S.oneOffs = (S.oneOffs || []).filter(v => v.id !== id);
+      if (gone) trashPut('one', gone);
+      saveState();
+      closeSheet(); toast(t('to.trashed')); render();
     });
     return;
   }
@@ -1937,7 +2495,10 @@ document.addEventListener('click', ev => {
     const amount = parseFloat((($('#subAmount') || {}).value || '').replace(/[^\d.]/g, ''));
     const day = parseInt((($('#subDay') || {}).value || '1'), 10);
     if (!name.trim() || !(amount > 0)) { toast(S.lang === 'ar' ? 'اكتب الاسم والمبلغ' : 'Add a name and amount'); return; }
-    S.subs.push({id: uid(), name: name.trim(), amount: Math.round(amount * 100) / 100, day: clamp(day || 1, 1, 31)});
+    const sub = {id: uid(), name: name.trim(), amount: Math.round(amount * 100) / 100, day: clamp(day || 1, 1, 31)};
+    const em = String((($('#subEnd') || {}).value) || '');
+    if (/^\d{4}-\d{2}$/.test(em)) sub.endMonth = em;
+    S.subs.push(sub);
     saveState(); closeSheet(); toast(t('to.sub')); render(); return;
   }
   if (d.lang) { setLang(d.lang); return; }
@@ -1981,6 +2542,21 @@ document.addEventListener('change', ev => {
     toast(t('set.sideSaved'));
     if (cur === 'settings') render();
   }
+  if (el.id === 'photoInput') {
+    const f = el.files && el.files[0];
+    if (!f) return;
+    readPhotoFile(f).then(ph => {
+      if (!draft) return;
+      draft.photo = ph; draft.photoRemoved = false; render();
+    }).catch(() => toast(t('add.photoFail')));
+    return;
+  }
+  if (el.id === 'importInput') {
+    const f = el.files && el.files[0];
+    if (f) importBackup(f);
+    el.value = '';
+    return;
+  }
   if (el.id.indexOf('rate-') === 0) {
     const code = el.id.slice(5);
     const v = parseFloat(el.value.replace(/,/g, ''));
@@ -2009,7 +2585,17 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   link('apple-touch-icon', 'apple-touch-icon.png');
   link('icon', 'icon-192.png');
 }
+purgeTrash();
 render();
+loadThumbs();
+/* item 50: the lock comes up on open, and again after two minutes away */
+if (S.lock && S.lock.on) { locked = true; renderLock(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (S.lock && S.lock.on && !locked && hiddenAt && (Date.now() - hiddenAt) > 120000) {
+    locked = true; pinBuf = ''; pinErr = ''; renderLock();
+  }
+});
 if (location.protocol === 'http:' || location.protocol === 'https:') setTimeout(maybeAutoFetchRates, 900);
 </script>
 </body>
