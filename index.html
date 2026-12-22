@@ -2,8 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5e02edb0-94dd-4f18-a4f2-d45e4fe86717
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self' https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="theme-color" content="#07080A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -169,7 +172,7 @@ b,strong{font-weight:650}
 .tx .ic svg{width:19px;height:19px;stroke-width:1.7}
 .tx .mid{flex:1;min-width:0}
 .tx .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .t2{font-size:11.5px;color:var(--dim);margin-top:1px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tx .t2{font-size:11.5px;color:var(--dim);margin-top:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .amt{font-size:15px;font-weight:680;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
 .tx .amt small{font-size:10px;font-weight:550;color:var(--dim)}
 .tx-list{padding:4px 16px}
@@ -360,6 +363,99 @@ b,strong{font-weight:650}
 .screen-foot{height:8px}
 @media (max-width:359px){.big{font-size:40px}.amount-line .v{font-size:44px}.chips{gap:7px}.chip{font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---------- added batch: pockets · limits · leftover · compare · charts ---------- */
+.circles{flex-wrap:wrap}
+.circle{flex:1 1 72px;min-width:72px}
+.circ-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 9px}
+.circ-head .t{font-size:13px;font-weight:600;color:var(--muted)}
+.xfer-line{display:flex;flex-wrap:wrap;gap:6px;padding:9px 2px 0}
+.xfer-line .xl{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.xfer-line .xl b{font-size:10.5px;color:var(--text);font-weight:650}
+.xfer-line .ar{color:var(--dim)}
+.amt-col{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:0 0 auto}
+.amt-col .sh{font-size:9.5px;color:var(--dim);font-weight:550;white-space:nowrap}
+.qc{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.qc-row{display:flex;align-items:center;gap:9px}
+.qc-row .m{width:60px;flex:0 0 auto;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qc-row .b{flex:1;min-width:0;height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.qc-row .b>i{display:block;height:100%;border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.qc-row.now .b>i{background:var(--accent)}
+.qc-row.prev .b>i{background:rgba(255,255,255,.24)}
+.qc-row .a{font-size:11.5px;font-weight:650;min-width:62px;text-align:end;font-variant-numeric:tabular-nums}
+.carry{padding:15px 16px}
+.carry .ct{font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.carry .ca{font-size:24px;font-weight:720;letter-spacing:-.8px;margin-top:6px;display:flex;align-items:baseline;gap:5px}
+.carry .ca small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.carry .cn{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:5px}
+.carry.done{display:flex;align-items:center;gap:10px;padding:13px 15px}
+.carry.done .ct{flex:1;min-width:0;display:block;font-size:11px;line-height:1.55;color:var(--dim)}
+.carry.done .ct b{color:var(--text);font-size:12.5px;display:block;margin-bottom:1px}
+.lim{padding:4px 16px}
+.lim-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);
+  width:100%;text-align:start;background:none;border-inline:0;border-top:0}
+.lim-row:last-child{border-bottom:0}
+.lim-row .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.lim-row .ic svg{width:16px;height:16px}
+.lim-row .nm{flex:1;min-width:0;display:block}
+.lim-row .nm .n1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lim-row .nm .n1 b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lim-row .nm .n1 span{font-size:10.5px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lim-row .nm .lb{display:block;margin-top:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.lim-row .nm .lb>i{display:block;height:100%;border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lim-row .bd{font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.lim-row .bd.warn{background:rgba(255,190,90,.12);border:1px solid rgba(255,190,90,.25);color:#FFC15E}
+.lim-row .bd.bad{background:var(--danger-soft);border:1px solid rgba(255,107,107,.25);color:var(--danger)}
+.chips-row{display:flex;flex-wrap:wrap;gap:7px}
+.mchip{font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap;transition:all .18s}
+.mchip.on{color:var(--accent);border-color:rgba(200,255,77,.42);background:var(--accent-soft)}
+.chart{padding:16px 14px 12px}
+.chart .bars{display:flex;align-items:flex-end;gap:5px;height:150px}
+.chart .bars .bcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;gap:6px;background:none;border:0;padding:0}
+.chart .bars .bcol .bar{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;
+  background:linear-gradient(180deg,rgba(200,255,77,.8),rgba(200,255,77,.3));transition:height .8s cubic-bezier(.2,.8,.2,1),background .2s}
+.chart .bars .bcol.sel .bar{background:linear-gradient(180deg,var(--accent),rgba(200,255,77,.55));box-shadow:0 0 0 1px rgba(200,255,77,.45)}
+.chart .bars .bcol.zero .bar{background:rgba(255,255,255,.1)}
+.chart .bars .bcol .lb2{font-size:8.5px;color:var(--dim);white-space:nowrap;max-width:100%;overflow:hidden;
+  text-overflow:ellipsis;letter-spacing:-.2px;line-height:1.2}
+.chart .bars .bcol.sel .lb2{color:var(--text)}
+.chart-read{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 2px 0;
+  border-top:1px solid var(--line);margin-top:12px}
+.chart-read .rl{font-size:11px;color:var(--muted)}
+.chart-read .rv{font-size:17px;font-weight:720;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-top:1px}
+.chart-read .rd{font-size:10.5px;font-weight:650;white-space:nowrap}
+.chart-sum{display:flex;gap:16px;font-size:10.5px;color:var(--dim);flex-wrap:wrap}
+.chart-sum b{color:var(--text);font-size:12.5px;font-weight:680;display:block;font-variant-numeric:tabular-nums;margin-bottom:1px}
+.cmp-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.cmp-row:last-child{border-bottom:0}
+.cmp-row .h{display:flex;align-items:center;gap:9px}
+.cmp-row .h .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto}
+.cmp-row .h .ic svg{width:15px;height:15px}
+.cmp-row .h b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-row .h .am{font-size:12.5px;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp-row .h .pc{font-size:10px;color:var(--dim);width:38px;text-align:end;font-variant-numeric:tabular-nums}
+.cmp-row .lb{margin-top:7px;height:6px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.cmp-row .lb>i{display:block;height:100%;border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.cmp-row .mm{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:7px;font-size:9.5px;color:var(--dim)}
+.cmp-row .mm span b{color:var(--muted);font-weight:650}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pick .opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;padding:12px 13px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:12.5px;font-weight:650;color:var(--text)}
+.pick .opt .d{display:block;font-size:10.5px;font-weight:500;color:var(--dim);margin-top:2px;line-height:1.5}
+.pick .opt.on{border-color:rgba(200,255,77,.42);background:var(--accent-soft);color:var(--accent)}
+.pick .opt.on .d{color:rgba(200,255,77,.8)}
+.pick .opt .tick{margin-inline-start:auto;opacity:0;color:var(--accent);flex:0 0 auto}
+.pick .opt.on .tick{opacity:1}
+.pick .opt .tick svg{width:16px;height:16px}
+.pctchips{display:flex;flex-wrap:wrap;gap:7px}
+.pctchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:7px 10px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid rgba(200,255,77,.32);color:var(--accent)}
+.pctchip svg{width:12px;height:12px;opacity:.75}
+.tabbar-in{grid-template-columns:repeat(6,1fr);padding:8px 4px}
+.tab{font-size:9.5px}
+@media (max-width:359px){.tab{font-size:9px}}
 </style>
 </head>
 <body>
@@ -545,11 +641,55 @@ const I18N = {
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز.',
     'cf.yes':'احذف', 'cf.yesReset':'امسح الكل',
     'a2hs.title':'ضيفه على شاشتك', 'a2hs.body':'من سفاري أو كروم: زر المشاركة ← إضافة إلى الشاشة الرئيسية. هيفتح زي أي تطبيق، من غير إنترنت.',
+    /* added batch */
+    'nav.chart':'المقارنة',
+    'circ.owed':'عند الناس', 'pockets.title':'الخزائن',
+    'xfer.do':'تحويل', 'xfer.title':'تحويل بين الخزائن', 'xfer.from':'من', 'xfer.to':'إلى',
+    'xfer.amount':'المبلغ', 'xfer.date':'التاريخ', 'xfer.save':'حوّل', 'xfer.saved':'تم التحويل',
+    'xfer.same':'اختار خزنتين مختلفتين', 'xfer.needAmt':'اكتب المبلغ',
+    'xfer.note':'التحويل بينقل فلوس بين الخزائن. مش دخل ومش مصروف، فمش بيغير الإجمالي ولا الصافي.',
+    'xfer.list':'التحويلات', 'xfer.none':'مفيش تحويلات لسه', 'xfer.deleted':'تم حذف التحويل',
+    'xfer.delTitle':'تحذف التحويل؟', 'xfer.delBody':'هيتشال من سجل التحويلات والأرصدة هترجع زي ما كانت.',
+    'set.owed':'فلوس عند الناس', 'set.owedHint':'فلوس حد شايلها ليك — برّه الميزانية',
+    'set.bal':'الحالي',
+    'tx.share':'{p} من الدخل',
+    'qc.title':'الشهر ده ضد اللي قبله', 'qc.now':'الشهر ده', 'qc.prev':'اللي فات',
+    'qc.up':'زيادة {p}', 'qc.down':'نقص {p}', 'qc.same':'زي بعض',
+    'home.movedOut':'منها {amt} ج.م اتحوّلوا لخزنة تانية', 'home.movedIn':'منها {amt} ج.م رجعوا للرئيسية',
+    'carry.title':'فاضل {m}', 'carry.open':'من غير قرار', 'carry.pick':'اختار مصيره',
+    'carry.pending':'لسه مش داخل في حساب الشهر الجديد. اختار مصيره الأول.',
+    'carry.reserve':'ينزل الاحتياطي', 'carry.reserveD':'يتضاف على رصيد الاحتياطي.',
+    'carry.roll':'يتحوّل للشهر الجديد', 'carry.rollD':'يتضاف على ميزانية الشهر الجديد.',
+    'carry.leave':'يفضل زي ما هو', 'carry.leaveD':'مش هيتضاف على أي حاجة، هيفضل في شهره.',
+    'carry.split':'جزء هنا وجزء هناك', 'carry.splitD':'حدد كام للاحتياطي وكام للشهر الجديد.',
+    'carry.toReserve':'للاحتياطي', 'carry.toRoll':'للشهر الجديد',
+    'carry.rest':'الباقي {amt} ج.م هيفضل زي ما هو', 'carry.over':'زيادة {amt} ج.م عن الفاضل',
+    'carry.save':'حفظ الاختيار', 'carry.saved':'تم حفظ مصير الفاضل', 'carry.edit':'تعديل',
+    'carry.doneReserve':'اتحوّل للاحتياطي', 'carry.doneRoll':'اتحوّل للشهر الجديد',
+    'carry.doneLeave':'فضل زي ما هو', 'carry.doneSplit':'اتقسم',
+    'lim.title':'حدود الفئات', 'lim.hint':'حد شهري لكل فئة، والتطبيق ينبهك قبل ما تعديه.',
+    'lim.add':'حدد حد لفئة', 'lim.edit':'حد الفئة', 'lim.amount':'الحد الشهري',
+    'lim.save':'حفظ الحد', 'lim.remove':'شيل الحد', 'lim.saved':'تم حفظ حد الفئة',
+    'lim.removed':'تم شيل الحد', 'lim.needAmt':'اكتب الحد',
+    'lim.none':'لسه مفيش حدود. حدد حد لأي فئة وهننبهك لما تقرب منه.',
+    'lim.alerts':'النسب {p}', 'lim.alertsTitle':'نسب التنبيه',
+    'lim.alertsBody':'التطبيق ينبهك لما توصل للنسب دي من حد أي فئة. ضيف اللي تحبه.',
+    'lim.addPct':'ضيف', 'lim.pctPh':'زي 60', 'lim.pctBad':'نسبة من 1 لـ 100', 'lim.pctSaved':'تم حفظ النسب',
+    'lim.alertToast':'{cat}: عدّيت {p} من حد الفئة',
+    'cmp.title':'مقارنة الفئات', 'cmp.all':'كل الشهور', 'cmp.months':'شهور', 'cmp.monthsTitle':'الشهور',
+    'cmp.total':'إجمالي المختار', 'cmp.avg':'متوسط الشهر', 'cmp.cats':'فئات',
+    'cmp.empty':'مفيش مصاريف لسه', 'cmp.noneBody':'سجّل مصاريف وهتقدر تقارن الفئات بين الشهور.',
+    'cmp.emptyCta':'سجّل مصروف',
+    'chart.title':'المقارنة', 'chart.months':'شهور', 'chart.years':'سنين',
+    'chart.empty':'مفيش مصاريف لسه', 'chart.emptyBody':'سجّل مصاريف كام شهر وهنرسملك المقارنة هنا.',
+    'chart.emptyCta':'سجّل مصروف',
+    'chart.avg':'المتوسط', 'chart.max':'أعلى', 'chart.min':'أقل',
+    'chart.ofBudget':'{p} من الميزانية',
     'a2hs.got':'تمام'
   },
   en: {
     'brand.name':'كل تفصيلة و فيها تغفيلة', 'brand.tag':'Your money, in control',
-    'nav.home':'Home', 'nav.reports':'Reports', 'nav.add':'Add', 'nav.subs':'Subscriptions', 'nav.settings':'Settings',
+    'nav.home':'Home', 'nav.reports':'Reports', 'nav.add':'Add', 'nav.subs':'Subs', 'nav.settings':'Settings',
     'home.spent':'Spent this month', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
     'home.budget':'Monthly budget', 'home.over':'Over budget', 'home.left':'left',
     'home.rateMissing':'Exchange rate missing', 'home.budgetDual':'Budget in both currencies',
@@ -650,6 +790,50 @@ const I18N = {
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device.',
     'cf.yes':'Delete', 'cf.yesReset':'Erase all',
     'a2hs.title':'Add it to your home screen', 'a2hs.body':'In Safari or Chrome: Share then "Add to Home Screen". It opens like an app, no internet needed.',
+    /* added batch */
+    'nav.chart':'Compare',
+    'circ.owed':'Owed to me', 'pockets.title':'Pockets',
+    'xfer.do':'Transfer', 'xfer.title':'Transfer between pockets', 'xfer.from':'From', 'xfer.to':'To',
+    'xfer.amount':'Amount', 'xfer.date':'Date', 'xfer.save':'Transfer', 'xfer.saved':'Transfer saved',
+    'xfer.same':'Pick two different pockets', 'xfer.needAmt':'Add an amount',
+    'xfer.note':'A transfer moves money between pockets. It is not income and not spending, so the totals and the net stay as they are.',
+    'xfer.list':'Transfers', 'xfer.none':'No transfers yet', 'xfer.deleted':'Transfer deleted',
+    'xfer.delTitle':'Delete this transfer?', 'xfer.delBody':'It comes out of the transfer log and the balances go back.',
+    'set.owed':'Money others hold', 'set.owedHint':'Money someone keeps for you, outside the budget',
+    'set.bal':'now',
+    'tx.share':'{p} of income',
+    'qc.title':'This month vs last', 'qc.now':'This month', 'qc.prev':'Last',
+    'qc.up':'up {p}', 'qc.down':'down {p}', 'qc.same':'the same',
+    'home.movedOut':'{amt} EGP of it moved to another pocket', 'home.movedIn':'{amt} EGP of it came back to Main',
+    'carry.title':'{m} leftover', 'carry.open':'undecided', 'carry.pick':'Choose what happens to it',
+    'carry.pending':'It is not part of the new month yet. Choose what happens to it first.',
+    'carry.reserve':'Into the reserve', 'carry.reserveD':'It is added to the reserve balance.',
+    'carry.roll':'Roll into the new month', 'carry.rollD':'It is added to the new month budget.',
+    'carry.leave':'Leave it as it is', 'carry.leaveD':'It is added to nothing and stays in its month.',
+    'carry.split':'Split it', 'carry.splitD':'Set how much goes to the reserve and how much rolls.',
+    'carry.toReserve':'To the reserve', 'carry.toRoll':'To the new month',
+    'carry.rest':'{amt} EGP stays as it is', 'carry.over':'{amt} EGP over the leftover',
+    'carry.save':'Save the choice', 'carry.saved':'Leftover saved', 'carry.edit':'Change',
+    'carry.doneReserve':'went to the reserve', 'carry.doneRoll':'rolled into the new month',
+    'carry.doneLeave':'left as it is', 'carry.doneSplit':'split',
+    'lim.title':'Category limits', 'lim.hint':'A monthly limit for each category, and a warning before you pass it.',
+    'lim.add':'Set a limit', 'lim.edit':'Category limit', 'lim.amount':'Monthly limit',
+    'lim.save':'Save limit', 'lim.remove':'Remove limit', 'lim.saved':'Category limit saved',
+    'lim.removed':'Limit removed', 'lim.needAmt':'Add the limit',
+    'lim.none':'No limits yet. Set one and the app tells you as you near it.',
+    'lim.alerts':'Alerts {p}', 'lim.alertsTitle':'Alert percentages',
+    'lim.alertsBody':'The app tells you when a category reaches these shares of its limit. Add your own.',
+    'lim.addPct':'Add', 'lim.pctPh':'e.g. 60', 'lim.pctBad':'A percentage from 1 to 100', 'lim.pctSaved':'Percentages saved',
+    'lim.alertToast':'{cat}: you crossed {p} of its limit',
+    'cmp.title':'Categories compared', 'cmp.all':'All months', 'cmp.months':'months', 'cmp.monthsTitle':'Months',
+    'cmp.total':'Selected total', 'cmp.avg':'Monthly average', 'cmp.cats':'categories',
+    'cmp.empty':'No expenses yet', 'cmp.noneBody':'Add expenses and you can compare categories across months.',
+    'cmp.emptyCta':'Add an expense',
+    'chart.title':'Compare', 'chart.months':'Months', 'chart.years':'Years',
+    'chart.empty':'No expenses yet', 'chart.emptyBody':'Add a few months of expenses and the comparison shows up here.',
+    'chart.emptyCta':'Add an expense',
+    'chart.avg':'Average', 'chart.max':'Highest', 'chart.min':'Lowest',
+    'chart.ofBudget':'{p} of the budget',
     'a2hs.got':'Got it'
   }
 };
@@ -972,7 +1156,8 @@ function dedActive(ded, mkey) {
 const deductionsFor = mkey => sumOf((S.deductions || []).filter(d => dedActive(d, mkey)));
 const netFor = mkey => grossFor(mkey) - deductionsFor(mkey);
 /* the budget is whatever he sets; it is not capped at the net any more, and can sit above income */
-function budgetFor(mkey) { return Number(S.budget) || 0; }
+/* his own budget, plus a leftover he chose to roll into this month (nothing else joins it) */
+function budgetFor(mkey) { return (Number(S.budget) || 0) + rolledIn(mkey); }
 const txOfMonth = key => S.txs.filter(x => monthKey(x.date) === key);
 const sumOf = arr => arr.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 const monthSpent = () => sumEGP(txOfMonth(nowKey()));
@@ -981,7 +1166,8 @@ const subsMonthly = () => S.subs.reduce((a, s) => a + (Number(s.amount) || 0), 0
 /* ---------- state ---------- */
 const STORE_KEY = 'masareef.v1';
 const CURRENCIES = ['EGP','USD','EUR','SAR','AED','GBP'];
-const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
+const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catBudgets:{}, alertPct:[50, 80], carry:{}, transfers:[],
+  cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false};
 let S = loadState();
 let cur = 'home';                 // current screen
@@ -1048,6 +1234,37 @@ function loadState() {
       oneOffs: Array.isArray(p.oneOffs) ? p.oneOffs.filter(x => x && x.name && Number(x.amount) > 0 && /^\d{4}-\d{2}$/.test(String(x.month || '')))
         .map(x => ({id: x.id || uid(), name: String(x.name), amount: Number(x.amount), month: String(x.month).slice(0, 7),
           cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
+      /* added batch: every one of these defaults sensibly on data that predates it */
+      owed: Math.max(0, Number(p.owed) || 0),
+      catBudgets: (function () {
+        const o = (p.catBudgets && typeof p.catBudgets === 'object') ? p.catBudgets : {};
+        const out = {};
+        CATS.forEach(c => { const v = Number(o[c]); if (v > 0) out[c] = Math.round(v * 100) / 100; });
+        return out;
+      })(),
+      alertPct: (function () {
+        const a = Array.isArray(p.alertPct) ? p.alertPct : [50, 80];
+        const out = [...new Set(a.map(v => Math.round(Number(v))).filter(v => v >= 1 && v <= 100))].sort((x, y) => x - y);
+        return out.length ? out : [50, 80];
+      })(),
+      carry: (function () {
+        const o = (p.carry && typeof p.carry === 'object') ? p.carry : {};
+        const out = {};
+        Object.keys(o).forEach(k => {
+          if (!/^\d{4}-\d{2}$/.test(k)) return;
+          const v = o[k] || {};
+          if (['reserve', 'roll', 'leave', 'split'].indexOf(v.mode) < 0) return;
+          out[k] = {mode: v.mode, amount: Math.max(0, Number(v.amount) || 0),
+            reserve: Math.max(0, Number(v.reserve) || 0), roll: Math.max(0, Number(v.roll) || 0),
+            at: typeof v.at === 'string' ? v.at : null};
+        });
+        return out;
+      })(),
+      transfers: Array.isArray(p.transfers) ? p.transfers.filter(x => x && CIRC.indexOf(x.from) >= 0 &&
+          CIRC.indexOf(x.to) >= 0 && x.from !== x.to && Number(x.amount) > 0)
+        .map(x => ({id: x.id || uid(), from: x.from, to: x.to,
+          amount: Math.round(Number(x.amount) * 100) / 100,
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : today()})) : [],
       seenHint: !!p.seenHint
     };
   } catch (e) { return Object.assign({}, DEFAULT_STATE); }
@@ -1055,6 +1272,575 @@ function loadState() {
 function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
 }
+
+/* =========================================================================
+   added batch — category limits · income share per entry · money he has with
+   someone else · the previous month's leftover · pocket transfers ·
+   categories over months · months/years chart · this month vs last
+   ========================================================================= */
+const CIRC = ['main', 'reserve', 'entrusted'];
+const circName = c => t('circ.' + c);
+const catBudget = c => Number((S.catBudgets || {})[c]) || 0;
+const alertList = () => (Array.isArray(S.alertPct) && S.alertPct.length ? S.alertPct.slice().sort((a, b) => a - b) : [50, 80]);
+const catOf = x => CATS.includes(x.cat) ? x.cat : 'other';
+function pctTxt(v) {
+  const n = Math.max(0, Number(v) || 0);
+  const r = n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+  return fmt(r) + '%';
+}
+function catSpentIn(mkey, c) {
+  return sumEGP(S.txs.filter(x => monthKey(x.date) === mkey && catOf(x) === c));
+}
+const monthSpentOf = mkey => sumEGP(txOfMonth(mkey));
+/* what one entry takes out of the same monthly net the rest of the app uses */
+function incomeShare(egp, mkey) {
+  const net = netFor(mkey);
+  return net > 0 ? pctTxt((Number(egp) || 0) / net * 100) : '';
+}
+function prevMonthKey(mkey) {
+  const y = Number(String(mkey).slice(0, 4)), m = Number(String(mkey).slice(5, 7));
+  const d = new Date(y, m - 2, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function nextMonthKey(mkey) {
+  const y = Number(String(mkey).slice(0, 4)), m = Number(String(mkey).slice(5, 7));
+  const d = new Date(y, m, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function mchipLabel(key) {
+  const y = String(key).slice(0, 4), m = Number(String(key).slice(5, 7));
+  const nm = MONTHS_SHORT[S.lang][m - 1];
+  return y === nowKey().slice(0, 4) ? nm : nm + ' ' + y.slice(2);
+}
+/* ---- transfers: they move money between pockets, they are not income or spending ---- */
+function xferNet(code, mkey) {
+  return (S.transfers || []).reduce((a, x) => {
+    if (mkey && monthKey(x.date) !== mkey) return a;
+    const amt = Number(x.amount) || 0;
+    if (x.to === code) a += amt;
+    if (x.from === code) a -= amt;
+    return a;
+  }, 0);
+}
+const xfersOf = mkey => (S.transfers || []).filter(x => monthKey(x.date) === mkey);
+const mainMoved = mkey => -xferNet('main', mkey);
+/* ---- the leftover he has decided about, keyed by the month the money came from ---- */
+function carryToReserve() {
+  return Object.keys(S.carry || {}).reduce((a, k) => {
+    const c = S.carry[k]; if (!c) return a;
+    if (c.mode === 'reserve') return a + (Number(c.amount) || 0);
+    if (c.mode === 'split') return a + (Number(c.reserve) || 0);
+    return a;
+  }, 0);
+}
+function rolledIn(mkey) {
+  const c = (S.carry || {})[prevMonthKey(mkey)];
+  if (!c) return 0;
+  if (c.mode === 'roll') return Number(c.amount) || 0;
+  if (c.mode === 'split') return Number(c.roll) || 0;
+  return 0;
+}
+const reserveBal = () => (Number(S.reserve) || 0) + xferNet('reserve') + carryToReserve();
+const entrustedBal = () => (Number(S.entrusted) || 0) + xferNet('entrusted');
+const owedBal = () => Number(S.owed) || 0;
+/* what is still in the main pocket this month: the budget, less what he spent,
+   less what he moved out of it, plus what he moved back in */
+const mainAvail = mkey => budgetFor(mkey) - monthSpentOf(mkey) - mainMoved(mkey);
+/* a month's leftover: its budget (or its net income when no budget is set) less what he spent.
+   It only joins another month when he says so, through S.carry */
+function leftoverOf(mkey) {
+  const b = budgetFor(mkey);
+  const base = b > 0 ? b : netFor(mkey);
+  return base - monthSpentOf(mkey);
+}
+function carrySummary(c) {
+  if (!c) return '';
+  const amt = fmt(c.amount) + ' ' + t('c.egp');
+  if (c.mode === 'reserve') return amt + ' · ' + t('carry.doneReserve');
+  if (c.mode === 'roll') return amt + ' · ' + t('carry.doneRoll');
+  if (c.mode === 'leave') return amt + ' · ' + t('carry.doneLeave');
+  const bits = [];
+  if (c.reserve > 0) bits.push(fmt(c.reserve) + ' ' + t('carry.toReserve'));
+  if (c.roll > 0) bits.push(fmt(c.roll) + ' ' + t('carry.toRoll'));
+  return bits.length ? bits.join(' · ') : amt + ' · ' + t('carry.doneSplit');
+}
+/* ---------- the four pockets, and the transfer line under them ---------- */
+function pocketsCard(spent, budget, pct) {
+  const mkey = nowKey();
+  const mainVal = budget > 0 ? budget : spent;
+  const cards = [
+    circleCard(t('circ.main'), fmt(mainVal), budget > 0 ? pct : 0, 'var(--accent)'),
+    circleCard(t('circ.reserve'), fmt(reserveBal()), 1, '#7FD1FF'),
+    circleCard(t('circ.entrusted'), fmt(entrustedBal()), 1, '#C9A6FF'),
+    circleCard(t('circ.owed'), fmt(owedBal()), 1, '#FFA6C9')
+  ];
+  const ic = (S.cur || {}).income || 'EGP';
+  if (ic !== 'EGP' && rateOf(ic) > 0) {
+    cards.push(circleCard(t('circ.equiv') + ' ' + ic, fmt(Math.round(moneyIn(mainVal, ic) * 100) / 100), 1, '#FFC97F'));
+  }
+  const xm = xfersOf(mkey);
+  const line = xm.length
+    ? '<div class="xfer-line">' + xm.map(x =>
+        '<span class="xl">' + esc(circName(x.from)) + '<span class="ar">' + (S.lang === 'ar' ? '←' : '→') + '</span>' + esc(circName(x.to)) +
+        ' <b class="num">' + fmt(x.amount) + '</b></span>').join('') + '</div>'
+    : '';
+  return '<div class="sec" style="margin-top:2px"><div class="circ-head"><span class="t">' + esc(t('pockets.title')) + '</span>' +
+    '<button class="sec-link tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
+    '<div class="circles">' + cards.join('') + '</div>' + line + '</div>';
+}
+/* ---------- this month against the one before ---------- */
+function quickCompare() {
+  const now = nowKey(), prev = prevMonthKey(now);
+  const a = monthSpentOf(now), b = monthSpentOf(prev);
+  if (!(a > 0) && !(b > 0)) return '';
+  const max = Math.max(a, b, 1);
+  const delta = b > 0 ? (a - b) / b * 100 : 0;
+  const dTxt = b <= 0 ? '' : (Math.abs(delta) < 0.5 ? t('qc.same') : t(delta > 0 ? 'qc.up' : 'qc.down', {p: pctTxt(Math.abs(delta))}));
+  const dCol = b <= 0 ? 'var(--muted)' : (delta > 0 ? 'var(--danger)' : 'var(--accent)');
+  const row = (cls, label, val) =>
+    '<div class="qc-row ' + cls + '"><span class="m">' + esc(label) + '</span>' +
+    '<span class="b"><i style="width:' + (val > 0 ? Math.max(3, Math.round(val / max * 100)) : 0) + '%"></i></span>' +
+    '<span class="a num">' + fmt(val) + '</span></div>';
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('qc.title')) + '</span>' +
+    (dTxt ? '<span class="sec-link" style="color:' + dCol + '">' +
+      '<span style="display:inline-flex;transform:scaleY(' + (delta < 0 ? -1 : 1) + ')">' + ICON.trend + '</span>' + esc(dTxt) + '</span>' : '') +
+    '</div><div class="card qc">' + row('now', t('qc.now'), a) + row('prev', t('qc.prev'), b) + '</div></div>';
+}
+/* ---------- the previous month's leftover, until he says what happens to it ---------- */
+function carryCard() {
+  const prev = prevMonthKey(nowKey());
+  const lo = leftoverOf(prev);
+  const dec = (S.carry || {})[prev];
+  if (!dec && !(lo > 0)) return '';
+  if (dec) {
+    return '<div class="sec"><div class="card carry done">' +
+      '<div class="ct"><b>' + esc(t('carry.title', {m: monthLabel(prev)})) + '</b>' + esc(carrySummary(dec)) + '</div>' +
+      '<button class="icon-btn tap" data-carry="' + prev + '" aria-label="' + esc(t('carry.edit')) + '">' + ICON.edit + '</button>' +
+      '</div></div>';
+  }
+  return '<div class="sec"><div class="card carry">' +
+    '<div class="ct"><span>' + esc(t('carry.title', {m: monthLabel(prev)})) + '</span>' +
+      '<span class="pill warn">' + ICON.bell + esc(t('carry.open')) + '</span></div>' +
+    '<div class="ca num" dir="ltr">' + fmt(lo) + ' <small>' + esc(t('c.egp')) + '</small></div>' +
+    '<div class="cn">' + esc(t('carry.pending')) + '</div>' +
+    '<button class="btn ghost tap" data-carry="' + prev + '" style="margin-top:11px;height:44px;font-size:13px">' +
+      ICON.bolt + esc(t('carry.pick')) + '</button>' +
+    '</div></div>';
+}
+/* ---------- category limits on the reports screen ---------- */
+function limitsSection(mkey) {
+  const rows = CATS.filter(c => catBudget(c) > 0).map(c => {
+    const lim = catBudget(c), sp = catSpentIn(mkey, c);
+    const p = lim > 0 ? sp / lim : 0;
+    const hit = alertList().filter(v => p * 100 >= v);
+    const top = hit.length ? hit[hit.length - 1] : 0;
+    const col = p >= 1 ? 'var(--danger)' : (top ? '#FFC15E' : CAT_COLOR[c]);
+    const badge = p >= 1 ? '<span class="bd bad">' + pctTxt(p * 100) + '</span>'
+      : (top ? '<span class="bd warn">' + pctTxt(top) + '</span>' : '');
+    return '<button class="lim-row tap" data-cbudget="' + c + '">' +
+      '<span class="ic" style="background:' + CAT_COLOR[c] + '1f;border:1px solid ' + CAT_COLOR[c] + '33;color:' + CAT_COLOR[c] + '">' + ICON[c] + '</span>' +
+      '<span class="nm"><span class="n1"><b>' + esc(catName(c)) + '</b><span>' + fmt(sp) + ' / ' + fmt(lim) + '</span></span>' +
+        '<span class="lb"><i style="width:' + Math.min(100, Math.round(p * 100)) + '%;background:' + col + '"></i></span></span>' +
+      badge + '</button>';
+  }).join('');
+  const pcts = alertList().map(pctTxt).join(' · ');
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('lim.title')) + '</span>' +
+    '<button class="sec-link tap" data-alertpct="1">' + esc(t('lim.alerts', {p: pcts})) + ICON.chevron + '</button></div>' +
+    (rows
+      ? '<div class="card lim" style="padding:4px 16px">' + rows + '</div>'
+      : '<div class="card flat" style="padding:14px 16px"><span class="muted" style="font-size:12px;line-height:1.6">' + esc(t('lim.none')) + '</span></div>') +
+    '<div style="margin-top:11px"><button class="btn ghost tap" data-cbudget="1" style="height:46px;font-size:13px">' +
+      ICON.plus + esc(t('lim.add')) + '</button></div></div>';
+}
+/* ---------- categories across a chosen set of months ---------- */
+let cmpSel = [];            // month keys picked on the compare screen; empty means every month
+let chartMode = 'months';   // months | years
+let chartSel = null;        // the bar he tapped
+
+function allMonths() {
+  const set = new Set((S.txs || []).map(x => monthKey(x.date)));
+  set.add(nowKey());
+  return [...set].sort().reverse();
+}
+function compareView() {
+  const months = allMonths();
+  const sel = cmpSel.filter(k => months.includes(k)).sort();
+  const use = sel.length ? sel : months.slice().sort();
+  const rows = CATS.map(c => {
+    const per = use.map(k => catSpentIn(k, c));
+    return {cat: c, sum: per.reduce((a, b) => a + b, 0), per: per};
+  }).filter(r => r.sum > 0).sort((a, b) => b.sum - a.sum);
+  const total = rows.reduce((a, r) => a + r.sum, 0);
+  const max = rows.length ? rows[0].sum : 1;
+  const chips = '<div class="chips-row">' +
+    '<button class="mchip tap' + (sel.length ? '' : ' on') + '" data-cmpall="1">' + esc(t('cmp.all')) + '</button>' +
+    months.slice(0, 12).map(k => '<button class="mchip tap' + (sel.includes(k) ? ' on' : '') + '" data-cmpmonth="' + k + '">' +
+      esc(mchipLabel(k)) + '</button>').join('') + '</div>';
+  const back = '<button class="back-link tap" data-nav="reports">' + ICON.back + esc(t('report.title')) + '</button>';
+  if (!rows.length) {
+    return back + '<div class="sec">' + emptyState('chart', t('cmp.empty'), t('cmp.noneBody'), t('cmp.emptyCta'), 'add') + '</div>' +
+      '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('cmp.months')) + '</span></div>' + chips + '</div>' +
+      '<div class="screen-foot"></div>';
+  }
+  const body = rows.map(r => {
+    const p = Math.round(r.sum / max * 100);
+    const mm = use.length > 1
+      ? '<div class="mm">' + use.map((k, i) => '<span>' + esc(mchipLabel(k)) + ' <b>' + fmt(r.per[i]) + '</b></span>').join('') + '</div>'
+      : '';
+    return '<div class="cmp-row"><div class="h">' +
+      '<span class="ic" style="background:' + CAT_COLOR[r.cat] + '1f;border:1px solid ' + CAT_COLOR[r.cat] + '33;color:' + CAT_COLOR[r.cat] + '">' + ICON[r.cat] + '</span>' +
+      '<b>' + esc(catName(r.cat)) + '</b>' +
+      '<span class="am">' + fmt(r.sum) + '</span>' +
+      '<span class="pc">' + pctTxt(total > 0 ? r.sum / total * 100 : 0) + '</span></div>' +
+      '<div class="lb"><i style="width:' + Math.max(2, p) + '%;background:' + CAT_COLOR[r.cat] + '"></i></div>' +
+      mm + '</div>';
+  }).join('');
+  const perMonth = use.length;
+  return back +
+    '<div class="sec" style="margin-top:0"><div class="sec-head"><span class="sec-title">' + esc(t('cmp.monthsTitle')) + '</span>' +
+      '<span class="sec-link">' + perMonth + ' ' + esc(t('cmp.months')) + '</span></div>' + chips + '</div>' +
+    '<div class="card hero" style="padding:16px 18px;margin-top:16px">' +
+      '<div class="hero-top"><span class="eyebrow">' + esc(t('cmp.total')) + '</span>' +
+        '<span class="pill">' + ICON.calendar + esc(use.length === 1 ? monthLabel(use[0]) : use.length + ' ' + t('cmp.months')) + '</span></div>' +
+      '<div class="big" style="font-size:34px"><span class="num">' + fmt(total) + '</span><span class="cur">' + esc(t('c.egp')) + '</span></div>' +
+      '<div class="muted" style="font-size:11.5px;margin-top:6px">' + esc(t('cmp.avg')) + ': <b class="num">' + fmt(total / Math.max(1, use.length)) + ' ' + esc(t('c.egp')) + '</b></div>' +
+    '</div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.byCat')) + '</span>' +
+      '<span class="sec-link">' + rows.length + ' ' + esc(t('cmp.cats')) + '</span></div>' +
+      '<div class="card" style="padding:6px 16px">' + body + '</div></div>' +
+    '<div class="screen-foot"></div>';
+}
+/* ---------- months against each other, and years against each other ---------- */
+function chartSeries() {
+  if (chartMode === 'years') {
+    const ys = {};
+    (S.txs || []).forEach(x => { const y = String(x.date).slice(0, 4); ys[y] = (ys[y] || 0) + toEGP(x.amount, x.cur); });
+    const curY = nowKey().slice(0, 4);
+    const keys = Object.keys(ys).sort();
+    const first = keys[0] || curY;
+    const out = [];
+    for (let y = Number(first); y <= Number(curY); y++) {
+      out.push({key: String(y), label: String(y), value: Math.round(ys[String(y)] || 0)});
+    }
+    return out;
+  }
+  const withTx = allMonths().filter(k => (S.txs || []).some(x => monthKey(x.date) === k));
+  const firstTx = withTx.length ? withTx[withTx.length - 1] : nowKey();
+  const out = [];
+  let k = nowKey();
+  for (let i = 0; i < 9 && k >= firstTx; i++) { out.push(k); k = prevMonthKey(k); }
+  return out.reverse().map(k => ({key: k, label: mchipLabel(k), value: Math.round(monthSpentOf(k))}));
+}
+function chartView() {
+  const seg = '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="seg">' +
+    '<button class="tap' + (chartMode === 'months' ? ' on' : '') + '" data-chartmode="months">' + esc(t('chart.months')) + '</button>' +
+    '<button class="tap' + (chartMode === 'years' ? ' on' : '') + '" data-chartmode="years">' + esc(t('chart.years')) + '</button></div></div>';
+  const items = chartSeries();
+  if (!(S.txs || []).length || !items.length) {
+    return '<div class="sec" style="margin-top:6px">' + seg +
+      emptyState('trend', t('chart.empty'), t('chart.emptyBody'), t('chart.emptyCta'), 'add') + '</div><div class="screen-foot"></div>';
+  }
+  const max = Math.max.apply(null, items.map(i => i.value).concat([1]));
+  const sel = chartSel && items.some(i => i.key === chartSel) ? chartSel : items[items.length - 1].key;
+  const H = 112;
+  const bars = items.map(it => {
+    const h = it.value > 0 ? Math.max(4, Math.round(it.value / max * H)) : 2;
+    return '<button class="bcol tap' + (it.key === sel ? ' sel' : '') + (it.value > 0 ? '' : ' zero') + '" data-chartbar="' + it.key + '" aria-label="' + esc(it.label) + '">' +
+      '<span class="bar" style="height:' + h + 'px"></span><span class="lb2">' + esc(it.label) + '</span></button>';
+  }).join('');
+  const idx = items.findIndex(i => i.key === sel);
+  const cur = items[idx] || items[items.length - 1];
+  const before = idx > 0 ? items[idx - 1] : null;
+  const delta = before && before.value > 0 ? (cur.value - before.value) / before.value * 100 : null;
+  const budget = Number(S.budget) || 0;
+  const vals = items.map(i => i.value);
+  const sum = vals.reduce((a, b) => a + b, 0);
+  const rd = [];
+  if (delta != null) {
+    const col = delta > 0 ? 'var(--danger)' : 'var(--accent)';
+    rd.push('<span class="rd" style="color:' + col + '">' + esc(t(delta > 0 ? 'qc.up' : 'qc.down', {p: pctTxt(Math.abs(delta))})) +
+      ' <span style="color:var(--dim);font-weight:500">' + esc(before.label) + '</span></span>');
+  } else if (chartMode === 'months' && budget > 0 && cur.value > 0) {
+    rd.push('<span class="rd" style="color:var(--muted)">' + esc(t('chart.ofBudget', {p: pctTxt(cur.value / budget * 100)})) + '</span>');
+  }
+  return '<div class="sec" style="margin-top:6px">' + seg +
+    '<div class="card chart"><div class="bars">' + bars + '</div>' +
+      '<div class="chart-read"><div><div class="rl">' + esc(chartMode === 'years' ? cur.label : monthLabel(cur.key)) + '</div>' +
+        '<div class="rv">' + fmt(cur.value) + ' <span style="font-size:11px;color:var(--muted);font-weight:600">' + esc(t('c.egp')) + '</span></div></div>' +
+        '<div style="text-align:end">' + rd.join('') + '</div></div>' +
+    '</div>' +
+    (items.length > 1
+      ? '<div class="card flat" style="padding:12px 16px;margin-top:12px"><div class="chart-sum">' +
+          '<span><b>' + fmt(sum / items.length) + '</b>' + esc(t('chart.avg')) + '</span>' +
+          '<span><b>' + fmt(Math.max.apply(null, vals)) + '</b>' + esc(t('chart.max')) + '</span>' +
+          '<span><b>' + fmt(Math.min.apply(null, vals)) + '</b>' + esc(t('chart.min')) + '</span>' +
+        '</div></div>'
+      : '') +
+    '</div><div class="screen-foot"></div>';
+}
+/* ---------- the four sheets ---------- */
+function sheetCatBudgetHTML() {
+  const cat = sheet.cat && CATS.includes(sheet.cat) ? sheet.cat : null;
+  const val = cat ? catBudget(cat) : 0;
+  const chips = CATS.map(c => '<button class="mchip tap' + (cat === c ? ' on' : '') + '" data-cbudgetpick="' + c + '">' +
+    esc(catName(c)) + '</button>').join('');
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' +
+    '<h3>' + esc(t('lim.edit')) + '</h3><p class="sub">' + esc(t('lim.hint')) + '</p>' +
+    '<div style="display:grid;gap:11px">' +
+      '<div class="chips-row">' + chips + '</div>' +
+      '<label class="field">' + ICON.wallet + '<input id="cbAmount" type="text" inputmode="decimal" placeholder="' + esc(t('lim.amount')) + '" value="' +
+        (sheet.amount != null && sheet.amount !== '' ? esc(String(sheet.amount)) : (val ? fmt(val) : '')) + '">' +
+        '<span class="dim" style="font-size:11px">' + esc(t('c.egp')) + '</span></label>' +
+    '</div>' +
+    '<div style="display:grid;gap:9px;margin-top:14px">' +
+      '<button class="btn tap" data-savecb="1"' + (cat ? '' : ' disabled') + '>' + ICON.check + esc(t('lim.save')) + '</button>' +
+      (val ? '<button class="btn ghost tap" data-delcb="1" style="color:var(--danger)">' + ICON.trash + esc(t('lim.remove')) + '</button>' : '') +
+      '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+    '</div></div>';
+}
+function sheetAlertsHTML() {
+  const list = alertList();
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' +
+    '<h3>' + esc(t('lim.alertsTitle')) + '</h3><p class="sub">' + esc(t('lim.alertsBody')) + '</p>' +
+    '<div class="pctchips">' + list.map(v =>
+      '<button class="pctchip tap" data-delpct="' + v + '" aria-label="' + esc(t('c.delete')) + '">' + pctTxt(v) + ICON.close + '</button>').join('') +
+    '</div>' +
+    '<div class="row" style="gap:8px;margin-top:12px">' +
+      '<label class="field" style="flex:1">' + ICON.bell + '<input id="pctInput" type="text" inputmode="numeric" maxlength="3" placeholder="' + esc(t('lim.pctPh')) + '"></label>' +
+      '<button class="pill acc tap" data-addpct="1" style="padding:11px 14px">' + esc(t('lim.addPct')) + '</button>' +
+    '</div>' +
+    '<div style="margin-top:14px"><button class="btn ghost tap" data-close="1">' + esc(t('c.close')) + '</button></div></div>';
+}
+function sheetCarryHTML() {
+  const mkey = sheet.mkey;
+  const lo = Number(sheet.amount) || 0;
+  const mode = sheet.mode || null;
+  const opt = (m, title, desc) => '<button class="opt tap' + (mode === m ? ' on' : '') + '" data-carrymode="' + m + '">' +
+    '<span><span>' + esc(title) + '</span><span class="d">' + esc(desc) + '</span></span>' +
+    '<span class="tick">' + ICON.check + '</span></button>';
+  const split = mode === 'split'
+    ? '<div style="display:grid;gap:9px;margin-top:2px">' +
+        '<label class="field">' + ICON.wallet + '<span style="font-size:12px;color:var(--muted);flex:1">' + esc(t('carry.toReserve')) + '</span>' +
+          '<input id="carryRes" type="text" inputmode="decimal" value="' + (sheet.reserve != null ? esc(String(sheet.reserve)) : '') + '" placeholder="0" style="width:76px;flex:0 0 auto;text-align:end;font-weight:650"></label>' +
+        '<label class="field">' + ICON.wallet + '<span style="font-size:12px;color:var(--muted);flex:1">' + esc(t('carry.toRoll')) + '</span>' +
+          '<input id="carryRoll" type="text" inputmode="decimal" value="' + (sheet.roll != null ? esc(String(sheet.roll)) : '') + '" placeholder="0" style="width:76px;flex:0 0 auto;text-align:end;font-weight:650"></label>' +
+        '<div class="dim" id="carryRest" style="font-size:10.5px">' +
+          esc(carryRestText(lo, Number(sheet.reserve) || 0, Number(sheet.roll) || 0)) + '</div>' +
+      '</div>'
+    : '';
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' +
+    '<h3>' + esc(t('carry.title', {m: monthLabel(mkey)})) + '</h3>' +
+    '<p class="sub">' + fmt(lo) + ' ' + esc(t('c.egp')) + ' · ' + esc(t('carry.pending')) + '</p>' +
+    '<div class="pick">' +
+      opt('reserve', t('carry.reserve'), t('carry.reserveD')) +
+      opt('roll', t('carry.roll'), t('carry.rollD')) +
+      opt('leave', t('carry.leave'), t('carry.leaveD')) +
+      opt('split', t('carry.split'), t('carry.splitD')) +
+    '</div>' + split +
+    '<div style="display:grid;gap:9px;margin-top:14px">' +
+      '<button class="btn tap" data-savecarry="1"' + (mode ? '' : ' disabled') + '>' + ICON.check + esc(t('carry.save')) + '</button>' +
+      '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+    '</div></div>';
+}
+function sheetTransferHTML() {
+  const from = sheet.from || 'main', to = sheet.to || 'reserve';
+  const pick = (side, cur, attr) => '<div class="chips-row">' + CIRC.map(c =>
+    '<button class="mchip tap' + (cur === c ? ' on' : '') + '" data-' + attr + '="' + c + '">' + esc(circName(c)) + '</button>').join('') + '</div>';
+  const dateTxt = fullDate(sheet.date || today());
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' +
+    '<h3>' + esc(t('xfer.title')) + '</h3><p class="sub">' + esc(t('xfer.note')) + '</p>' +
+    '<div style="display:grid;gap:11px">' +
+      '<div><div class="eyebrow" style="margin-bottom:7px">' + esc(t('xfer.from')) + '</div>' + pick('from', from, 'xfrom') + '</div>' +
+      '<div><div class="eyebrow" style="margin-bottom:7px">' + esc(t('xfer.to')) + '</div>' + pick('to', to, 'xto') + '</div>' +
+      '<label class="field">' + ICON.wallet + '<input id="xferAmount" type="text" inputmode="decimal" placeholder="' + esc(t('xfer.amount')) + '" value="' +
+        (sheet.amount != null && sheet.amount !== '' ? esc(String(sheet.amount)) : '') + '"><span class="dim" style="font-size:11px">' + esc(t('c.egp')) + '</span></label>' +
+      '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(dateTxt) + '</span><span class="chev">' + ICON.chevron + '</span>' +
+        '<input id="xferDate" type="date" value="' + esc(sheet.date || today()) + '"></label>' +
+    '</div>' +
+    '<div style="display:grid;gap:9px;margin-top:14px">' +
+      '<button class="btn tap" data-savexfer="1">' + ICON.check + esc(t('xfer.save')) + '</button>' +
+      '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+    '</div></div>';
+}
+
+/* a pocket whose balance is not just the number he typed, because a transfer or a
+   leftover he decided about moved it */
+function balNote(bal, base) {
+  if (Math.abs((Number(bal) || 0) - (Number(base) || 0)) < 0.005) return '';
+  return '<em style="display:block;font-style:normal;color:var(--accent);font-size:10.5px;margin-top:3px">' +
+    esc(t('set.bal')) + ': ' + fmt(bal) + ' ' + esc(t('c.egp')) + '</em>';
+}
+function xferRows() {
+  const list = (S.transfers || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!list.length) return '';
+  return list.slice(0, 12).map(x =>
+    '<div class="sub row" style="padding:9px 0">' +
+      '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="font-size:12.5px">' +
+        esc(circName(x.from)) + (S.lang === 'ar' ? ' ← ' : ' → ') + esc(circName(x.to)) + '</div>' +
+        '<div class="t2">' + esc(fullDate(x.date)) + '</div></div>' +
+      '<div class="amt num" style="font-size:13px">' + fmt(x.amount) + '</div>' +
+      '<button class="icon-btn dgr tap" data-delxfer="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
+    '</div>').join('');
+}
+const EXTRA_SHEET = {
+  cbudget: sheetCatBudgetHTML,
+  alerts: sheetAlertsHTML,
+  carry: sheetCarryHTML,
+  xfer: sheetTransferHTML
+};
+function carryRestText(lo, a, b) {
+  const rest = Math.round(((Number(lo) || 0) - (Number(a) || 0) - (Number(b) || 0)) * 100) / 100;
+  if (rest > 0) return t('carry.rest', {amt: fmt(rest)});
+  if (rest < 0) return t('carry.over', {amt: fmt(Math.abs(rest))});
+  return '';
+}
+function carryRestLine() {
+  const el = $('#carryRest'); if (!el) return;
+  const a = parseFloat((($('#carryRes') || {}).value || '').replace(/,/g, '')) || 0;
+  const b = parseFloat((($('#carryRoll') || {}).value || '').replace(/,/g, '')) || 0;
+  el.textContent = carryRestText(sheet && sheet.amount, a, b);
+  el.style.color = (a + b > (Number(sheet && sheet.amount) || 0)) ? 'var(--danger)' : 'var(--dim)';
+}
+/* ---------- the clicks and edits this batch adds ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-xfer],[data-xfrom],[data-xto],[data-savexfer],[data-delxfer],[data-carry],[data-carrymode],[data-savecarry],[data-cbudget],[data-cbudgetpick],[data-savecb],[data-delcb],[data-alertpct],[data-addpct],[data-delpct],[data-cmpall],[data-cmpmonth],[data-chartmode],[data-chartbar]');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.xfer) {
+    sheet = {type: 'xfer', from: 'main', to: 'reserve', amount: '', date: today()};
+    renderSheet(); return;
+  }
+  if (d.xfrom || d.xto) {
+    sheet = Object.assign({}, sheet,
+      {amount: ($('#xferAmount') || {}).value != null ? $('#xferAmount').value : sheet.amount,
+       date: ($('#xferDate') || {}).value || sheet.date},
+      d.xfrom ? {from: d.xfrom} : {to: d.xto});
+    renderSheet(); return;
+  }
+  if (d.savexfer) {
+    const amount = Math.round((parseFloat((($('#xferAmount') || {}).value || '').replace(/,/g, '')) || 0) * 100) / 100;
+    const date = ($('#xferDate') || {}).value || today();
+    if (!(amount > 0)) { toast(t('xfer.needAmt')); return; }
+    if (sheet.from === sheet.to) { toast(t('xfer.same')); return; }
+    S.transfers = (S.transfers || []).concat([{id: uid(), from: sheet.from, to: sheet.to, amount: amount, date: date}]);
+    saveState(); closeSheet(); toast(t('xfer.saved')); render(); return;
+  }
+  if (d.delxfer) {
+    const id = d.delxfer;
+    askConfirm(t('xfer.delTitle'), t('xfer.delBody'), t('cf.yes'), () => {
+      S.transfers = (S.transfers || []).filter(v => v.id !== id); saveState();
+      closeSheet(); toast(t('xfer.deleted')); render();
+    });
+    return;
+  }
+  if (d.carry) {
+    const m = d.carry, dec = (S.carry || {})[m] || null;
+    sheet = {type: 'carry', mkey: m, amount: leftoverOf(m), mode: dec ? dec.mode : null,
+      reserve: dec && dec.reserve ? dec.reserve : '', roll: dec && dec.roll ? dec.roll : ''};
+    renderSheet(); return;
+  }
+  if (d.carrymode) {
+    sheet = Object.assign({}, sheet, {mode: d.carrymode,
+      reserve: ($('#carryRes') || {}).value != null ? $('#carryRes').value : sheet.reserve,
+      roll: ($('#carryRoll') || {}).value != null ? $('#carryRoll').value : sheet.roll});
+    renderSheet(); return;
+  }
+  if (d.savecarry) {
+    const m = sheet.mkey, lo = Math.round((Number(sheet.amount) || 0) * 100) / 100;
+    if (!sheet.mode) return;
+    const rec = {mode: sheet.mode, amount: lo, reserve: 0, roll: 0, at: today()};
+    if (sheet.mode === 'split') {
+      rec.reserve = Math.max(0, Math.round((parseFloat((($('#carryRes') || {}).value || '').replace(/,/g, '')) || 0) * 100) / 100);
+      rec.roll = Math.max(0, Math.round((parseFloat((($('#carryRoll') || {}).value || '').replace(/,/g, '')) || 0) * 100) / 100);
+      if (rec.reserve + rec.roll > lo + 0.001) { toast(t('carry.over', {amt: fmt(rec.reserve + rec.roll - lo)})); return; }
+    }
+    S.carry = Object.assign({}, S.carry, {[m]: rec});
+    saveState(); closeSheet(); toast(t('carry.saved')); render(); return;
+  }
+  if (d.cbudget) {
+    const c = d.cbudget === '1' ? null : d.cbudget;
+    sheet = {type: 'cbudget', cat: c, amount: ''};
+    renderSheet(); return;
+  }
+  if (d.cbudgetpick) {
+    sheet = Object.assign({}, sheet, {cat: d.cbudgetpick, amount: ($('#cbAmount') || {}).value || ''});
+    renderSheet(); return;
+  }
+  if (d.savecb) {
+    const c = sheet.cat;
+    if (!c) return;
+    const v = Math.round((parseFloat((($('#cbAmount') || {}).value || '').replace(/,/g, '')) || 0) * 100) / 100;
+    if (!(v > 0)) { toast(t('lim.needAmt')); return; }
+    S.catBudgets = Object.assign({}, S.catBudgets, {[c]: v});
+    saveState(); closeSheet(); toast(t('lim.saved')); render(); return;
+  }
+  if (d.delcb) {
+    const c = sheet.cat;
+    if (!c) return;
+    const next = Object.assign({}, S.catBudgets); delete next[c];
+    S.catBudgets = next;
+    saveState(); closeSheet(); toast(t('lim.removed')); render(); return;
+  }
+  if (d.alertpct) { sheet = {type: 'alerts'}; renderSheet(); return; }
+  if (d.addpct) {
+    const raw = String((($('#pctInput') || {}).value || '')).replace(/[^\d]/g, '');
+    const v = parseInt(raw, 10);
+    if (!(v >= 1 && v <= 100)) { toast(t('lim.pctBad')); return; }
+    const set = alertList().concat([v]);
+    S.alertPct = [...new Set(set)].sort((a, b) => a - b);
+    saveState(); renderSheet(); return;
+  }
+  if (d.delpct) {
+    const v = Number(d.delpct);
+    const next = alertList().filter(x => x !== v);
+    S.alertPct = next.length ? next : [50, 80];
+    saveState(); renderSheet(); return;
+  }
+  if (d.cmpall) { cmpSel = []; render(); return; }
+  if (d.cmpmonth) {
+    const k = d.cmpmonth;
+    cmpSel = cmpSel.includes(k) ? cmpSel.filter(x => x !== k) : cmpSel.concat([k]);
+    render(); return;
+  }
+  if (d.chartmode) { chartMode = d.chartmode === 'years' ? 'years' : 'months'; chartSel = null; render(); return; }
+  if (d.chartbar) { chartSel = d.chartbar; render(); return; }
+});
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'owedInput' || el.id === 'cbAmount' || el.id === 'xferAmount') {
+    el.value = el.value.replace(/[^\d.,]/g, '');
+  }
+  if (el.id === 'pctInput') el.value = el.value.replace(/[^\d]/g, '');
+  if (el.id === 'carryRes' || el.id === 'carryRoll') {
+    el.value = el.value.replace(/[^\d.,]/g, '');
+    carryRestLine();
+  }
+  if (el.id === 'xferDate') {
+    const lab = el.closest('.field') ? el.closest('.field').querySelector('.date-label') : null;
+    if (lab) lab.textContent = fullDate(el.value || today());
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.id === 'owedInput') {
+    const v = Math.max(0, parseFloat(el.value.replace(/,/g, '')) || 0);
+    S.owed = Math.round(v * 100) / 100;
+    saveState();
+    el.value = S.owed ? fmt(S.owed) : '';
+    toast(t('set.sideSaved'));
+    if (cur === 'settings') render();
+  }
+});
+/* the alert for a category limit he just crossed */
+function crossedAlert(mkey, cat, beforeAmt) {
+  const lim = catBudget(cat);
+  if (!(lim > 0)) return null;
+  const spent = catSpentIn(mkey, cat);
+  const now = spent / lim * 100, was = (spent - beforeAmt) / lim * 100;
+  const hit = alertList().filter(v => now >= v && was < v);
+  return hit.length ? hit[hit.length - 1] : null;
+}
+
 
 /* ---------- router / shell ---------- */
 function go(screen) {
@@ -1073,14 +1859,14 @@ function render() {
   $('#brandGlyph').innerHTML = ICON.mark;
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
   $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView};
+  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, chart: chartView, compare: compareView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
 }
 function renderTabbar() {
   const tab = (id, icon, label) =>
-    '<button class="tab tap' + ((cur === id || (cur === 'income' && id === 'settings')) ? ' on' : '') + '" data-nav="' + id + '" aria-label="' + esc(label) + '">' +
+    '<button class="tab tap' + ((cur === id || (cur === 'income' && id === 'settings') || (cur === 'compare' && id === 'reports')) ? ' on' : '') + '" data-nav="' + id + '" aria-label="' + esc(label) + '">' +
     ICON[icon] + '<span>' + esc(label) + '</span></button>';
   $('#tabbar').innerHTML =
     tab('home', 'home', t('nav.home')) +
@@ -1088,6 +1874,7 @@ function renderTabbar() {
     (cur === 'add'
       ? '<button class="fab close" data-nav="home" aria-label="' + esc(t('c.close')) + '">' + ICON.close + '</button>'
       : '<button class="fab" data-nav="add" aria-label="' + esc(t('nav.add')) + '">' + ICON.plus + '</button>') +
+    tab('chart', 'trend', t('nav.chart')) +
     tab('subs', 'repeat', t('nav.subs')) +
     tab('settings', 'sliders', t('nav.settings'));
 }
@@ -1097,11 +1884,14 @@ function txRow(x, opts) {
   const c = CAT_COLOR[x.cat] || CAT_COLOR.other;
   const name = x.note && x.note.trim() ? x.note.trim() : catName(x.cat || 'other');
   const meta = catName(x.cat || 'other') + ' · ' + dayLabel(x.date);
+  /* what this entry takes out of the month's net income, on the same net the app already uses */
+  const share = incomeShare(toEGP(x.amount, x.cur), monthKey(x.date));
+  const shareEl = share ? '<div class="sh">' + esc(t('tx.share', {p: share})) + '</div>' : '';
   const right = (opts && opts.manage)
-    ? '<span class="amt num" style="font-size:13px;font-weight:600;color:var(--muted);min-width:56px;text-align:end">' + fmt(x.amount) + ' <small style="font-size:9.5px;color:var(--dim)">' + esc(curLabel(x.cur)) + '</small></span>' +
+    ? '<div class="amt-col"><span class="amt num" style="font-size:13px;font-weight:600;color:var(--muted);min-width:56px;text-align:end">' + fmt(x.amount) + ' <small style="font-size:9.5px;color:var(--dim)">' + esc(curLabel(x.cur)) + '</small></span>' + shareEl + '</div>' +
       '<div class="row" style="gap:6px"><button class="icon-btn tap" data-edit="' + x.id + '" aria-label="' + esc(t('c.edit')) + '">' + ICON.edit + '</button>' +
       '<button class="icon-btn dgr tap" data-del="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button></div>'
-    : '<div class="amt num"><span dir="ltr">−' + fmt(x.amount) + '</span><small>' + esc(curLabel(x.cur)) + '</small></div>';
+    : '<div class="amt-col"><div class="amt num"><span dir="ltr">−' + fmt(x.amount) + '</span><small>' + esc(curLabel(x.cur)) + '</small></div>' + shareEl + '</div>';
   return '<div class="tx">' +
     '<div class="ic" style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' + ICON[x.cat] + '</div>' +
     '<div class="mid"><div class="t1">' + esc(name) + '</div><div class="t2">' + esc(meta) + '</div></div>' + right + '</div>';
@@ -1137,19 +1927,22 @@ function circleCard(label, valueTxt, pct, color) {
 function homeView() {
   const mkey = nowKey(), spent = monthSpent(), budget = budgetFor(mkey);
   const pct = budget > 0 ? spent / budget : 0;
-  const remaining = budget - spent;
+  /* what is left in the main pocket: the budget less what he spent and what he moved to another pocket */
+  const remaining = mainAvail(mkey);
+  const moved = mainMoved(mkey);
   const np = nextPayday();
   const todaySpent = sumEGP(S.txs.filter(x => x.date === today()));
   const horizon = np ? Math.max(1, np.days) : daysLeftInMonth();
   const daily = budget > 0 ? Math.max(0, remaining) / horizon : 0;
   const recent = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
-  const over = budget > 0 && spent > budget;
+  const over = budget > 0 && remaining < 0;
 
   const dual = budgetDual(budget);
   const noRate = anyMissingRate();
   const sub = budget > 0
     ? '<div><span class="muted">' + esc(t('home.remaining')) + '</span> <b class="num" dir="ltr" style="color:' + (over ? 'var(--danger)' : 'var(--text)') + '">' +
         (remaining < 0 ? '−' : '') + fmt(Math.abs(remaining)) + '</b> <span class="dim">' + esc(t('c.egp')) + '</span></div>' +
+      (moved !== 0 ? '<div class="budget-line" style="color:' + (moved > 0 ? '#7FD1FF' : 'var(--accent)') + '">' + esc(t(moved > 0 ? 'home.movedOut' : 'home.movedIn', {amt: fmt(Math.abs(moved))})) + '</div>' : '') +
       '<div class="budget-line dual"><span>' + esc(t('home.budget')) + ' ' + fmt(budget) + ' ' + esc(t('c.egp')) + '</span>' +
         (dual ? '<span class="dim">·</span><span dir="ltr" class="num" style="font-size:11px">' + fmt(Math.round(dual.amount * 100) / 100) + ' ' + esc(dual.code) + '</span>' : '') + '</div>' +
         (noRate.length ? '<button class="link-btn tap" data-nav="settings" style="color:var(--danger);font-size:11px">' + esc(t('home.rateMissing')) + '</button>' : '')
@@ -1194,17 +1987,7 @@ function homeView() {
               '<b class="num">' + fmt(netFor(mkey)) + ' <small>' + esc(t('c.egp')) + '</small></b>' +
               '<span class="chev">' + ICON.chevron + '</span></button>') : '') +
     '</section>' +
-    (function () {
-      const mainVal = budget > 0 ? budget : spent;
-      const cards = [circleCard(t('circ.main'), fmt(mainVal), budget > 0 ? pct : 0, 'var(--accent)')];
-      cards.push(circleCard(t('circ.reserve'), fmt(Number(S.reserve) || 0), 1, '#7FD1FF'));
-      cards.push(circleCard(t('circ.entrusted'), fmt(Number(S.entrusted) || 0), 1, '#C9A6FF'));
-      const ic = (S.cur || {}).income || 'EGP';
-      if (ic !== 'EGP' && rateOf(ic) > 0) {
-        cards.push(circleCard(t('circ.equiv') + ' ' + ic, fmt(Math.round(moneyIn(mainVal, ic) * 100) / 100), 1, '#FFC97F'));
-      }
-      return '<div class="sec" style="margin-top:2px"><div class="circles">' + cards.join('') + '</div></div>';
-    })();
+    pocketsCard(spent, budget, pct);
 
   const hint = !S.seenHint ? '<div class="a2hs">' +
       '<div class="ic">' + ICON.share + '</div>' +
@@ -1215,7 +1998,7 @@ function homeView() {
     ? '<div class="card tx-list" style="padding:6px 16px">' + recent.map(x => txRow(x)).join('') + '</div>'
     : emptyState('wallet', t('home.emptyTitle'), t('home.emptyBody'), t('home.emptyCta'), 'add');
 
-  return hero + hint +
+  return hero + carryCard() + quickCompare() + hint +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('home.recent')) + '</span>' +
     (S.txs.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
     '</div>' + list + '</div><div class="screen-foot"></div>';
@@ -1297,6 +2080,7 @@ function saveExpense() {
   if (!(amount > 0) || !draft.cat) return;
   const rec = {id: draft.id || uid(), amount, cat: draft.cat, note: (draft.note || '').trim(), date: draft.date || today(),
     cur: CURRENCIES.includes(draft.cur) ? draft.cur : 'EGP'};
+  const before = draft.id ? (Number((S.txs.find(x => x.id === draft.id) || {}).amount) || 0) : 0;
   if (draft.id) {
     S.txs = S.txs.map(x => x.id === draft.id ? rec : x);
     saveState(); toast(t('to.updated'));
@@ -1304,7 +2088,10 @@ function saveExpense() {
     S.txs.push(rec);
     saveState(); toast(t('to.saved'));
   }
+  /* tells him the moment a category limit crosses one of his alert percentages */
+  const hit = crossedAlert(monthKey(rec.date), rec.cat, toEGP(amount, rec.cur) - toEGP(before, rec.cur));
   draft = null; go('home');
+  if (hit) toast(t('lim.alertToast', {cat: catName(rec.cat), p: pctTxt(hit)}), 'bell');
 }
 
 /* ---------- reports ---------- */
@@ -1331,12 +2118,15 @@ function donutSVG(groups, total) {
     segs + '</svg>';
 }
 function reportsView() {
-  const groups = monthGroups(), total = sumEGP(txOfMonth(nowKey())), rows = txOfMonth(nowKey());
+  const mkey = nowKey();
+  const groups = monthGroups(), total = monthSpentOf(mkey), rows = txOfMonth(mkey);
+  const cmpLink = '<button class="sec-link tap" data-nav="compare">' + esc(t('cmp.title')) + ICON.chevron + '</button>';
   if (!total) {
-    return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.title')) + '</span></div>' +
-      emptyState('chart', t('report.emptyTitle'), t('report.emptyBody'), t('report.emptyCta'), 'add') + '</div><div class="screen-foot"></div>';
+    return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.title')) + '</span>' + cmpLink + '</div>' +
+      emptyState('chart', t('report.emptyTitle'), t('report.emptyBody'), t('report.emptyCta'), 'add') + '</div>' +
+      limitsSection(mkey) + '<div class="screen-foot"></div>';
   }
-  const budget = Number(S.budget) || 0;
+  const budget = budgetFor(mkey);
   const top = groups[0];
   const lines = [];
   lines.push(t('report.insightTop', {cat: catName(top.cat), pct: Math.round(top.amount / total * 100) + '%', amt: fmt(top.amount)}));
@@ -1358,8 +2148,9 @@ function reportsView() {
         '<div class="donut-center"><span class="l">' + esc(t('report.total')) + '</span>' +
         '<span class="v num">' + fmt(total) + '</span><span class="c">' + esc(t('c.egp')) + ' · ' + rows.length + ' ' + esc(t('report.entries')) + '</span></div>' +
       '</div></div>' +
+    limitsSection(mkey) +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.byCat')) + '</span>' +
-      '<span class="sec-link">' + groups.length + ' ' + esc(S.lang === 'ar' ? 'فئات' : 'categories') + '</span></div>' +
+      cmpLink + '</div>' +
       '<div class="card" style="padding:8px 16px"><div class="rank">' + rank + '</div></div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('report.insight')) + '</span></div>' +
       '<div class="insight">' + ICON.spark + '<p>' + lines.map(esc).join(' ') + '</p></div></div>' +
@@ -1573,10 +2364,12 @@ function settingsView() {
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.side')) + '</span>' +
       '<span class="sec-link">' + esc(t('set.sideHint')) + '</span></div>' +
       '<div class="card" style="padding:4px 18px">' +
-        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.reserve')) + '</b><span>' + esc(t('set.reserveHint')) + '</span></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.reserve')) + '</b><span>' + esc(t('set.reserveHint')) + '</span>' + balNote(reserveBal(), Number(S.reserve) || 0) + '</div>' +
           '<label class="inline-input"><input id="reserveInput" type="text" inputmode="numeric" value="' + (S.reserve ? fmt(S.reserve) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
-        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.entrusted')) + '</b><span>' + esc(t('set.entrustedHint')) + '</span></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.entrusted')) + '</b><span>' + esc(t('set.entrustedHint')) + '</span>' + balNote(entrustedBal(), Number(S.entrusted) || 0) + '</div>' +
           '<label class="inline-input"><input id="entrustedInput" type="text" inputmode="numeric" value="' + (S.entrusted ? fmt(S.entrusted) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
+        '<div class="set-row"><div class="lbl"><b>' + esc(t('set.owed')) + '</b><span>' + esc(t('set.owedHint')) + '</span></div>' +
+          '<label class="inline-input"><input id="owedInput" type="text" inputmode="numeric" value="' + (S.owed ? fmt(S.owed) : '') + '" placeholder="0"><span>' + esc(t('c.egp')) + '</span></label></div>' +
         '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
           '<div class="lbl"><b>' + esc(t('set.sheetTitle')) + '</b><span>' + esc(t('set.sheetHint')) + '</span></div>' +
           '<label class="field" style="padding:10px 12px"><input id="sheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" value="' + esc((S.sheet || {}).url || '') + '" autocomplete="off" style="flex:1;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:12px;direction:ltr;text-align:start"></label>' +
@@ -1586,6 +2379,11 @@ function settingsView() {
           '</div>' +
           '<div class="dim" style="font-size:10.5px' + (['notsheet','badcell','empty','fail'].indexOf((S.sheet || {}).status) >= 0 ? ';color:var(--danger)' : '') + '">' + esc(sheetStatusLine()) + '</div>' +
           ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
+        '</div>' +
+        '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
+          '<div class="spread"><div class="lbl"><b>' + esc(t('xfer.list')) + '</b></div>' +
+            '<button class="pill acc tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
+          (xferRows() || '<div class="dim" style="font-size:11px">' + esc(t('xfer.none')) + '</div>') +
         '</div>' +
       '</div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
@@ -1611,6 +2409,8 @@ function closeSheet() {
 function renderSheet() {
   const o = $('#overlays'); if (!o || !sheet) return;
   sheetMountedAt = Date.now();
+  /* the sheets this batch adds */
+  if (EXTRA_SHEET[sheet.type]) { o.innerHTML = '<div class="scrim" data-scrim="1">' + EXTRA_SHEET[sheet.type]() + '</div>'; return; }
   let inner = '';
   if (sheet.type === 'sub') {
     inner = '<div class="sheet" role="dialog" aria-modal="true">' +
@@ -1722,13 +2522,13 @@ function askConfirm(title, body, yes, fn) {
   sheet = {type: 'confirm', title, body, yes, fn};
   renderSheet();
 }
-function toast(msg) {
+function toast(msg, icon) {
   let el = $('.toast');
   if (el) el.remove();
   clearTimeout(toastTimer);
   el = document.createElement('div');
   el.className = 'toast';
-  el.innerHTML = '<div class="toast-in">' + ICON.check + '<span>' + esc(msg) + '</span></div>';
+  el.innerHTML = '<div class="toast-in">' + ICON[icon || 'check'] + '<span>' + esc(msg) + '</span></div>';
   document.body.appendChild(el);
   toastTimer = setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 1900);
 }
@@ -1944,7 +2744,8 @@ document.addEventListener('click', ev => {
   if (d.hint) { S.seenHint = true; saveState(); render(); return; }
   if (d.reset) {
     askConfirm(t('cf.resetTitle'), t('cf.resetBody'), t('cf.yesReset'), () => {
-      S = Object.assign({}, DEFAULT_STATE, {seenHint: true}); saveState();
+      S = Object.assign({}, DEFAULT_STATE, {seenHint: true, txs: [], subs: [], incomes: [], deductions: [], oneOffs: [],
+        catBudgets: {}, alertPct: [50, 80], carry: {}, transfers: [], owed: 0}); saveState();
       closeSheet(); toast(t('to.reset')); cur = 'home'; render();
     });
     return;
@@ -2008,6 +2809,9 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'apple-touch-icon.png');
   link('icon', 'icon-192.png');
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+  }
 }
 render();
 if (location.protocol === 'http:' || location.protocol === 'https:') setTimeout(maybeAutoFetchRates, 900);
