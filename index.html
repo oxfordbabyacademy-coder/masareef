@@ -942,6 +942,11 @@ const I18N = {
     'pdf.analysis':'تحليل الصرف', 'pdf.facts':'أرقام الشهر', 'pdf.net':'صافي الدخل', 'pdf.subs':'الاشتراكات',
     'pdf.reserve':'الاحتياطي', 'pdf.entrusted':'أمانة', 'pdf.noSpend':'مفيش مصاريف في الشهر ده.',
     'pdf.generated':'اتعمل يوم {d}', 'pdf.page':'صفحة 1 من 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'تقرير {m}',
+    'pdf.rangeTitle':'النطاق', 'pdf.modeMonth':'شهر', 'pdf.modeCustom':'تواريخ مخصصة',
+    'pdf.from':'من', 'pdf.to':'إلى', 'pdf.cover':'هيطلع من {a} لـ {b}',
+    'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
+    'pdf.rangeDay':'{a} {m} {y}',
+    'pdf.customHead':'نطاق مخصص', 'pdf.factsRange':'أرقام المدّة', 'pdf.badRange':'تاريخ البداية بعد النهاية',
     'pdf.lineTop':'أكبر فئة هي {cat} بنسبة {pct} من المصروف.',
     'pdf.lineUnder':'فضل معاك {amt} ج.م من الميزانية.', 'pdf.lineOver':'تجاوزت الميزانية بـ {amt} ج.م.',
     'pdf.lineDaily':'متوسط الصرف في اليوم {amt} ج.م على {n} يوم.', 'pdf.lineNet':'صرفت {pct} من صافي دخل الشهر.',
@@ -1227,6 +1232,11 @@ const I18N = {
     'pdf.analysis':'The analysis', 'pdf.facts':'Month figures', 'pdf.net':'Net income', 'pdf.subs':'Subscriptions',
     'pdf.reserve':'Reserve', 'pdf.entrusted':'Entrusted', 'pdf.noSpend':'Nothing spent this month.',
     'pdf.generated':'Made on {d}', 'pdf.page':'Page 1 of 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'{m} report',
+    'pdf.rangeTitle':'Range', 'pdf.modeMonth':'Month', 'pdf.modeCustom':'Custom dates',
+    'pdf.from':'From', 'pdf.to':'To', 'pdf.cover':'Covers {a} to {b}',
+    'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
+    'pdf.rangeDay':'{a} {m} {y}',
+    'pdf.customHead':'Custom range', 'pdf.factsRange':'Range figures', 'pdf.badRange':'The start date is after the end date',
     'pdf.lineTop':'The biggest category is {cat}, {pct} of the month.',
     'pdf.lineUnder':'{amt} EGP of the budget was left.', 'pdf.lineOver':'You went {amt} EGP over the budget.',
     'pdf.lineDaily':'About {amt} EGP a day across {n} days.', 'pdf.lineNet':'{pct} of the net income for the month went out.',
@@ -2635,6 +2645,13 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
+  if (el.id === 'pdfFrom' || el.id === 'pdfTo') {
+    if (el.id === 'pdfFrom') pdfFrom = el.value || pdfFrom; else pdfTo = el.value || pdfTo;
+    const lab = el.closest('.field') ? el.closest('.field').querySelector('.date-label') : null;
+    if (lab) lab.textContent = (el.id === 'pdfFrom' ? t('pdf.from') : t('pdf.to')) + ' · ' + fullDate(el.value || today());
+    pdfRangeRefresh();
+    return;
+  }
   if (el.id === 'owedInput') {
     const v = Math.max(0, parseFloat(el.value.replace(/,/g, '')) || 0);
     S.owed = Math.round(v * 100) / 100;
@@ -3736,6 +3753,10 @@ const PDF_W = 595.276, PDF_H = 841.89;      /* A4, in points */
 const PDF_PX = 1654;                        /* 200 dpi */
 const PDF_FONT = '"Noto Sans Arabic","SF Arabic","Geeza Pro","Segoe UI",system-ui,sans-serif';
 let pdfMonth = nowKey();
+/* item 63: what the export covers. month mode follows the month chip, custom mode takes two dates */
+let pdfMode = 'month';
+let pdfFrom = '';
+let pdfTo = '';
 
 function prevMonthKey(key) {
   const y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7));
@@ -3762,23 +3783,77 @@ function monthChip(key) {
   return (MONTHS_SHORT[S.lang] || MONTHS[S.lang])[m - 1] + ' ' + y;
 }
 /* every figure on the page comes from the same helpers the screens use */
-function monthModel(mkey) {
-  const rows = txOfMonth(mkey);
-  const total = sumEGP(rows);
-  const budget = budgetFor(mkey);
-  const gross = grossFor(mkey), ded = deductionsFor(mkey), net = netFor(mkey);
-  const y = Number(mkey.slice(0, 4)), mo = Number(mkey.slice(5, 7));
-  const lastDay = new Date(y, mo, 0).getDate();
-  const days = mkey === nowKey() ? clamp(new Date().getDate(), 1, lastDay) : lastDay;
-  const biggest = rows.slice().sort((a, b) => toEGP(b.amount, b.cur) - toEGP(a.amount, a.cur))[0] || null;
-  return {mkey: mkey, rows: rows, total: total, groups: monthGroups(mkey), budget: budget,
-    gross: gross, ded: ded, net: net, subs: subsMonthly(), days: days, lastDay: lastDay,
-    daily: days > 0 ? total / days : 0, biggest: biggest,
-    reserve: Number(S.reserve) || 0, entrusted: Number(S.entrusted) || 0};
+function pdfFirstOfMonth(mk) { return mk + '-01'; }
+function pdfMonthEnd(mk) {
+  const y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
+  return mk + '-' + String(new Date(y, mo, 0).getDate()).padStart(2, '0');
 }
-function pdfRange(m) {
-  const y = Number(m.mkey.slice(0, 4)), mo = Number(m.mkey.slice(5, 7));
-  return t('pdf.range', {a: 1, b: m.lastDay, m: MONTHS[S.lang][mo - 1], y: y});
+function pdfDaySpan(a, b) {
+  const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
+  return Math.round((B - A) / 86400000);
+}
+/* what the export covers right now: a whole month up to the day he prints, or two dates */
+function pdfRangeDates() {
+  if (pdfMode === 'custom') {
+    const f = /^\d{4}-\d{2}-\d{2}$/.test(pdfFrom) ? pdfFrom : pdfFirstOfMonth(nowKey());
+    const tt = /^\d{4}-\d{2}-\d{2}$/.test(pdfTo) ? pdfTo : today();
+    return {from: f, to: tt, ok: f <= tt};
+  }
+  const mk = pdfMonth, end = pdfMonthEnd(mk), now = today();
+  return {from: pdfFirstOfMonth(mk), to: (mk === nowKey() && now < end) ? now : end, ok: true};
+}
+/* the dates as the page writes them: one day span inside a month, or across months and years */
+function pdfRangeText(from, to) {
+  const M = MONTHS[S.lang];
+  const y1 = from.slice(0, 4), m1 = Number(from.slice(5, 7)), d1 = Number(from.slice(8, 10));
+  const y2 = to.slice(0, 4), m2 = Number(to.slice(5, 7)), d2 = Number(to.slice(8, 10));
+  if (y1 === y2 && m1 === m2 && d1 === d2) return t('pdf.rangeDay', {a: d1, m: M[m1 - 1], y: y1});
+  if (y1 === y2 && m1 === m2) return t('pdf.rangeSame', {a: d1, b: d2, m: M[m1 - 1], y: y1});
+  if (y1 === y2) return t('pdf.rangeMonths', {a: d1, m1: M[m1 - 1], b: d2, m2: M[m2 - 1], y: y1});
+  return t('pdf.rangeYears', {a: d1, m1: M[m1 - 1], y1: y1, b: d2, m2: M[m2 - 1], y2: y2});
+}
+function pdfRangeShort(r) {
+  const M = MONTHS[S.lang];
+  const y1 = r.from.slice(0, 4), m1 = Number(r.from.slice(5, 7)), d1 = Number(r.from.slice(8, 10));
+  const y2 = r.to.slice(0, 4), m2 = Number(r.to.slice(5, 7)), d2 = Number(r.to.slice(8, 10));
+  if (y1 === y2 && m1 === m2) return d1 + ' – ' + d2 + ' ' + M[m1 - 1];
+  return d1 + ' ' + M[m1 - 1] + ' – ' + d2 + ' ' + M[m2 - 1];
+}
+/* the rows of a range, grouped the way the screens group a month */
+function groupsOfRows(rows) {
+  const by = {};
+  rows.forEach(x => { const c = CATS.includes(x.cat) ? x.cat : 'other'; by[c] = (by[c] || 0) + toEGP(x.amount, x.cur); });
+  return CATS.map(c => ({cat: c, amount: by[c] || 0, color: CAT_COLOR[c]}))
+    .filter(g => g.amount > 0).sort((a, b) => b.amount - a.amount);
+}
+function monthModel(mkey) {
+  const y = Number(mkey.slice(0, 4)), mo = Number(mkey.slice(5, 7));
+  const end = pdfMonthEnd(mkey), now = today();
+  return pdfModelFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
+}
+function pdfModelFor(from, to) {
+  const rows = S.txs.filter(x => x.date >= from && x.date <= to);
+  const total = sumEGP(rows);
+  const mk = monthKey(from), multi = monthKey(from) !== monthKey(to);
+  const now = today();
+  const spanEnd = to < now ? to : now;
+  const days = Math.max(0, Math.min(pdfDaySpan(from, spanEnd) + 1, pdfDaySpan(from, to) + 1));
+  const biggest = rows.slice().sort((a, b) => toEGP(b.amount, b.cur) - toEGP(a.amount, a.cur))[0] || null;
+  const facts = [];
+  if (!multi) facts.push({k: t('pdf.net'), v: pdfNum(netFor(mk)) + ' ' + t('c.egp')});
+  facts.push({k: t('pdf.subs'), v: pdfNum(subsMonthly()) + ' ' + t('c.egp')});
+  facts.push({k: t('pdf.reserve'), v: pdfNum(Number(S.reserve) || 0) + ' ' + t('c.egp')});
+  facts.push({k: t('pdf.entrusted'), v: pdfNum(Number(S.entrusted) || 0) + ' ' + t('c.egp')});
+  const headLabel = multi ? t('pdf.customHead') : monthLabel(mk);
+  const rangeLine = pdfRangeText(from, to);
+  return {mkey: mk, from: from, to: to, multi: multi, rows: rows, total: total, groups: groupsOfRows(rows),
+    budget: multi ? 0 : budgetFor(mk), gross: multi ? 0 : grossFor(mk), ded: multi ? 0 : deductionsFor(mk),
+    net: multi ? 0 : netFor(mk), subs: subsMonthly(), days: days, lastDay: Number(to.slice(8, 10)),
+    daily: days > 0 ? total / days : 0, biggest: biggest,
+    reserve: Number(S.reserve) || 0, entrusted: Number(S.entrusted) || 0,
+    headLabel: headLabel, rangeLine: rangeLine, facts: facts,
+    factsTitle: multi ? t('pdf.factsRange') : t('pdf.facts'),
+    fileTitle: multi ? t('pdf.fileTitle', {m: rangeLine}) : t('pdf.fileTitle', {m: monthLabel(mk)})};
 }
 function pdfInsights(m) {
   const out = [];
@@ -3845,8 +3920,8 @@ function drawPdfPage(ctx, m, k) {
   /* header */
   T(t('brand.name'), L, y + 10, 12.5, '700', ink, al);
   T(t('brand.tag'), L, y + 23, 8, '500', faint, al);
-  T(monthLabel(m.mkey), R, y + 10, 12.5, '700', ink, ae);
-  T(pdfRange(m), R, y + 23, 8, '500', faint, ae);
+  T(m.headLabel, R, y + 10, 12.5, '700', ink, ae);
+  T(m.rangeLine, R, y + 23, 8, '500', faint, ae);
   y += 32;
   ctx.strokeStyle = rule; ctx.lineWidth = 0.7;
   ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
@@ -3933,15 +4008,10 @@ function drawPdfPage(ctx, m, k) {
   y += panelH + 15;
 
   /* the month's other numbers */
-  T(t('pdf.facts'), L, y, 10.5, '700', ink, al);
+  T(m.factsTitle, L, y, 10.5, '700', ink, al);
   y += 16;
-  const facts = [
-    {k: t('pdf.net'), v: pdfNum(m.net) + ' ' + t('c.egp')},
-    {k: t('pdf.subs'), v: pdfNum(m.subs) + ' ' + t('c.egp')},
-    {k: t('pdf.reserve'), v: pdfNum(m.reserve) + ' ' + t('c.egp')},
-    {k: t('pdf.entrusted'), v: pdfNum(m.entrusted) + ' ' + t('c.egp')}
-  ];
-  const cw = W / 4;
+  const facts = m.facts;
+  const cw = W / facts.length;
   facts.forEach((f, i) => {
     const cx = ar ? right - i * cw : left + i * cw;
     T(f.k, cx, y, 7.5, '600', faint, al);
@@ -4299,7 +4369,7 @@ async function pdfDeflate(bytes) {
   } catch (e) { return null; }
 }
 /* one page of real text and vector drawing */
-async function buildTextPdf(m, mkey, faces) {
+async function buildTextPdf(m, faces) {
   const page = new PdfPage(faces, S.lang === 'ar');
   let used = 0;
   for (let k = 1; k >= 0.68; k -= 0.04) {
@@ -4378,7 +4448,7 @@ async function buildTextPdf(m, mkey, faces) {
     offsets[f.toUni] = len;
     putStr(f.toUni + ' 0 obj\n<< /Length ' + cm.length + ' >>\nstream\n' + cm + '\nendstream\nendobj\n');
   }
-  obj(infoObj, '<< /Title ' + pdfHexString(t('pdf.fileTitle', {m: monthLabel(mkey)})) + ' /Creator ' +
+  obj(infoObj, '<< /Title ' + pdfHexString(m.fileTitle) + ' /Creator ' +
     pdfHexString('masareef') + ' /Producer ' + pdfHexString('masareef') +
     ' /CreationDate (D:' + pdfDateStamp() + ') >>');
   const xrefAt = len;
@@ -4436,8 +4506,7 @@ function buildPdfFile(jpeg, wpx, hpx, title) {
   parts.forEach(a => { out.set(a, p); p += a.length; });
   return out;
 }
-function buildImagePdf(mkey) {
-  const m = monthModel(mkey);
+function buildImagePdf(m) {
   const c = document.createElement('canvas');
   c.width = PDF_PX;
   c.height = Math.round(PDF_PX * PDF_H / PDF_W);
@@ -4455,47 +4524,86 @@ function buildImagePdf(mkey) {
   }
   const jpeg = jpegBytes(c.toDataURL('image/jpeg', 0.93));
   if (!jpeg) return null;
-  return buildPdfFile(jpeg, c.width, c.height, t('pdf.fileTitle', {m: monthLabel(mkey)}));
+  return buildPdfFile(jpeg, c.width, c.height, m.fileTitle);
 }
 /* the report is real text: the same page drawn through PDF text and vector
    operators with the font inside the file. If the font cannot be read the page
    still comes out, as the picture it used to be */
-async function buildMonthPdf(mkey) {
-  const m = monthModel(mkey);
+async function buildPdfFor(from, to) {
+  const m = pdfModelFor(from, to);
   try {
     const faces = await pdfLoadFaces();
-    const bytes = await buildTextPdf(m, mkey, faces);
+    const bytes = await buildTextPdf(m, faces);
     if (bytes && bytes.length) return bytes;
   } catch (e) {}
-  return buildImagePdf(mkey);
+  return buildImagePdf(m);
 }
-async function saveMonthPdf(mkey) {
+/* kept for the month chips and the nudge: a month key means its own range */
+async function buildMonthPdf(mkey) {
+  const end = pdfMonthEnd(mkey), now = today();
+  return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
+}
+/* the export as it stands: the month on the chip, or the two dates he set */
+async function savePdfNow() {
+  const r = pdfRangeDates();
+  if (!r.ok) { toast(t('pdf.badRange')); return; }
   try {
-    const bytes = await buildMonthPdf(mkey);
+    const bytes = await buildPdfFor(r.from, r.to);
     if (!bytes) { toast(t('pdf.fail')); return; }
-    if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), 'masareef-' + mkey + '.pdf')) { toast(t('pdf.fail')); return; }
-    S.pdfs = Object.assign({}, S.pdfs || {}, {[mkey]: today()});
-    saveState();
+    const name = pdfMode === 'custom' ? 'masareef-' + r.from + '_' + r.to + '.pdf' : 'masareef-' + pdfMonth + '.pdf';
+    if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), name)) { toast(t('pdf.fail')); return; }
+    if (pdfMode !== 'custom') { S.pdfs = Object.assign({}, S.pdfs || {}, {[pdfMonth]: today()}); saveState(); }
     toast(t('pdf.saved'));
     if (cur === 'reports' || cur === 'home') render();
   } catch (e) { toast(t('pdf.fail')); }
 }
 function pdfSection() {
   const m = pdfMonth;
+  const r = pdfRangeDates();
   const savedAt = (S.pdfs || {})[m];
   const chips = pdfMonthList().map(k =>
-    '<button class="pdf-chip tap' + (k === m ? ' on' : '') + '" data-pdfmonth="' + k + '">' +
+    '<button class="pdf-chip tap' + (k === m && pdfMode === 'month' ? ' on' : '') + '" data-pdfmonth="' + k + '">' +
     ((S.pdfs || {})[k] ? ICON.check : '') + esc(monthChip(k)) + '</button>').join('');
+  const seg = '<div class="seg" style="margin-top:12px">' +
+      '<button class="tap' + (pdfMode === 'custom' ? '' : ' on') + '" data-pdfmode="month" style="flex:1">' + esc(t('pdf.modeMonth')) + '</button>' +
+      '<button class="tap' + (pdfMode === 'custom' ? ' on' : '') + '" data-pdfmode="custom" style="flex:1">' + esc(t('pdf.modeCustom')) + '</button>' +
+    '</div>';
+  const dates = pdfMode === 'custom'
+    ? '<div style="display:grid;gap:9px;margin-top:11px">' +
+        '<label class="field date-field">' + ICON.calendar +
+          '<span class="date-label">' + esc(t('pdf.from') + ' · ' + fullDate(pdfFrom || pdfFirstOfMonth(nowKey()))) + '</span>' +
+          '<span class="chev">' + ICON.chevron + '</span>' +
+          '<input id="pdfFrom" type="date" value="' + esc(pdfFrom || pdfFirstOfMonth(nowKey())) + '"></label>' +
+        '<label class="field date-field">' + ICON.calendar +
+          '<span class="date-label">' + esc(t('pdf.to') + ' · ' + fullDate(pdfTo || today())) + '</span>' +
+          '<span class="chev">' + ICON.chevron + '</span>' +
+          '<input id="pdfTo" type="date" value="' + esc(pdfTo || today()) + '"></label>' +
+      '</div>'
+    : '<div class="pdf-months">' + chips + '</div>';
+  const cover = r.ok ? t('pdf.cover', {a: fullDate(r.from), b: fullDate(r.to)}) : t('pdf.badRange');
   return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('pdf.title')) + '</span>' +
       '<span class="sec-link">' + esc(t('pdf.hint')) + '</span></div>' +
     '<div class="card pdf-card">' +
-      '<div class="spread"><span class="eyebrow">' + esc(t('pdf.month')) + '</span>' +
-        '<span class="pill">' + ICON.calendar + esc(monthLabel(m)) + '</span></div>' +
-      '<div class="pdf-months">' + chips + '</div>' +
-      '<div class="dim" style="font-size:11px;margin-top:11px;line-height:1.55">' +
-        esc(savedAt ? t('pdf.savedOn', {d: fullDate(savedAt)}) : t('pdf.notYet')) + '</div>' +
+      '<div class="spread"><span class="eyebrow">' + esc(t('pdf.rangeTitle')) + '</span>' +
+        '<span class="pill">' + ICON.calendar + '<span id="pdfRangePill">' + esc(r.ok ? pdfRangeShort(r) : pdfRangeShort({from: pdfFrom || today(), to: pdfTo || today()})) + '</span></span></div>' +
+      seg + dates +
+      '<div class="dim" id="pdfRangeLine" style="font-size:11px;margin-top:11px;line-height:1.55' + (r.ok ? '' : ';color:var(--danger)') + '">' + esc(cover) + '</div>' +
+      (pdfMode === 'custom' ? '' :
+        '<div class="dim" style="font-size:11px;margin-top:4px;line-height:1.55">' +
+          esc(savedAt ? t('pdf.savedOn', {d: fullDate(savedAt)}) : t('pdf.notYet')) + '</div>') +
       '<div style="margin-top:12px"><button class="btn sm tap" data-pdf="1">' + ICON.download + esc(t('pdf.save')) + '</button></div>' +
     '</div></div>';
+}
+/* the two lines that change when he moves a date, without rebuilding the screen under the picker */
+function pdfRangeRefresh() {
+  const r = pdfRangeDates();
+  const line = document.getElementById('pdfRangeLine');
+  if (line) {
+    line.textContent = r.ok ? t('pdf.cover', {a: fullDate(r.from), b: fullDate(r.to)}) : t('pdf.badRange');
+    line.style.color = r.ok ? '' : 'var(--danger)';
+  }
+  const pill = document.getElementById('pdfRangePill');
+  if (pill) pill.textContent = r.ok ? pdfRangeShort(r) : pdfRangeShort({from: pdfFrom || today(), to: pdfTo || today()});
 }
 function lastMonthPdfStrip() {
   const prev = prevMonthKey(nowKey());
@@ -4877,7 +4985,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -4933,8 +5041,19 @@ document.addEventListener('click', ev => {
     const qi = $('#q'); if (qi) { qi.value = ''; qi.focus(); }
     refreshSearch(); return;
   }
-  if (d.pdf) { const mk = d.pdf === 'prev' ? prevMonthKey(nowKey()) : pdfMonth; pdfMonth = mk; saveMonthPdf(mk); return; }
-  if (d.pdfmonth) { pdfMonth = d.pdfmonth; render(); return; }
+  if (d.pdf) {
+    if (d.pdf === 'prev') { pdfMode = 'month'; pdfMonth = prevMonthKey(nowKey()); }
+    savePdfNow(); return;
+  }
+  if (d.pdfmonth) { pdfMonth = d.pdfmonth; pdfMode = 'month'; render(); return; }
+  if (d.pdfmode) {
+    pdfMode = d.pdfmode === 'custom' ? 'custom' : 'month';
+    if (pdfMode === 'custom') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pdfFrom)) pdfFrom = pdfFirstOfMonth(nowKey());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pdfTo)) pdfTo = today();
+    }
+    render(); return;
+  }
   if (d.curinc || d.curexp) {
     const side = d.curinc ? 'income' : 'expense';
     const code = d.curinc || d.curexp;
