@@ -591,6 +591,11 @@ b,strong{font-weight:650}
 .tab span{max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 @media (max-width:359px){.tab{font-size:8.5px}}
 /* ---------- item 57: the pockets screen ---------- */
+.pastebox{width:100%;min-height:76px;resize:vertical;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:14px;color:var(--text);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;
+  outline:none;-webkit-appearance:none}
+.pastebox:focus{border-color:rgba(200,255,77,.4);background:rgba(255,255,255,.06)}
+.pastebox::placeholder{color:var(--dim)}
 .pockets{display:grid;gap:10px}
 .pocket{background:linear-gradient(180deg,var(--card-hi),var(--card));border:1px solid var(--line);
   border-radius:20px;padding:14px 16px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.04)}
@@ -787,6 +792,8 @@ const I18N = {
     'bak.confirmBody':'البيانات اللي على الجهاز دلوقتي هتتبدل باللي في الملف: {summary}.',
     'bak.yes':'حمّلها',
     'bak.loaded':'النسخة اتحملت',
+    'bak.paste':'لصق نسخة', 'bak.pasteHint':'الصق نص النسخة أو الكود بتاعها، من غير أي ملف',
+    'bak.pastePh':'الصق هنا', 'bak.pasteBtn':'استرجع',
     'add.title':'مصروف جديد', 'add.editTitle':'تعديل المصروف', 'add.amount':'المبلغ', 'add.cat':'الفئة',
     'add.note':'ملاحظة', 'add.notePh':'مثلاً: غدا مع الشلة', 'add.date':'التاريخ',
     'add.save':'حفظ المصروف', 'add.update':'حفظ التعديل', 'add.delete':'حذف المصروف', 'add.ph':'0',
@@ -1067,6 +1074,8 @@ const I18N = {
     'bak.confirmBody':'What is on this device now will be replaced by what is in the file: {summary}.',
     'bak.yes':'Load it',
     'bak.loaded':'The copy is loaded',
+    'bak.paste':'Paste a copy', 'bak.pasteHint':'Paste the copy text or its code, no file needed',
+    'bak.pastePh':'Paste here', 'bak.pasteBtn':'Restore',
     'add.title':'New expense', 'add.editTitle':'Edit expense', 'add.amount':'Amount', 'add.cat':'Category',
     'add.note':'Note', 'add.notePh':'e.g. lunch with friends', 'add.date':'Date',
     'add.save':'Save expense', 'add.update':'Save changes', 'add.delete':'Delete expense', 'add.ph':'0',
@@ -3533,6 +3542,9 @@ function settingsView() {
         '<div class="set-row"><div class="lbl"><b>' + esc(t('bak.load')) + '</b><span>' + esc(t('bak.loadHint')) + '</span></div>' +
           '<label class="pill tap" style="position:relative;overflow:hidden;cursor:pointer">' + ICON.upload + esc(t('bak.loadBtn')) +
             '<input id="importInput" type="file" accept="application/json,.json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></label></div>' +
+        '<div class="set-row" style="align-items:flex-start;border-bottom:0"><div class="lbl"><b>' + esc(t('bak.paste')) + '</b><span>' + esc(t('bak.pasteHint')) + '</span></div></div>' +
+        '<div style="padding:0 0 16px"><textarea id="bakPaste" class="pastebox" dir="auto" spellcheck="false" placeholder="' + esc(t('bak.pastePh')) + '"></textarea>' +
+          '<button class="pill acc tap" data-pasterestore="1" style="margin-top:10px">' + ICON.upload + esc(t('bak.pasteBtn')) + '</button></div>' +
       '</div></div>' +
     trashSection() +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
@@ -4695,31 +4707,71 @@ function importSummary(st) {
   push((st.oneOffs || []).length, 'trash.one');
   return bits.length ? bits.join(' \u00b7 ') : t('set.trashEmpty');
 }
+/* one way in for every copy, whether it arrives as a file, a link or a paste */
+function applyBackupPayload(p) {
+  if (!p || p.app !== BAK_APP || !p.state || typeof p.state !== 'object') { toast(t('bak.bad')); return false; }
+  const next = normalizeState(p.state);
+  const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
+  askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
+    /* his current data is kept aside before anything is replaced */
+    try { localStorage.setItem(STORE_KEY + '.before-import', JSON.stringify(S)); } catch (e) {}
+    S = next;
+    purgeTrash();
+    saveState();
+    Object.keys(photos).forEach(id => {
+      const v = photos[id] || {};
+      if (v.full) PhotoDB.put('photo:' + id, v.full).catch(() => {});
+      if (v.thumb) { PhotoDB.put('thumb:' + id, v.thumb).catch(() => {}); photoThumbs[id] = v.thumb; }
+    });
+    draft = null; locked = false;
+    closeSheet(); cur = 'home'; renderLock(); render(); toast(t('bak.loaded'));
+  });
+  return true;
+}
 function importBackup(file) {
   const fr = new FileReader();
   fr.onerror = () => toast(t('bak.bad'));
   fr.onload = () => {
     let p = null;
     try { p = JSON.parse(String(fr.result || '')); } catch (e) { p = null; }
-    if (!p || p.app !== BAK_APP || !p.state || typeof p.state !== 'object') { toast(t('bak.bad')); return; }
-    const next = normalizeState(p.state);
-    const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
-    askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
-      /* his current data is kept aside before anything is replaced */
-      try { localStorage.setItem(STORE_KEY + '.before-import', JSON.stringify(S)); } catch (e) {}
-      S = next;
-      purgeTrash();
-      saveState();
-      Object.keys(photos).forEach(id => {
-        const v = photos[id] || {};
-        if (v.full) PhotoDB.put('photo:' + id, v.full).catch(() => {});
-        if (v.thumb) { PhotoDB.put('thumb:' + id, v.thumb).catch(() => {}); photoThumbs[id] = v.thumb; }
-      });
-      draft = null; locked = false;
-      closeSheet(); cur = 'home'; renderLock(); render(); toast(t('bak.loaded'));
-    });
+    applyBackupPayload(p);
   };
   fr.readAsText(file);
+}
+/* a copy can also come as text: the JSON itself, or the same JSON in base64 */
+function b64ToText(s) {
+  const clean = String(s).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = clean.length % 4 ? clean + '='.repeat(4 - (clean.length % 4)) : clean;
+  const bin = atob(pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xFF;
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function parseBackupText(text) {
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return null;
+  try { return JSON.parse(s); } catch (e) {}
+  try { return JSON.parse(b64ToText(s)); } catch (e) {}
+  return null;
+}
+function clearRestoreHash() {
+  try { history.replaceState(null, '', location.pathname + location.search); }
+  catch (e) { location.hash = ''; }
+}
+let pendingRestore = false;
+/* item 61: a link that carries the copy, for a phone that cannot reach a file */
+function restoreFromHash() {
+  const h = String(location.hash || '');
+  if (h.indexOf('#restore=') !== 0) return;
+  if (locked) { pendingRestore = true; return; }
+  const raw = h.slice('#restore='.length);
+  let text = raw;
+  try { text = decodeURIComponent(raw); } catch (e) {}
+  const p = parseBackupText(text) || parseBackupText(raw);
+  if (!p) { clearRestoreHash(); toast(t('bak.bad')); return; }
+  const ok = applyBackupPayload(p);
+  clearRestoreHash();
+  if (!ok) toast(t('bak.bad'));
 }
 
 /* ---------- item 50: a lock in front of the app, never a key on the data ---------- */
@@ -4765,6 +4817,7 @@ function pinPress(k) {
   if (pinBuf.length < 4) { renderLock(); return; }
   if (pinMatches(pinBuf)) {
     locked = false; pinBuf = ''; pinTries = 0; renderLock(); render();
+    if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
   } else {
     pinTries++; pinBuf = '';
     if (pinTries >= 5) { pinBlockUntil = Date.now() + 30000; pinTries = 0; pinErr = t('lock.tooTry'); }
@@ -4782,7 +4835,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -4793,6 +4846,7 @@ document.addEventListener('click', ev => {
       S.lock = null; saveState();
       locked = false; pinBuf = ''; pinErr = ''; pinTries = 0; pinBlockUntil = 0;
       renderLock(); render(); toast(t('lock.removed'));
+      if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
     });
     return;
   }
@@ -4801,6 +4855,14 @@ document.addEventListener('click', ev => {
   if (d.photodel) { if (draft) { draft.photo = null; draft.photoRemoved = true; render(); } return; }
   if (d.photo) { openPhoto(d.photo); return; }
   if (d.export) { exportBackup(); return; }
+  if (d.pasterestore) {
+    const v = ($('#bakPaste') || {}).value || '';
+    const p = parseBackupText(v);
+    if (!p) { toast(t('bak.bad')); return; }
+    applyBackupPayload(p);
+    return;
+  }
+  if (d.savekeep) { saveExpense(true); return; }
   if (d.locktoggle) { openSheet((S.lock && S.lock.on) ? 'lockoff' : 'lockset'); return; }
   if (d.locksave) {
     const a = String(($('#pin1') || {}).value || '').replace(/[^\d]/g, '');
@@ -5198,6 +5260,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 bootNudges();
+restoreFromHash();
+/* the same link tapped while the app is already open changes only the hash, so the
+   page is never loaded again: it has to be answered here as well */
+window.addEventListener('hashchange', restoreFromHash);
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   setTimeout(maybeAutoFetchRates, 900);
   setTimeout(refreshAccount, 700);
