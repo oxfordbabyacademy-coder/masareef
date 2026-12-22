@@ -1431,6 +1431,9 @@ const incomeTotal = () => sumOf(S.incomes);
 const DED_FREQS = ['monthly', 'quarterly', 'semiannual', 'annual'];
 const DED_PERIOD = {monthly: 1, quarterly: 3, semiannual: 6, annual: 12};
 const RATES_URL = '/.netlify/functions/rates';
+/* the bank rates also sit beside the app as a file a scheduled job keeps fresh,
+   for when there is no server to ask (GitHub Pages has none) */
+const RATES_LOCAL = 'rates.json';
 const SHEET_FN = '/.netlify/functions/sheet';
 const AUTH_FN = '/.netlify/functions/auth';
 /* the bank moves during the day; a fresh read every half hour, not every six hours */
@@ -1484,15 +1487,18 @@ function refreshRates(manual) {
     if (manual) toast(t(ok ? 'set.rateFetched' : 'set.rateFetchFailed'));
     render();
   };
+  const getJson = url => fetch(url, {cache: 'no-store', credentials: 'same-origin'})
+    .then(r => { if (!r.ok) throw new Error('http'); return r.json(); });
+  const usePayload = j => {
+    const clean = normalizeCbe(j);
+    if (!clean) throw new Error('payload');
+    S.cbe = clean; saveState(); done(true);
+  };
   try {
-    fetch(RATES_URL + '?v=' + Date.now() + (manual ? '&refresh=1' : ''), {cache: 'no-store', credentials: 'same-origin'})
-      .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
-      .then(j => {
-        const clean = normalizeCbe(j);
-        if (!clean) throw new Error('payload');
-        S.cbe = clean; saveState(); done(true);
-      })
-      .catch(() => done(false));
+    /* the server first when there is one, then the file that sits beside the app */
+    getJson(RATES_URL + '?v=' + Date.now() + (manual ? '&refresh=1' : ''))
+      .then(usePayload)
+      .catch(() => getJson(RATES_LOCAL + '?v=' + Date.now()).then(usePayload).catch(() => done(false)));
   } catch (e) { done(false); }
 }
 /* ---------- the account: who he is, and what the server can do for him ---------- */

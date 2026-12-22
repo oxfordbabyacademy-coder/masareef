@@ -24,6 +24,9 @@ self.addEventListener('fetch', (e) => {
   /* answers that must never be served from a stored copy: the rate reading,
      the sheet reading, the session. They are not part of the app shell. */
   if (url.origin !== self.location.origin || url.pathname.indexOf('/.netlify/functions/') === 0) return;
+  /* the bank rates file is kept fresh by a scheduled job: always ask the network,
+     never answer it from a stored copy */
+  if (/\/rates\.json$/.test(url.pathname)) return;
 
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
