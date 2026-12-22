@@ -489,7 +489,7 @@ b,strong{font-weight:650}
 .inst-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;border-top:1px solid var(--line);padding-top:9px}
 .inst-note{color:var(--dim);font-size:10.5px;line-height:1.5}
 .quiet-btn{display:inline-flex;align-items:center;background:none;border:1px solid var(--line);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;margin-top:2px}
-.mic-btn{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:8px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600}
+.mic-btn{display:inline-flex;align-items:center;gap:7px;margin-top:0;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600}
 .mic-btn svg{width:16px;height:16px}
 .mic-btn.off{background:rgba(255,255,255,.05);color:var(--dim)}
 .voice-mic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:8px auto 0;background:var(--accent);color:var(--ink);box-shadow:0 12px 34px rgba(200,255,77,.26)}
@@ -3028,11 +3028,12 @@ function addView() {
   return '<div class="card amount-panel">' +
       '<div class="eyebrow">' + esc(t('add.amount')) + '</div>' +
       '<div class="amount-line"><span class="v' + (amtTxt ? '' : ' ph') + '">' + (amtTxt || '0') + '</span>' +
-        '<span class="c">' + esc(curLabel(d.cur)) + '</span></div>' +
-      '<div class="cur-pills" style="justify-content:center;margin-top:8px">' +
-        CURRENCIES.map(c => '<button class="cur-pill tap' + ((d.cur || 'EGP') === c ? ' on' : '') + '" data-txcur="' + c + '">' + c + '</button>').join('') + '</div>' +
+        '<span class="c">' + esc(curLabel(d.cur)) + '</span>' +
+        '<button class="mic-btn tap' + (voiceSupported() ? '' : ' off') + '" data-voice="1" aria-label="' + esc(t('voice.mic')) + '">' + ICON.mic + '</button></div>' +
+      '<div class="cur-pills" style="justify-content:center;margin-top:8px;align-items:center">' +
+        CURRENCIES.map(c => '<button class="cur-pill tap' + ((d.cur || 'EGP') === c ? ' on' : '') + '" data-txcur="' + c + '">' + c + '</button>').join('') +
+      '</div>' +
       '<div class="dim" id="catHint" style="font-size:11.5px;margin-top:6px">' + esc(editing ? t('add.editTitle') : (d.cat ? catName(d.cat) : t('add.pickCat'))) + '</div>' +
-      '<button class="mic-btn tap' + (voiceSupported() ? '' : ' off') + '" data-voice="1">' + ICON.mic + esc(t('voice.mic')) + '</button>' +
     '</div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('add.cat')) + '</span>' +
       (d.cat ? '<span class="sec-link" style="color:' + CAT_COLOR[d.cat] + '">' + esc(catName(d.cat)) + '</span>' : '') +
@@ -4280,7 +4281,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot][data-qmonth][data-qclear][data-pdf][data-pdfmonth][data-nudgedismiss][data-nudgetoggle][data-nudgeperm][data-instdismiss][data-voice][data-voicestart][data-auth][data-copysa]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
