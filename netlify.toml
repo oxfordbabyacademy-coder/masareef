@@ -1,11 +1,15 @@
 [build]
-  publish = "public"
+  publish = "."
   functions = "netlify/functions"
 
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# the three functions answer per request and must never be cached anywhere
+[functions."rates-daily"]
+  schedule = "@daily"
+
+# the functions answer per request and must never be cached anywhere
 [[headers]]
   for = "/.netlify/functions/*"
   [headers.values]
