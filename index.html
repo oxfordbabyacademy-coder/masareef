@@ -3476,6 +3476,10 @@ function subsSectionHTML() {
     '<div style="margin-top:14px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
 }
 function moneyView() {
+  const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  const manage = all.length
+    ? '<div class="card manage-tx" style="padding:4px 16px">' + all.map(x => txRow(x, {manage: true})).join('') + '</div>'
+    : '<div class="card flat" style="padding:18px;text-align:center"><span class="muted" style="font-size:12.5px">' + esc(t('set.txEmpty')) + '</span></div>';
   return '<div class="card" style="padding:16px 18px">' +
       '<div class="spread"><span class="eyebrow">' + esc(t('money.title')) + '</span>' +
         '<span class="pill">' + ICON.salary + esc(monthLabelShort(nowKey())) + '</span></div>' +
@@ -3522,16 +3526,14 @@ function moneyView() {
           (xferRows() || '<div class="dim" style="font-size:11px">' + esc(t('xfer.none')) + '</div>') +
         '</div>' +
       '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
+      '<span class="sec-link">' + esc(t('set.txHint')) + '</span></div>' + manage + '</div>' +
     subsSectionHTML() +
     '<div class="screen-foot"></div>';
 }
 
 function settingsView() {
   const nc = nudgeCfg();
-  const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
-  const manage = all.length
-    ? '<div class="card manage-tx" style="padding:4px 16px">' + all.map(x => txRow(x, {manage: true})).join('') + '</div>'
-    : '<div class="card flat" style="padding:18px;text-align:center"><span class="muted" style="font-size:12.5px">' + esc(t('set.txEmpty')) + '</span></div>';
 
   return accountBlock() + '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
     '<div class="card" style="padding:4px 18px">' +
@@ -3589,8 +3591,6 @@ function settingsView() {
           '<button class="pill acc tap" data-pasterestore="1" style="margin-top:10px">' + ICON.upload + esc(t('bak.pasteBtn')) + '</button></div>' +
       '</div></div>' +
     trashSection() +
-    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
-      '<span class="sec-link">' + esc(t('set.txHint')) + '</span></div>' + manage + '</div>' +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.about')) + '</b><span>' + esc(t('set.version')) + '</span></div>' +
         '<span class="dim">' + ICON.info + '</span></div>' +
