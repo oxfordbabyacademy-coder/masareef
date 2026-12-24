@@ -122,6 +122,19 @@ b,strong{font-weight:650}
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.2);padding:7px 11px;border-radius:999px;margin-top:2px}
 .link-btn svg{width:13px;height:13px}
 .date-field{position:relative}
+.month-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:9px 12px;
+  border:1px solid var(--line);border-radius:var(--r-md);background:rgba(255,255,255,.02)}
+.month-pick .lbl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.month-pick .lbl b{font-size:12.5px;font-weight:700}
+.month-pick .lbl span{font-size:10.5px;color:var(--muted)}
+.mp-ctl{display:flex;align-items:center;gap:4px;flex:none}
+.mp-ctl .icon-btn{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text)}
+.mp-ctl .icon-btn svg{width:13px;height:13px}
+.mp-v{font-size:12px;font-weight:700;min-width:88px;text-align:center;white-space:nowrap}
+.screen-add{padding-bottom:168px}
+.add-actions{position:sticky;bottom:96px;z-index:40;padding:10px 0 6px;margin-top:10px;
+  background:var(--bg);border-radius:14px}
 .date-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0}
 .date-label{flex:1;font-size:14.5px;font-weight:500}
 /* compact add screen so the save button stays above the tab bar on a 390x844 phone */
@@ -942,6 +955,10 @@ const I18N = {
     'pdf.analysis':'تحليل الصرف', 'pdf.facts':'أرقام الشهر', 'pdf.net':'صافي الدخل', 'pdf.subs':'الاشتراكات',
     'pdf.reserve':'الاحتياطي', 'pdf.entrusted':'أمانة', 'pdf.noSpend':'مفيش مصاريف في الشهر ده.',
     'pdf.generated':'اتعمل يوم {d}', 'pdf.page':'صفحة 1 من 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'تقرير {m}',
+    'add.countMonth':'شهر الحساب', 'add.countMonthHint':'الشهر اللي المصروف يتحسب عليه', 'add.monthPrev':'الشهر اللي فات', 'add.monthNext':'الشهر الجاي',
+    'pay.ask':'المرتب نزل؟', 'pay.askHint':'دوس تأكيد إنه نزل فعلاً', 'pay.acked':'تم التأكيد', 'pay.ackedHint':'دوس تاني لو مش نزل',
+    'pay.ackDone':'تم تسجيل نزول المرتب', 'pay.ackUndone':'اتشال التأكيد',
+    'subs.autoNote':'الاشتراك بيتسجل مصروف لوحده في يوم خصمه',
     'pdf.rangeTitle':'النطاق', 'pdf.modeMonth':'شهر', 'pdf.modeCustom':'تواريخ مخصصة',
     'pdf.from':'من', 'pdf.to':'إلى', 'pdf.cover':'هيطلع من {a} لـ {b}',
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
@@ -1235,6 +1252,10 @@ const I18N = {
     'pdf.analysis':'The analysis', 'pdf.facts':'Month figures', 'pdf.net':'Net income', 'pdf.subs':'Subscriptions',
     'pdf.reserve':'Reserve', 'pdf.entrusted':'Entrusted', 'pdf.noSpend':'Nothing spent this month.',
     'pdf.generated':'Made on {d}', 'pdf.page':'Page 1 of 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'{m} report',
+    'add.countMonth':'Counts in', 'add.countMonthHint':'The month this expense counts against', 'add.monthPrev':'Previous month', 'add.monthNext':'Next month',
+    'pay.ask':'Salary in?', 'pay.askHint':'Tap to confirm it landed', 'pay.acked':'Confirmed', 'pay.ackedHint':'Tap again if it did not',
+    'pay.ackDone':'Salary marked as arrived', 'pay.ackUndone':'Confirmation removed',
+    'subs.autoNote':'A subscription posts itself as an expense on its charge day',
     'pdf.rangeTitle':'Range', 'pdf.modeMonth':'Month', 'pdf.modeCustom':'Custom dates',
     'pdf.from':'From', 'pdf.to':'To', 'pdf.cover':'Covers {a} to {b}',
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
@@ -1386,6 +1407,28 @@ function paydayFor(inc, base) {
   let p = paydayInMonth(b.getFullYear(), b.getMonth(), inc.day, inc.day2);
   if (p.endDate < new Date(b.getFullYear(), b.getMonth(), b.getDate())) p = paydayInMonth(b.getFullYear(), b.getMonth() + 1, inc.day, inc.day2);
   return p;
+}
+function shiftMonthKey(key, n) {
+  const y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7));
+  return iso(new Date(y, m - 1 + n, 1)).slice(0, 7);
+}
+/* item 36: the salary confirmation lives on the payday window only */
+function paydayAckKey(p) { return (p && p.income && p.income.id ? p.income.id : 'x') + '|' + monthKey(iso(p.date)); }
+function paydayWindowOpen() {
+  const p = nextPayday();
+  if (!p) return null;
+  const d = today(), from = iso(p.date), to = iso(p.endDate || p.date);
+  return (d >= from && d <= to) ? p : null;
+}
+function paydayAckStrip() {
+  const p = paydayWindowOpen();
+  if (!p) return '';
+  const acked = !!((S.paydayAck || {})[paydayAckKey(p)]);
+  return '<button class="pay-ack tap' + (acked ? ' on' : '') + '" data-payack="1">' +
+    '<span class="pa-ic">' + (acked ? ICON.check : ICON.salary) + '</span>' +
+    '<span class="pa-tx"><b>' + esc(acked ? t('pay.acked') : t('pay.ask')) + '</b>' +
+      '<small>' + esc(acked ? t('pay.ackedHint') : t('pay.askHint')) + '</small></span>' +
+    '</button>';
 }
 function nextPayday() {
   if (!S.incomes || !S.incomes.length) return null;
@@ -1794,7 +1837,12 @@ const netFor = mkey => grossFor(mkey) - deductionsFor(mkey);
 /* the budget is whatever he sets; it is not capped at the net any more, and can sit above income */
 /* his own budget, plus a leftover he chose to roll into this month (nothing else joins it) */
 function budgetFor(mkey) { return (Number(S.budget) || 0) + rolledIn(mkey); }
-const txOfMonth = key => S.txs.filter(x => monthKey(x.date) === key);
+/* item 37: an expense can be counted in a month other than the one its date falls in */
+function txMonth(x) {
+  const m = x && x.month;
+  return /^\d{4}-\d{2}$/.test(String(m || '')) ? String(m) : monthKey(x.date);
+}
+const txOfMonth = key => S.txs.filter(x => txMonth(x) === key);
 const sumOf = arr => arr.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 const monthSpent = () => sumEGP(txOfMonth(nowKey()));
 const subsMonthly = () => S.subs.filter(s => subActive(s, nowKey())).reduce((a, s) => a + (Number(s.amount) || 0), 0);
@@ -1948,8 +1996,15 @@ function normalizeState(p) {
           if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
           return rec;
         }) : [],
+      paydayAck: (p.paydayAck && typeof p.paydayAck === 'object' && !Array.isArray(p.paydayAck)) ? p.paydayAck : {},
+      subsPosted: (p.subsPosted && typeof p.subsPosted === 'object' && !Array.isArray(p.subsPosted)) ? p.subsPosted : {},
       txs: Array.isArray(p.txs) ? p.txs.filter(x => x && x.amount != null && x.date)
-        .map(x => Object.assign({}, x, {cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
+        .map(x => {
+          const rec = Object.assign({}, x, {cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'});
+          if (/^\d{4}-\d{2}$/.test(String(x.month || '')) && String(x.month) !== monthKey(x.date)) rec.month = String(x.month);
+          else delete rec.month;
+          return rec;
+        }) : [],
       subs: Array.isArray(p.subs) ? p.subs.filter(x => x && x.name).map(x => {
         const rec = {id: x.id || uid(), name: String(x.name), amount: Number(x.amount) || 0, day: clamp(Number(x.day) || 1, 1, 31)};
         if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
@@ -2080,7 +2135,7 @@ function pctTxt(v) {
   return fmt(r) + '%';
 }
 function catSpentIn(mkey, c) {
-  return sumEGP(S.txs.filter(x => monthKey(x.date) === mkey && catOf(x) === c));
+  return sumEGP(S.txs.filter(x => txMonth(x) === mkey && catOf(x) === c));
 }
 const monthSpentOf = mkey => sumEGP(txOfMonth(mkey));
 /* what one entry takes out of the same monthly net the rest of the app uses */
@@ -2106,7 +2161,7 @@ function mchipLabel(key) {
 /* ---- transfers: they move money between pockets, they are not income or spending ---- */
 function xferNet(code, mkey) {
   return (S.transfers || []).reduce((a, x) => {
-    if (mkey && monthKey(x.date) !== mkey) return a;
+    if (mkey && txMonth(x) !== mkey) return a;
     const amt = Number(x.amount) || 0;
     if (x.to === code) a += amt;
     if (x.from === code) a -= amt;
@@ -2291,7 +2346,7 @@ let chartMode = 'months';   // months | years
 let chartSel = null;        // the bar he tapped
 
 function allMonths() {
-  const set = new Set((S.txs || []).map(x => monthKey(x.date)));
+  const set = new Set((S.txs || []).map(txMonth));
   set.add(nowKey());
   return [...set].sort().reverse();
 }
@@ -2357,7 +2412,7 @@ function chartSeries() {
     }
     return out;
   }
-  const withTx = allMonths().filter(k => (S.txs || []).some(x => monthKey(x.date) === k));
+  const withTx = allMonths().filter(k => (S.txs || []).some(x => txMonth(x) === k));
   const firstTx = withTx.length ? withTx[withTx.length - 1] : nowKey();
   const out = [];
   let k = nowKey();
@@ -2693,7 +2748,7 @@ function go(screen) {
   window.scrollTo(0, 0);
 }
 function blankDraft() {
-  return {id: null, amount: '', cat: null, note: '', date: today(), cur: ((S.cur || {}).expense || 'EGP')};
+  return {id: null, amount: '', cat: null, note: '', date: today(), month: nowKey(), cur: ((S.cur || {}).expense || 'EGP')};
 }
 function render() {
   const root = document.documentElement;
@@ -2730,7 +2785,7 @@ function txRow(x, opts) {
   const name = x.note && x.note.trim() ? x.note.trim() : catName(x.cat || 'other');
   const meta = catName(x.cat || 'other') + ' · ' + dayLabel(x.date);
   /* what this entry takes out of the month's net income, on the same net the app already uses */
-  const share = incomeShare(toEGP(x.amount, x.cur), monthKey(x.date));
+  const share = incomeShare(toEGP(x.amount, x.cur), txMonth(x));
   const shareEl = share ? '<div class="sh">' + esc(t('tx.share', {p: share})) + '</div>' : '';
   const th = photoThumbs[x.id];
   const right = (opts && opts.manage)
@@ -2824,6 +2879,7 @@ function homeView() {
       '<div class="stat"><div class="k">' + ICON.wallet + esc(budget > 0 ? t('home.daily') : t('home.spentToday')) + '</div><div class="v num">' +
         fmt(budget > 0 ? Math.round(daily) : todaySpent) + ' <small>' + esc(t('c.egp')) + '</small></div></div>' +
     '</div>' +
+    paydayAckStrip() +
     ((S.incomes.length || (S.oneOffs || []).length)
       ? (noRate.length
           ? '<button class="inc-strip tap" data-nav="settings">' +
@@ -3164,12 +3220,20 @@ function addView() {
       '</div>' +
       '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(fullDate(d.date)) + '</span>' + '<span class="chev">' + ICON.chevron + '</span>' +
         '<input id="dateInput" type="date" value="' + esc(d.date) + '"></label>' +
+      '<div class="month-pick">' +
+        '<div class="lbl"><b>' + esc(t('add.countMonth')) + '</b><span>' + esc(t('add.countMonthHint')) + '</span></div>' +
+        '<div class="mp-ctl">' +
+          '<button class="icon-btn tap" data-txmonth="-1" aria-label="' + esc(t('add.monthPrev')) + '">' + ICON.chevron + '</button>' +
+          '<span class="mp-v">' + esc(monthLabel(d.month || nowKey())) + '</span>' +
+          '<button class="icon-btn tap" data-txmonth="1" aria-label="' + esc(t('add.monthNext')) + '" style="transform:rotate(180deg)">' + ICON.chevron + '</button>' +
+        '</div>' +
+      '</div>' +
     '</div>' +
     '<div class="sec"><div class="keypad">' +
       key('1') + key('2') + key('3') + key('4') + key('5') + key('6') + key('7') + key('8') + key('9') +
       key('.') + key('0') + key('del') +
     '</div></div>' +
-    '<div class="sec" style="display:grid;gap:9px">' +
+    '<div class="sec add-actions">' +
       '<div class="row" style="gap:9px;align-items:stretch">' +
         '<button class="btn tap" data-save="1" style="flex:1;min-width:0"' + (canSave ? '' : ' disabled') + '>' + ICON.check + esc(editing ? t('add.update') : t('add.save')) + '</button>' +
         (!editing ? '<button class="btn ghost tap keep" data-savekeep="1"' + (canSave ? '' : ' disabled') + '>' + ICON.plus + esc(t('add.saveKeep')) + '</button>' : '') +
@@ -3209,6 +3273,8 @@ function saveExpense(keep) {
   if (!(amount > 0) || !draft.cat) return;
   const rec = {id: draft.id || uid(), amount, cat: draft.cat, note: (draft.note || '').trim(), date: draft.date || today(),
     cur: CURRENCIES.includes(draft.cur) ? draft.cur : 'EGP'};
+  const mk = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? String(draft.month) : monthKey(rec.date);
+  if (mk !== monthKey(rec.date)) rec.month = mk;
   const before = draft.id ? (Number((S.txs.find(x => x.id === draft.id) || {}).amount) || 0) : 0;
   const photo = draft.photo || null;
   const photoGone = !!draft.photoRemoved;
@@ -3233,8 +3299,8 @@ function saveExpense(keep) {
   }
   if (keep) {
     /* item 42: keep the category, the date and the currency, clear the amount and the photo */
-    const keepCat = draft.cat, keepDate = draft.date, keepCur = draft.cur;
-    draft = {id: null, amount: '', cat: keepCat, note: '', date: keepDate, cur: keepCur};
+    const keepCat = draft.cat, keepDate = draft.date, keepCur = draft.cur, keepMonth = draft.month || nowKey();
+    draft = {id: null, amount: '', cat: keepCat, note: '', date: keepDate, month: keepMonth, cur: keepCur};
     render();
     return;
   }
@@ -3482,6 +3548,30 @@ function rateRows() {
 }
 
 /* ---------- item 62: the money tab, holding what he sets by hand ---------- */
+/* item 32: a subscription that comes due becomes an ordinary expense, once */
+function postDueSubs() {
+  const mk = nowKey();
+  const done = S.subsPosted = Object.assign({}, S.subsPosted || {});
+  let changed = false;
+  (S.subs || []).forEach(sub => {
+    if (!sub || !sub.id || !(Number(sub.amount) > 0)) return;
+    if (!subActive(sub, mk)) return;
+    const key = sub.id + '|' + mk;
+    if (done[key]) return;
+    const y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
+    const last = new Date(y, mo, 0).getDate();
+    const day = clamp(Number(sub.day) || 1, 1, last);
+    const when = mk + '-' + String(day).padStart(2, '0');
+    if (when > today()) return;
+    if (!S.txs.some(x => x.sub === sub.id && txMonth(x) === mk)) {
+      S.txs.push({id: uid(), amount: Number(sub.amount) || 0, cat: CATS.includes(sub.cat) ? sub.cat : 'other',
+        note: String(sub.name || ''), date: when, month: mk, cur: 'EGP', sub: sub.id});
+      changed = true;
+    }
+    done[key] = 1; changed = true;
+  });
+  if (changed) saveState();
+}
 function subsSectionHTML() {
   if (!S.subs.length) return '';
   const list = S.subs.slice().sort((a, b) => Number(a.day) - Number(b.day));
@@ -3502,7 +3592,8 @@ function subsSectionHTML() {
   return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('subs.title')) + '</span>' +
       '<span class="sec-link">' + fmt(subsMonthly()) + ' ' + esc(t('c.egp')) + '</span></div>' +
     '<div class="card" style="padding:4px 16px">' + rows + '</div>' +
-    '<div style="margin-top:14px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
+    '<div class="dim" style="font-size:10.5px;margin-top:9px">' + esc(t('subs.autoNote')) + '</div>' +
+    '<div style="margin-top:12px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
 }
 function moneyView() {
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -3670,7 +3761,7 @@ function txHaystack(x) {
   return normSearch([
     x.note || '', catName(cat), I18N.ar['cat.' + cat] || '', I18N.en['cat.' + cat] || '',
     fmt(x.amount), String(x.amount), x.date, fullDate(x.date),
-    monthLabel(monthKey(x.date)), monthLabelShort(monthKey(x.date)),
+    monthLabel(txMonth(x)), monthLabelShort(txMonth(x)),
     curLabel(x.cur), x.cur || ''
   ].join(' '));
 }
@@ -3678,7 +3769,7 @@ function searchTerms() { return normSearch(searchText).split(' ').filter(Boolean
 function searchHits() {
   const terms = searchTerms();
   return S.txs.filter(x => {
-    if (searchMonth && monthKey(x.date) !== searchMonth) return false;
+    if (searchMonth && txMonth(x) !== searchMonth) return false;
     if (!terms.length) return true;
     const hay = txHaystack(x);
     return terms.every(w => hay.indexOf(w) >= 0);
@@ -3696,7 +3787,7 @@ function searchRowHTML(x) {
     '</button>';
 }
 function searchMonths() {
-  const set = new Set(S.txs.map(x => monthKey(x.date)));
+  const set = new Set(S.txs.map(txMonth));
   set.add(nowKey());
   if (searchMonth) set.add(searchMonth);
   return Array.from(set).sort().reverse().slice(0, 12);
@@ -3775,7 +3866,7 @@ function prevMonthKey(key) {
   const d = new Date(y, m - 2, 1);
   return iso(d).slice(0, 7);
 }
-function monthsWithTx() { return Array.from(new Set(S.txs.map(x => monthKey(x.date)))).sort().reverse(); }
+function monthsWithTx() { return Array.from(new Set(S.txs.map(txMonth))).sort().reverse(); }
 function pdfMonthList() {
   const set = new Set(monthsWithTx());
   set.add(nowKey()); set.add(prevMonthKey(nowKey()));
@@ -3843,8 +3934,11 @@ function monthModel(mkey) {
   const end = pdfMonthEnd(mkey), now = today();
   return pdfModelFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
 }
-function pdfModelFor(from, to) {
-  const rows = S.txs.filter(x => x.date >= from && x.date <= to);
+function pdfModelFor(from, to, byMonth) {
+  /* a month report counts by the month the expense belongs to; a date range counts by date */
+  const rows = (byMonth && monthKey(from) === monthKey(to))
+    ? S.txs.filter(x => txMonth(x) === monthKey(from))
+    : S.txs.filter(x => x.date >= from && x.date <= to);
   const total = sumEGP(rows);
   const mk = monthKey(from), multi = monthKey(from) !== monthKey(to);
   const now = today();
@@ -4541,8 +4635,8 @@ function buildImagePdf(m) {
 /* the report is real text: the same page drawn through PDF text and vector
    operators with the font inside the file. If the font cannot be read the page
    still comes out, as the picture it used to be */
-async function buildPdfFor(from, to) {
-  const m = pdfModelFor(from, to);
+async function buildPdfFor(from, to, byMonth) {
+  const m = pdfModelFor(from, to, byMonth);
   try {
     const faces = await pdfLoadFaces();
     const bytes = await buildTextPdf(m, faces);
@@ -4553,7 +4647,7 @@ async function buildPdfFor(from, to) {
 /* kept for the month chips and the nudge: a month key means its own range */
 async function buildMonthPdf(mkey) {
   const end = pdfMonthEnd(mkey), now = today();
-  return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
+  return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end, true);
 }
 /* the nearest entries either side of a range that has none, so the refusal can point somewhere */
 function pdfNearestDates(from, to) {
@@ -4583,7 +4677,7 @@ async function savePdfNow() {
   if (!r.ok) { toast(t('pdf.badRange')); return; }
   if (!S.txs.some(x => x.date >= r.from && x.date <= r.to)) { pdfRefuseEmpty(r); return; }
   try {
-    const bytes = await buildPdfFor(r.from, r.to);
+    const bytes = await buildPdfFor(r.from, r.to, pdfMode !== 'custom');
     if (!bytes) { toast(t('pdf.fail')); return; }
     const name = pdfMode === 'custom' ? 'masareef-' + r.from + '_' + r.to + '.pdf' : 'masareef-' + pdfMonth + '.pdf';
     if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), name)) { toast(t('pdf.fail')); return; }
@@ -5028,7 +5122,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5089,6 +5183,24 @@ document.addEventListener('click', ev => {
     savePdfNow(); return;
   }
   if (d.pdfmonth) { pdfMonth = d.pdfmonth; pdfMode = 'month'; render(); return; }
+  if (d.txmonth) {
+    if (!draft) draft = blankDraft();
+    const step = Number(d.txmonth) > 0 ? 1 : -1;
+    const base = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? draft.month : nowKey();
+    draft.month = shiftMonthKey(base, step);
+    render(); return;
+  }
+  if (d.payack) {
+    const p = nextPayday();
+    if (p) {
+      const k = paydayAckKey(p);
+      S.paydayAck = Object.assign({}, S.paydayAck || {});
+      if (S.paydayAck[k]) { delete S.paydayAck[k]; toast(t('pay.ackUndone')); }
+      else { S.paydayAck[k] = today(); toast(t('pay.ackDone')); }
+      saveState(); render();
+    }
+    return;
+  }
   if (d.pdfmode) {
     pdfMode = d.pdfmode === 'custom' ? 'custom' : 'month';
     if (pdfMode === 'custom') {
@@ -5159,7 +5271,7 @@ document.addEventListener('click', ev => {
   if (d.save) { saveExpense(); return; }
   if (d.edit) {
     const x = S.txs.find(v => v.id === d.edit); if (!x) return;
-    draft = {id: x.id, amount: String(x.amount), cat: x.cat, note: x.note || '', date: x.date, cur: x.cur || 'EGP',
+    draft = {id: x.id, amount: String(x.amount), cat: x.cat, note: x.note || '', date: x.date, month: txMonth(x), cur: x.cur || 'EGP',
       photo: photoThumbs[x.id] ? {thumb: photoThumbs[x.id], full: null} : null, photoRemoved: false};
     go('add'); return;
   }
@@ -5330,7 +5442,7 @@ document.addEventListener('click', ev => {
     const em = String((($('#subEnd') || {}).value) || '');
     if (/^\d{4}-\d{2}$/.test(em)) sub.endMonth = em;
     S.subs.push(sub);
-    saveState(); closeSheet(); toast(t('to.sub')); render(); return;
+    saveState(); postDueSubs(); closeSheet(); toast(t('to.sub')); render(); return;
   }
   if (d.nudgedismiss) {
     S.nudge = Object.assign(nudgeCfg(), {dismissed: today()}); saveState(); render(); return;
@@ -5465,6 +5577,7 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   }
 }
 purgeTrash();
+postDueSubs();
 render();
 /* the report fonts are read once, at the start, so the tap that makes the PDF
    still counts as a tap when the file is handed to the phone */
