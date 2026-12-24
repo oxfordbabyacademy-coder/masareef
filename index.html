@@ -122,6 +122,11 @@ b,strong{font-weight:650}
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.2);padding:7px 11px;border-radius:999px;margin-top:2px}
 .link-btn svg{width:13px;height:13px}
 .date-field{position:relative}
+.quick-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+.quick-names .qn-l{font-size:10.5px;color:var(--muted);margin-inline-end:2px}
+.quick-names .qn{font-size:11px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--muted)}
+.quick-names .qn.on{color:var(--accent);border-color:rgba(200,255,77,.45);background:var(--accent-soft)}
 .month-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:9px 12px;
   border:1px solid var(--line);border-radius:var(--r-md);background:rgba(255,255,255,.02)}
 .month-pick .lbl{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -955,7 +960,7 @@ const I18N = {
     'pdf.analysis':'تحليل الصرف', 'pdf.facts':'أرقام الشهر', 'pdf.net':'صافي الدخل', 'pdf.subs':'الاشتراكات',
     'pdf.reserve':'الاحتياطي', 'pdf.entrusted':'أمانة', 'pdf.noSpend':'مفيش مصاريف في الشهر ده.',
     'pdf.generated':'اتعمل يوم {d}', 'pdf.page':'صفحة 1 من 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'تقرير {m}',
-    'add.countMonth':'شهر الحساب', 'add.countMonthHint':'الشهر اللي المصروف يتحسب عليه', 'add.monthPrev':'الشهر اللي فات', 'add.monthNext':'الشهر الجاي',
+    'add.quickNames':'أسماء جاهزة', 'add.countMonth':'شهر الحساب', 'add.countMonthHint':'الشهر اللي المصروف يتحسب عليه', 'add.monthPrev':'الشهر اللي فات', 'add.monthNext':'الشهر الجاي',
     'pay.ask':'المرتب نزل؟', 'pay.askHint':'دوس تأكيد إنه نزل فعلاً', 'pay.acked':'تم التأكيد', 'pay.ackedHint':'دوس تاني لو مش نزل',
     'pay.ackDone':'تم تسجيل نزول المرتب', 'pay.ackUndone':'اتشال التأكيد',
     'pdf.rangeTitle':'النطاق', 'pdf.modeMonth':'شهر', 'pdf.modeCustom':'تواريخ مخصصة',
@@ -1251,7 +1256,7 @@ const I18N = {
     'pdf.analysis':'The analysis', 'pdf.facts':'Month figures', 'pdf.net':'Net income', 'pdf.subs':'Subscriptions',
     'pdf.reserve':'Reserve', 'pdf.entrusted':'Entrusted', 'pdf.noSpend':'Nothing spent this month.',
     'pdf.generated':'Made on {d}', 'pdf.page':'Page 1 of 1', 'pdf.range':'1 – {b} {m} {y}', 'pdf.fileTitle':'{m} report',
-    'add.countMonth':'Counts in', 'add.countMonthHint':'The month this expense counts against', 'add.monthPrev':'Previous month', 'add.monthNext':'Next month',
+    'add.quickNames':'Quick names', 'add.countMonth':'Counts in', 'add.countMonthHint':'The month this expense counts against', 'add.monthPrev':'Previous month', 'add.monthNext':'Next month',
     'pay.ask':'Salary in?', 'pay.askHint':'Tap to confirm it landed', 'pay.acked':'Confirmed', 'pay.ackedHint':'Tap again if it did not',
     'pay.ackDone':'Salary marked as arrived', 'pay.ackUndone':'Confirmation removed',
     'pdf.rangeTitle':'Range', 'pdf.modeMonth':'Month', 'pdf.modeCustom':'Custom dates',
@@ -1922,6 +1927,11 @@ function readPhotoFile(file) {
 /* ---------- state ---------- */
 const STORE_KEY = 'masareef.v1';
 const CURRENCIES = ['EGP','USD','EUR','SAR','AED','GBP'];
+/* the bills he pays every month, one tap instead of typing them */
+const QUICK_NAMES = {
+  ar: ['قسط الشقة', 'فاتورة النت', 'فاتورة الكهرباء', 'فاتورة الغاز', 'فاتورة التليفون'],
+  en: ['Apartment rent', 'Internet bill', 'Electricity bill', 'Gas bill', 'Phone bill']
+};
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catBudgets:{}, alertPct:[50, 80], carry:{}, transfers:[],
   cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
@@ -3189,6 +3199,8 @@ function addView() {
   const canSave = Number(d.amount) > 0 && !!d.cat;
   const amtTxt = fmtAmountInput(d.amount);
 
+  const quickNames = (QUICK_NAMES[S.lang] || QUICK_NAMES.ar).map(n =>
+    '<button class="qn tap' + (d.note === n ? ' on' : '') + '" data-qname="' + esc(n) + '">' + esc(n) + '</button>').join('');
   const chips = CATS.map(c =>
     '<button class="chip tap' + (d.cat === c ? ' on' : '') + '" data-cat="' + c + '" style="--chipc:' + CAT_COLOR[c] + '">' +
     ICON[c] + '<span>' + esc(catName(c)) + '</span></button>').join('');
@@ -3216,6 +3228,7 @@ function addView() {
             '<button class="px tap" data-photodel="1" aria-label="' + esc(t('c.delete')) + '">' + ICON.close + '</button></div>'
           : '<label class="photo-cell tap" aria-label="' + esc(t('add.photoAdd')) + '">' + ICON.image + '<input id="photoInput" type="file" accept="image/*"></label>') +
       '</div>' +
+      '<div class="quick-names"><span class="qn-l">' + esc(t('add.quickNames')) + '</span>' + quickNames + '</div>' +
       '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(fullDate(d.date)) + '</span>' + '<span class="chev">' + ICON.chevron + '</span>' +
         '<input id="dateInput" type="date" value="' + esc(d.date) + '"></label>' +
       '<div class="month-pick">' +
@@ -3546,28 +3559,6 @@ function rateRows() {
 }
 
 /* ---------- item 62: the money tab, holding what he sets by hand ---------- */
-function subsSectionHTML() {
-  if (!S.subs.length) return '';
-  const list = S.subs.slice().sort((a, b) => Number(a.day) - Number(b.day));
-  const rows = list.map(s => {
-    const on = subActive(s, nowKey());
-    const nc = nextCharge(s.day);
-    const when = on ? (nc.days === 0 ? t('subs.dueToday') : dueLabel(nc.days)) : t('c.ended');
-    return '<div class="sub row wrap"' + (on ? '' : ' style="opacity:.55"') + '>' +
-      '<div class="ic">' + ICON.repeat + '</div>' +
-      '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(s.name) + '</div>' +
-        '<div class="t2">' + esc(t('subs.day')) + ' ' + esc(s.day) + ' · ' + esc(when) +
-          (s.endMonth ? ' · ' + esc(t('set.endMonth') + ' ' + monthLabel(s.endMonth)) : '') + '</div></div>' +
-      '<div class="amt num">' + fmt(s.amount) + '<small>' + esc(t('c.egp')) + '</small></div>' +
-      '<button class="icon-btn dgr tap" data-delsub="' + s.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
-      ((on && nc.p.shifted) ? '<div class="shift-note">' + esc(shiftNote(nc.p)) + '</div>' : '') +
-      '</div>';
-  }).join('');
-  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('subs.title')) + '</span>' +
-      '<span class="sec-link">' + fmt(subsMonthly()) + ' ' + esc(t('c.egp')) + '</span></div>' +
-    '<div class="card" style="padding:4px 16px">' + rows + '</div>' +
-    '<div style="margin-top:14px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
-}
 function moneyView() {
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
   const manage = all.length
@@ -3621,7 +3612,6 @@ function moneyView() {
       '</div></div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.tx')) + '</span>' +
       '<span class="sec-link">' + esc(t('set.txHint')) + '</span></div>' + manage + '</div>' +
-    subsSectionHTML() +
     '<div class="screen-foot"></div>';
 }
 
@@ -3920,7 +3910,6 @@ function pdfModelFor(from, to, byMonth) {
   const biggest = rows.slice().sort((a, b) => toEGP(b.amount, b.cur) - toEGP(a.amount, a.cur))[0] || null;
   const facts = [];
   if (!multi) facts.push({k: t('pdf.net'), v: pdfNum(netFor(mk)) + ' ' + t('c.egp')});
-  facts.push({k: t('pdf.subs'), v: pdfNum(subsMonthly()) + ' ' + t('c.egp')});
   facts.push({k: t('pdf.reserve'), v: pdfNum(Number(S.reserve) || 0) + ' ' + t('c.egp')});
   facts.push({k: t('pdf.entrusted'), v: pdfNum(Number(S.entrusted) || 0) + ' ' + t('c.egp')});
   const headLabel = multi ? t('pdf.customHead') : monthLabel(mk);
@@ -5095,7 +5084,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5156,6 +5145,11 @@ document.addEventListener('click', ev => {
     savePdfNow(); return;
   }
   if (d.pdfmonth) { pdfMonth = d.pdfmonth; pdfMode = 'month'; render(); return; }
+  if (d.qname) {
+    if (!draft) draft = blankDraft();
+    draft.note = draft.note === d.qname ? '' : d.qname;
+    render(); return;
+  }
   if (d.txmonth) {
     if (!draft) draft = blankDraft();
     const step = Number(d.txmonth) > 0 ? 1 : -1;
