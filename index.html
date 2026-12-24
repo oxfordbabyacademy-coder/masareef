@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#07080A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="كل تفصيلة و فيها تغفيلة">
+<meta name="apple-mobile-web-app-title" content="تغفيلة">
 <meta name="description" content="كل تفصيلة فيها تغفيلة — تتبع مصروفك ببساطة">
 <title>كل تفصيلة و فيها تغفيلة</title>
 <style>
@@ -5446,7 +5446,22 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   link('apple-touch-icon', 'apple-touch-icon.png');
   link('icon', 'icon-192.png');
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
+      /* a new build should reach the icon on its own: ask when the app comes back to the front,
+         and reload once when a new worker takes over */
+      const check = () => { try { reg.update(); } catch (e) {} };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      window.addEventListener('online', check);
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'activated' && navigator.serviceWorker.controller) {
+            if (!sessionStorage.getItem('sw-reloaded')) { sessionStorage.setItem('sw-reloaded', '1'); location.reload(); }
+          }
+        });
+      });
+    }).catch(() => {});
   }
 }
 purgeTrash();

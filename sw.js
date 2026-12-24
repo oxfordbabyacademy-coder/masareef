@@ -1,5 +1,5 @@
 /* كل تفصيلة فيها تغفيلة — app shell cache */
-const CACHE = 'tghfila-shell-v12';
+const CACHE = 'tghfila-shell-v13';
 /* the report fonts live beside the page so the PDF can carry real text, and they are
    part of the shell so the report still comes out with no network */
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png',
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, {cache: 'no-store'})
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
