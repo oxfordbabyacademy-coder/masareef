@@ -122,6 +122,12 @@ b,strong{font-weight:650}
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.2);padding:7px 11px;border-radius:999px;margin-top:2px}
 .link-btn svg{width:13px;height:13px}
 .date-field{position:relative}
+.pay-ack{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;
+  font-family:inherit;font-size:11.5px;font-weight:650;color:var(--muted);background:rgba(255,255,255,.04);
+  border:1px solid var(--line);transition:transform .15s,color .2s,border-color .2s}
+.pay-ack svg{width:13px;height:13px;stroke-width:2}
+.pay-ack:active{transform:scale(.97)}
+.pay-ack.on{color:var(--accent);border-color:rgba(200,255,77,.4);background:var(--accent-soft)}
 .quick-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
 .quick-names .qn-l{font-size:10.5px;color:var(--muted);margin-inline-end:2px}
 .quick-names .qn{font-size:11px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);
@@ -136,6 +142,9 @@ b,strong{font-weight:650}
 .mp-ctl .icon-btn{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text)}
 .mp-ctl .icon-btn svg{width:13px;height:13px}
+/* the chevron says what it does, in both languages: pointing back = the month before, pointing forward = the month after */
+.mp-ctl .mp-prev svg{transform:rotate(180deg)}
+.mp-ctl .mp-next svg{transform:none}
 .mp-v{font-size:12px;font-weight:700;min-width:88px;text-align:center;white-space:nowrap}
 .date-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0}
 .date-label{flex:1;font-size:14.5px;font-weight:500}
@@ -172,6 +181,7 @@ b,strong{font-weight:650}
 .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.075);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .8s cubic-bezier(.2,.8,.2,1),background .3s}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat-grid .stat.wide{grid-column:1/-1}
 .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;
   display:flex;flex-direction:column;justify-content:space-between;min-height:78px}
 .stat .k{font-size:11px;color:var(--dim);font-weight:550;display:flex;align-items:center;gap:5px;margin-bottom:5px}
@@ -1420,14 +1430,17 @@ function paydayWindowOpen() {
   const d = today(), from = iso(p.date), to = iso(p.endDate || p.date);
   return (d >= from && d <= to) ? p : null;
 }
+function paydayAckedNow() {
+  const p = paydayWindowOpen();
+  return !!(p && (S.paydayAck || {})[paydayAckKey(p)]);
+}
 function paydayAckStrip() {
   const p = paydayWindowOpen();
   if (!p) return '';
   const acked = !!((S.paydayAck || {})[paydayAckKey(p)]);
   return '<button class="pay-ack tap' + (acked ? ' on' : '') + '" data-payack="1">' +
-    '<span class="pa-ic">' + (acked ? ICON.check : ICON.salary) + '</span>' +
-    '<span class="pa-tx"><b>' + esc(acked ? t('pay.acked') : t('pay.ask')) + '</b>' +
-      '<small>' + esc(acked ? t('pay.ackedHint') : t('pay.askHint')) + '</small></span>' +
+    (acked ? ICON.check : ICON.salary) +
+    '<span>' + esc(acked ? t('pay.acked') : t('pay.ask')) + '</span>' +
     '</button>';
 }
 function nextPayday() {
@@ -2872,16 +2885,17 @@ function homeView() {
         '<div class="ring-txt"><b class="num">' + pctMask(Math.round(clamp(pct, 0, 9.99) * 100)) + '</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
     '</div>' +
     '<div class="stat-grid">' +
-      (np
+      (np && !paydayAckedNow()
         ? '<button class="stat tap" data-nav="income" style="text-align:start"><div class="k">' + ICON.salary + esc(t('home.payday')) + '</div>' +
             (np.isRange
               ? '<div class="v" style="font-size:13.5px;line-height:1.45;font-weight:700">' + esc(rangeLabel(np)) + '</div>'
               : '<div class="v num">' + (S.lang === 'ar' && np.days === 2 ? esc(daysPhrase(2)) : np.days + ' <small>' + esc(dayWord(np.days)) + '</small>') + '</div>') +
             '<div class="stat-sub">' + esc(np.income.name) + (np.isRange ? ' · ' + esc(windowLabel(np.p)) : '') + '</div>' +
             (np.p && np.p.shifted ? '<div class="stat-sub" style="color:var(--accent);font-size:10.5px">' + esc(shiftNote(np.p, true)) + '</div>' : '') + '</button>'
-        : '<button class="stat tap" data-nav="income" style="text-align:start"><div class="k">' + ICON.salary + esc(t('home.payday')) + '</div>' +
-            '<div class="v" style="color:var(--accent);font-size:12.5px;font-weight:600">' + esc(t('home.addIncome')) + '</div></button>') +
-      '<div class="stat"><div class="k">' + ICON.wallet + esc(budget > 0 ? t('home.daily') : t('home.spentToday')) + '</div><div class="v num">' +
+        : (paydayAckedNow() ? '' :
+          '<button class="stat tap" data-nav="income" style="text-align:start"><div class="k">' + ICON.salary + esc(t('home.payday')) + '</div>' +
+            '<div class="v" style="color:var(--accent);font-size:12.5px;font-weight:600">' + esc(t('home.addIncome')) + '</div></button>')) +
+      '<div class="stat' + (paydayAckedNow() ? ' wide' : '') + '"><div class="k">' + ICON.wallet + esc(budget > 0 ? t('home.daily') : t('home.spentToday')) + '</div><div class="v num">' +
         fmt(budget > 0 ? Math.round(daily) : todaySpent) + ' <small>' + esc(t('c.egp')) + '</small></div></div>' +
     '</div>' +
     paydayAckStrip() +
@@ -3231,9 +3245,9 @@ function addView() {
       '<div class="month-pick">' +
         '<div class="lbl"><b>' + esc(t('add.countMonth')) + '</b><span>' + esc(t('add.countMonthHint')) + '</span></div>' +
         '<div class="mp-ctl">' +
-          '<button class="icon-btn tap" data-txmonth="-1" aria-label="' + esc(t('add.monthPrev')) + '">' + ICON.chevron + '</button>' +
+          '<button class="icon-btn mp-prev tap" data-txmonth="-1" aria-label="' + esc(t('add.monthPrev')) + '">' + ICON.chevron + '</button>' +
           '<span class="mp-v">' + esc(monthLabel(d.month || nowKey())) + '</span>' +
-          '<button class="icon-btn tap" data-txmonth="1" aria-label="' + esc(t('add.monthNext')) + '" style="transform:rotate(180deg)">' + ICON.chevron + '</button>' +
+          '<button class="icon-btn mp-next tap" data-txmonth="1" aria-label="' + esc(t('add.monthNext')) + '">' + ICON.chevron + '</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
