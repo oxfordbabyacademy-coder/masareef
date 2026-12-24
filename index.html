@@ -363,6 +363,7 @@ b,strong{font-weight:650}
 .set-row .lbl{flex:1;min-width:0}
 .set-row .lbl b{display:block;font-size:14px;font-weight:600}
 .set-row .lbl span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.set-row .chev svg{width:14px;height:14px}
 .inline-input{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);
   border-radius:12px;padding:8px 11px;min-width:104px;justify-content:flex-end}
 .inline-input input{width:74px;text-align:end;font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;direction:ltr}
@@ -762,7 +763,7 @@ const I18N = {
     'home.pctUsed':'{p} من الميزانية', 'home.spentToday':'مصروف النهارده', 'home.avgDay':'متوسط اليوم', 'home.setBudget':'حدّد ميزانية الشهر',
     'home.payday':'أقرب مرتب', 'home.addIncome':'ضيف مصدر دخل', 'home.income':'الدخل الشهري',
     'home.incomeFrom':'من {n} مصادر', 'home.incomeOne':'من مصدر واحد',
-    'income.title':'مصادر الدخل', 'income.total':'إجمالي الدخل الشهري', 'income.count':'{n} مصادر', 'income.countOne':'مصدر واحد',
+    'income.title':'مصادر الدخل', 'inc.tabSrc':'مصادر الدخل', 'inc.tabDed':'الخصومات', 'income.total':'إجمالي الدخل الشهري', 'income.count':'{n} مصادر', 'income.countOne':'مصدر واحد',
     'income.add':'مصدر دخل جديد', 'income.name':'اسم المكان', 'income.namePh':'مثلاً: شركة النور', 'income.amount':'المبلغ الشهري',
     'income.day':'يوم القبض', 'income.save':'حفظ المصدر', 'income.next':'أقرب مرتب',
     'income.none':'لسه مفيش مصادر دخل', 'income.noneBody':'ضيف كل مكان بتشتغل فيه ومرتبه ويوم قبضه، وهنحسبلك إجمالي دخلك وأقرب مرتب.',
@@ -805,7 +806,7 @@ const I18N = {
     'set.hideNums':'إخفاء الأرقام', 'set.hideNumsHint':'الأرقام تتخفي وانت لسه بتستخدم التطبيق عادي',
     'set.endMonth':'ينتهي في', 'set.endMonthNone':'من غير نهاية',
     'c.ended':'انتهى',
-    'set.trash':'سلة المحذوفات', 'set.trashHint':'أي حاجة تحذفها ترجّعها من هنا خلال ٣٠ يوم',
+    'set.trash':'سلة المحذوفات', 'set.trashHint':'أي حاجة تحذفها ترجّعها من هنا خلال ٣٠ يوم', 'set.trashCount':'{n} حاجة محذوفة',
     'set.trashEmpty':'مفيش حاجة محذوفة', 'set.restore':'رجّع',
     'trash.tx':'مصروف', 'trash.sub':'اشتراك', 'trash.income':'مصدر دخل',
     'trash.ded':'خصم', 'trash.one':'دخل شهر',
@@ -1058,7 +1059,7 @@ const I18N = {
     'home.pctUsed':'{p} of budget', 'home.spentToday':'Spent today', 'home.avgDay':'Daily average', 'home.setBudget':'Set monthly budget',
     'home.payday':'Next payday', 'home.addIncome':'Add income source', 'home.income':'Monthly income',
     'home.incomeFrom':'from {n} sources', 'home.incomeOne':'from one source',
-    'income.title':'Income sources', 'income.total':'Total monthly income', 'income.count':'{n} sources', 'income.countOne':'1 source',
+    'income.title':'Income sources', 'inc.tabSrc':'Income sources', 'inc.tabDed':'Deductions', 'income.total':'Total monthly income', 'income.count':'{n} sources', 'income.countOne':'1 source',
     'income.add':'New income source', 'income.name':'Employer name', 'income.namePh':'e.g. Al Noor Co.', 'income.amount':'Monthly amount',
     'income.day':'Payday', 'income.save':'Save source', 'income.next':'Next payday',
     'income.none':'No income sources yet', 'income.noneBody':'Add each place you work, its pay and its payday, and we will total your income and count down to the nearest one.',
@@ -1101,7 +1102,7 @@ const I18N = {
     'set.hideNums':'Hide the numbers', 'set.hideNumsHint':'Figures are hidden; you can still use the app',
     'set.endMonth':'Ends in', 'set.endMonthNone':'No end',
     'c.ended':'Ended',
-    'set.trash':'Deleted items', 'set.trashHint':'Anything you delete comes back from here within 30 days',
+    'set.trash':'Deleted items', 'set.trashHint':'Anything you delete comes back from here within 30 days', 'set.trashCount':'{n} deleted',
     'set.trashEmpty':'Nothing deleted', 'set.restore':'Bring back',
     'trash.tx':'Expense', 'trash.sub':'Subscription', 'trash.income':'Income source',
     'trash.ded':'Deduction', 'trash.one':'One-off income',
@@ -2786,14 +2787,14 @@ function render() {
   if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
   $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
+  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, trash: trashView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
 }
 function renderTabbar() {
   const tab = (id, icon, label) =>
-    '<button class="tab tap' + ((cur === id || (cur === 'income' && id === 'settings') || (cur === 'compare' && id === 'reports')) ? ' on' : '') + '" data-nav="' + id + '" aria-label="' + esc(label) + '">' +
+    '<button class="tab tap' + ((cur === id || ((cur === 'income' || cur === 'trash') && id === 'settings') || (cur === 'compare' && id === 'reports')) ? ' on' : '') + '" data-nav="' + id + '" aria-label="' + esc(label) + '">' +
     ICON[icon] + '<span>' + esc(label) + '</span></button>';
   $('#tabbar').innerHTML =
     tab('home', 'home', t('nav.home')) +
@@ -3481,6 +3482,8 @@ function subsView() {
 }
 
 /* ---------- income sources ---------- */
+/* item 39: the sources screen holds two tabs, the sources themselves and the deductions */
+let incomeTab = 'src';
 function incomeView() {
   const mkey = nowKey();
   const list = S.incomes.slice().sort((a, b) => Number(a.day) - Number(b.day));
@@ -3555,8 +3558,12 @@ function incomeView() {
       '</div>';
   }).join('');
 
-  return head +
-    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('income.title')) + '</span>' +
+  const seg = '<div class="seg" style="margin-top:14px">' +
+    '<button class="tap' + (incomeTab === 'src' ? ' on' : '') + '" data-inctab="src" style="flex:1">' + esc(t('inc.tabSrc')) + '</button>' +
+    '<button class="tap' + (incomeTab === 'ded' ? ' on' : '') + '" data-inctab="ded" style="flex:1">' + esc(t('inc.tabDed')) + '</button>' +
+    '</div>';
+
+  const srcSecs = '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('income.title')) + '</span>' +
       '<span class="sec-link">' + fmt(fixed) + ' ' + esc(t('c.egp')) + '</span></div>' +
       (S.incomes.length
         ? '<div class="card" style="padding:4px 16px">' + rows + '</div>' +
@@ -3567,13 +3574,16 @@ function incomeView() {
       (oneOff > 0 ? '<span class="sec-link">' + fmt(oneOff) + ' ' + esc(t('c.egp')) + '</span>' : '') + '</div>' +
       (offs.length ? '<div class="card" style="padding:4px 16px">' + offRows + '</div>' : '<div class="card flat" style="padding:14px 16px"><span class="muted" style="font-size:12px">' + esc(t('one.empty')) + '</span></div>') +
       '<div style="margin-top:12px"><button class="btn ghost tap" data-sheet="one">' + ICON.plus + esc(t('one.add')) + '</button></div>' +
-    '</div>' +
-    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('ded.title')) + '</span>' +
+    '</div>';
+
+  const dedSec = '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('ded.title')) + '</span>' +
       (ded > 0 ? '<span class="sec-link" style="color:var(--danger)"><span dir="ltr">−' + fmt(ded) + '</span> ' + esc(t('c.egp')) + '</span>' : '') + '</div>' +
+      '<p class="muted" style="font-size:11.5px;line-height:1.6;margin:0 2px 10px">' + esc(t('ded.body')) + '</p>' +
       (deds.length ? '<div class="card" style="padding:4px 16px">' + dedRows + '</div>' : '<div class="card flat" style="padding:14px 16px"><span class="muted" style="font-size:12px">' + esc(t('ded.empty')) + '</span></div>') +
       '<div style="margin-top:12px"><button class="btn ghost tap" data-sheet="ded">' + ICON.plus + esc(t('ded.add')) + '</button></div>' +
-    '</div>' +
-    '<div class="screen-foot"></div>';
+    '</div>';
+
+  return head + seg + (incomeTab === 'ded' ? dedSec : srcSecs) + '<div class="screen-foot"></div>';
 }
 
 /* ---------- settings ---------- */
@@ -3723,7 +3733,7 @@ function settingsView() {
         '<div style="padding:0 0 16px"><textarea id="bakPaste" class="pastebox" dir="auto" spellcheck="false" placeholder="' + esc(t('bak.pastePh')) + '"></textarea>' +
           '<button class="pill acc tap" data-pasterestore="1" style="margin-top:10px">' + ICON.upload + esc(t('bak.pasteBtn')) + '</button></div>' +
       '</div></div>' +
-    trashSection() +
+    trashOpenRow() +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.about')) + '</b><span>' + esc(t('set.version')) + '</span></div>' +
         '<span class="dim">' + ICON.info + '</span></div>' +
@@ -3735,10 +3745,10 @@ function settingsView() {
 }
 
 /* item 38: what was deleted, with a way back for 30 days */
-function trashSection() {
+/* item 40: the bin is a page you open from Settings, not a section stretched at the bottom of it */
+function trashRows() {
   const list = (S.trash || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  if (!list.length) return '';
-  const rows = list.map(e => {
+  return list.map(e => {
     const rec = e.rec || {};
     const name = rec.name || rec.note || (rec.cat ? catName(rec.cat) : t('trash.' + e.kind));
     const amount = Number(rec.amount) > 0 ? fmt(rec.amount) + ' ' + t('c.egp') : '';
@@ -3749,9 +3759,30 @@ function trashSection() {
       '<button class="icon-btn tap" data-restore="' + esc(e.id) + '" data-restorekind="' + esc(e.kind) + '">' + ICON.undo + esc(t('set.restore')) + '</button>' +
       '</div>';
   }).join('');
-  return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('set.trash')) + '</span>' +
-    '<span class="sec-link">' + esc(t('set.trashHint')) + '</span></div>' +
-    '<div class="card" style="padding:4px 16px">' + rows + '</div></div>';
+}
+function trashOpenRow() {
+  const n = (S.trash || []).length;
+  return '<div class="sec"><div class="card" style="padding:4px 18px">' +
+    '<button class="set-row tap" data-nav="trash" style="width:100%;background:none;border:0;border-bottom:0;text-align:start;font-family:inherit;color:inherit;padding:14px 0">' +
+      '<span class="lbl" style="flex:1;min-width:0"><b>' + esc(t('set.trash')) + '</b>' +
+        '<span>' + esc(n ? t('set.trashCount', {n: n}) : t('set.trashEmpty')) + '</span></span>' +
+      '<span class="chev" style="color:var(--dim);display:inline-flex">' + ICON.chevron + '</span>' +
+    '</button></div></div>';
+}
+function trashView() {
+  const list = (S.trash || []);
+  return '<button class="back-link tap" data-nav="settings">' + ICON.back + esc(t('c.back')) + '</button>' +
+    '<div class="card hero" style="padding:18px">' +
+      '<div class="hero-top"><span class="eyebrow">' + esc(t('set.trash')) + '</span>' +
+        (list.length ? '<span class="pill acc">' + ICON.undo + esc(t('set.trashCount', {n: list.length})) + '</span>' : '') + '</div>' +
+      (list.length ? '<p class="muted" style="font-size:12px;line-height:1.6;margin-top:10px">' + esc(t('set.trashHint')) + '</p>' : '') +
+    '</div>' +
+    '<div class="sec">' +
+      (list.length
+        ? '<div class="card" style="padding:4px 16px">' + trashRows() + '</div>'
+        : emptyState('trash', t('set.trashEmpty'), t('set.trashHint'), '', '')) +
+    '</div>' +
+    '<div class="screen-foot"></div>';
 }
 
 /* =========================================================
@@ -5134,7 +5165,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-inctab],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5199,6 +5230,11 @@ document.addEventListener('click', ev => {
     if (!draft) draft = blankDraft();
     draft.note = draft.note === d.qname ? '' : d.qname;
     render(); return;
+  }
+  if (d.inctab) {
+    incomeTab = d.inctab === 'ded' ? 'ded' : 'src';
+    render();
+    return;
   }
   if (d.txmonth) {
     if (!draft) draft = blankDraft();
