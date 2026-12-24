@@ -169,7 +169,7 @@ b,strong{font-weight:650}
 .hero:after{content:"";position:absolute;inset-inline-end:-60px;top:-70px;width:190px;height:190px;border-radius:50%;
   background:radial-gradient(circle,rgba(200,255,77,.14),transparent 68%);pointer-events:none}
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.hero .big{margin:2px 0 0}
+.hero .big{margin:2px 0 0;white-space:nowrap}
 .hero-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:2px}
 .ring-wrap{position:relative;width:88px;height:88px;flex:0 0 auto}
 .ring{transform:rotate(-90deg);display:block;overflow:visible}
@@ -182,6 +182,15 @@ b,strong{font-weight:650}
 .bar>i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .8s cubic-bezier(.2,.8,.2,1),background .3s}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .stat-grid .stat.wide{grid-column:1/-1}
+.bb{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.bb-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.bb-k{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.bb-k b{color:var(--muted);font-weight:700;letter-spacing:0;font-size:11.5px;font-variant-numeric:tabular-nums}
+.bb-v{font-size:11.5px;font-weight:650;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bb-v b{color:var(--text)}
+.bb-v.bad,.bb-v.bad b{color:var(--danger)}
+.bb .bar{height:6px}
+[dir="rtl"] .bb-k{letter-spacing:0;font-size:11px}
 .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;
   display:flex;flex-direction:column;justify-content:space-between;min-height:78px}
 .stat .k{font-size:11px;color:var(--dim);font-weight:550;display:flex;align-items:center;gap:5px;margin-bottom:5px}
@@ -426,6 +435,7 @@ b,strong{font-weight:650}
 [dir=rtl] .sec-link svg,[dir=rtl] .chev svg{transform:scaleX(-1)}
 .screen-foot{height:8px}
 @media (max-width:359px){.big{font-size:40px}.amount-line .v{font-size:44px}.chips{gap:7px}.chip{font-size:10px}}
+@media (max-width:374px){.hero .big{font-size:39px;letter-spacing:-1.6px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ---------- topbar: search entry ---------- */
@@ -741,7 +751,7 @@ const I18N = {
     'pockets.month':'تحويلات الشهر', 'pockets.monthEmpty':'مفيش تحويلات الشهر ده',
     'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
     'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
-    'home.spent':'مصروف الشهر', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
+    'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
     'home.budget':'الميزانية', 'home.over':'تجاوزت الميزانية', 'home.left':'باقي',
     'home.rateMissing':'سعر الصرف ناقص', 'home.budgetDual':'الميزانية بالعملتين',
     'circ.main':'الرئيسية', 'circ.reserve':'الاحتياطي', 'circ.entrusted':'أمانة', 'circ.equiv':'يعادل',
@@ -1037,7 +1047,7 @@ const I18N = {
     'pockets.month':"This month's transfers", 'pockets.monthEmpty':'No transfers this month',
     'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
     'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
-    'home.spent':'Spent this month', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
+    'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
     'home.budget':'Monthly budget', 'home.over':'Over budget', 'home.left':'left',
     'home.rateMissing':'Exchange rate missing', 'home.budgetDual':'Budget in both currencies',
     'circ.main':'Main', 'circ.reserve':'Reserve', 'circ.entrusted':'Entrusted', 'circ.equiv':'equals',
@@ -2859,31 +2869,60 @@ function homeView() {
 
   const dual = budgetDual(budget);
   const noRate = anyMissingRate();
-  const sub = budget > 0
-    ? '<div><span class="muted">' + esc(t('home.remaining')) + '</span> <b class="num" dir="ltr" style="color:' + (over ? 'var(--danger)' : 'var(--text)') + '">' +
-        (remaining < 0 ? '−' : '') + fmt(Math.abs(remaining)) + '</b> <span class="dim">' + esc(t('c.egp')) + '</span></div>' +
-      (moved !== 0 ? '<div class="budget-line" style="color:' + (moved > 0 ? '#7FD1FF' : 'var(--accent)') + '">' + esc(t(moved > 0 ? 'home.movedOut' : 'home.movedIn', {amt: fmt(Math.abs(moved))})) + '</div>' : '') +
-      '<div class="budget-line dual"><span>' + esc(t('home.budget')) + ' ' + fmt(budget) + ' ' + esc(t('c.egp')) + '</span>' +
-        (dual ? '<span class="dim">·</span><span dir="ltr" class="num" style="font-size:11px">' + fmt(Math.round(dual.amount * 100) / 100) + ' ' + esc(dual.code) + '</span>' : '') + '</div>' +
-        (noRate.length ? '<button class="link-btn tap" data-nav="settings" style="color:var(--danger);font-size:11px">' + esc(t('home.rateMissing')) + '</button>' : '')
-    : '<button class="link-btn tap" data-nav="settings">' + ICON.target + esc(t('home.setBudget')) + '</button>';
+  /* item 38: the big number is the money he has, net income less what he spent */
+  const net = netFor(mkey);
+  const have = net - spent;
+  const noIncome = !(net > 0);
+  const haveBad = !noIncome && have < 0;
+  const pctTxt = pct > 9.99 ? pctMask(999) + '+' : pctMask(Math.round(pct * 100));
+  const ringLong = String(pctTxt).length >= 5;
+  /* the figure shrinks rather than runs under the ring when the number gets long */
+  const moneyTxt = noIncome ? fmt(0) : (have < 0 ? '−' : '') + fmt(Math.abs(have));
+  const moneyLen = String(moneyTxt).length;
+  const bigSize = moneyLen >= 9 ? ' style="font-size:28px;letter-spacing:-1.2px"'
+    : moneyLen >= 7 ? ' style="font-size:34px;letter-spacing:-1.6px"' : '';
+
+  /* the budget line: "left 15,000" in English, "باقي 15,000" in Arabic, both built from the same template */
+  const bbRemainTxt = (function () {
+    const tmpl = t(over ? 'home.overPh' : 'home.leftPh');
+    const amt = '<b class="num" dir="ltr">' + fmt(Math.abs(remaining)) + '</b> <span class="dim">' + esc(t('c.egp')) + '</span>';
+    const cut = tmpl.split('{amt}');
+    return cut.length > 1 ? esc(cut[0]) + amt + esc(cut[1] || '') : esc(tmpl) + ' ' + amt;
+  })();
+
+  const budgetBlock = budget > 0
+    ? '<div class="bb">' +
+        '<div class="bb-row">' +
+          '<span class="bb-k">' + esc(t('home.budget')) + ' <b class="num" dir="ltr">' + fmt(budget) + '</b> <span class="dim">' + esc(t('c.egp')) + '</span>' +
+            (dual ? '<span class="dim"> · </span><span class="num" dir="ltr">' + fmt(Math.round(dual.amount * 100) / 100) + ' ' + esc(dual.code) + '</span>' : '') +
+          '</span>' +
+          '<span class="bb-v' + (over ? ' bad' : '') + '">' + bbRemainTxt + '</span>' +
+        '</div>' +
+        '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, pct * 100)).toFixed(1) + '%' + (over ? ';background:var(--danger)' : '') + '"></i></div>' +
+        (moved !== 0 ? '<div class="budget-line" style="color:' + (moved > 0 ? '#7FD1FF' : 'var(--accent)') + '">' + esc(t(moved > 0 ? 'home.movedOut' : 'home.movedIn', {amt: fmt(Math.abs(moved))})) + '</div>' : '') +
+        (noRate.length ? '<div><button class="link-btn tap" data-nav="settings" style="color:var(--danger);font-size:11px;margin-top:9px">' + esc(t('home.rateMissing')) + '</button></div>' : '') +
+      '</div>'
+    : '<div class="bb"><button class="link-btn tap" data-nav="settings">' + ICON.target + esc(t('home.setBudget')) + '</button></div>';
 
   const eyeBtn = '<button class="icon-btn eye tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '">' +
     (S.hideNums ? ICON.eyeOff : ICON.eye) + '</button>';
   const hero = '<section class="card hero">' +
-    '<div class="hero-top"><span class="eyebrow">' + esc(t('home.spent')) + '</span>' +
+    '<div class="hero-top"><span class="eyebrow">' + esc(t('home.have')) + '</span>' +
       '<span class="hero-tools">' + eyeBtn +
-      (budget > 0 ? '<span class="pill ' + (over ? 'bad' : 'acc') + '">' + esc(over ? t('home.over') : t('home.pctUsed', {p: pctMask(Math.round(pct * 100))})) + '</span>' : '') +
+      (over ? '<span class="pill bad">' + esc(t('home.over')) + '</span>' : '') +
       '</span>' +
     '</div>' +
     '<div class="hero-foot">' +
       '<div style="min-width:0;flex:1">' +
-        '<div class="big"><span class="num">' + fmt(spent) + '</span><span class="cur">' + esc(t('c.egp')) + '</span></div>' +
-        '<div class="hero-sub">' + sub + '</div>' +
+        '<div class="big"' + bigSize + '><span class="num"' + (haveBad ? ' style="color:var(--danger)"' : (noIncome ? ' style="color:var(--muted)"' : '')) + '>' +
+          moneyTxt + '</span>' +
+          '<span class="cur">' + esc(t('c.egp')) + '</span></div>' +
+        '<div class="hero-sub">' + esc(noIncome ? t('home.spentNoIncome', {a: fmt(spent)}) : t('home.spentOf', {a: fmt(spent), b: fmt(net)})) + '</div>' +
       '</div>' +
-      (budget > 0 ? '<div class="ring-wrap">' + ringSVG(pct, 88) +
-        '<div class="ring-txt"><b class="num">' + pctMask(Math.round(clamp(pct, 0, 9.99) * 100)) + '</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
+      (budget > 0 ? '<div class="ring-wrap">' + ringSVG(pct, 88, over ? 'var(--danger)' : null) +
+        '<div class="ring-txt"><b class="num"' + (ringLong ? ' style="font-size:13px"' : '') + '>' + pctTxt + '</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
     '</div>' +
+    budgetBlock +
     '<div class="stat-grid">' +
       (np && !paydayAckedNow()
         ? '<button class="stat tap" data-nav="income" style="text-align:start"><div class="k">' + ICON.salary + esc(t('home.payday')) + '</div>' +
