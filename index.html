@@ -958,7 +958,6 @@ const I18N = {
     'add.countMonth':'شهر الحساب', 'add.countMonthHint':'الشهر اللي المصروف يتحسب عليه', 'add.monthPrev':'الشهر اللي فات', 'add.monthNext':'الشهر الجاي',
     'pay.ask':'المرتب نزل؟', 'pay.askHint':'دوس تأكيد إنه نزل فعلاً', 'pay.acked':'تم التأكيد', 'pay.ackedHint':'دوس تاني لو مش نزل',
     'pay.ackDone':'تم تسجيل نزول المرتب', 'pay.ackUndone':'اتشال التأكيد',
-    'subs.autoNote':'الاشتراك بيتسجل مصروف لوحده في يوم خصمه',
     'pdf.rangeTitle':'النطاق', 'pdf.modeMonth':'شهر', 'pdf.modeCustom':'تواريخ مخصصة',
     'pdf.from':'من', 'pdf.to':'إلى', 'pdf.cover':'هيطلع من {a} لـ {b}',
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
@@ -1255,7 +1254,6 @@ const I18N = {
     'add.countMonth':'Counts in', 'add.countMonthHint':'The month this expense counts against', 'add.monthPrev':'Previous month', 'add.monthNext':'Next month',
     'pay.ask':'Salary in?', 'pay.askHint':'Tap to confirm it landed', 'pay.acked':'Confirmed', 'pay.ackedHint':'Tap again if it did not',
     'pay.ackDone':'Salary marked as arrived', 'pay.ackUndone':'Confirmation removed',
-    'subs.autoNote':'A subscription posts itself as an expense on its charge day',
     'pdf.rangeTitle':'Range', 'pdf.modeMonth':'Month', 'pdf.modeCustom':'Custom dates',
     'pdf.from':'From', 'pdf.to':'To', 'pdf.cover':'Covers {a} to {b}',
     'pdf.rangeSame':'{a} – {b} {m} {y}', 'pdf.rangeMonths':'{a} {m1} – {b} {m2} {y}', 'pdf.rangeYears':'{a} {m1} {y1} – {b} {m2} {y2}',
@@ -3548,30 +3546,6 @@ function rateRows() {
 }
 
 /* ---------- item 62: the money tab, holding what he sets by hand ---------- */
-/* item 32: a subscription that comes due becomes an ordinary expense, once */
-function postDueSubs() {
-  const mk = nowKey();
-  const done = S.subsPosted = Object.assign({}, S.subsPosted || {});
-  let changed = false;
-  (S.subs || []).forEach(sub => {
-    if (!sub || !sub.id || !(Number(sub.amount) > 0)) return;
-    if (!subActive(sub, mk)) return;
-    const key = sub.id + '|' + mk;
-    if (done[key]) return;
-    const y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
-    const last = new Date(y, mo, 0).getDate();
-    const day = clamp(Number(sub.day) || 1, 1, last);
-    const when = mk + '-' + String(day).padStart(2, '0');
-    if (when > today()) return;
-    if (!S.txs.some(x => x.sub === sub.id && txMonth(x) === mk)) {
-      S.txs.push({id: uid(), amount: Number(sub.amount) || 0, cat: CATS.includes(sub.cat) ? sub.cat : 'other',
-        note: String(sub.name || ''), date: when, month: mk, cur: 'EGP', sub: sub.id});
-      changed = true;
-    }
-    done[key] = 1; changed = true;
-  });
-  if (changed) saveState();
-}
 function subsSectionHTML() {
   if (!S.subs.length) return '';
   const list = S.subs.slice().sort((a, b) => Number(a.day) - Number(b.day));
@@ -3592,8 +3566,7 @@ function subsSectionHTML() {
   return '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('subs.title')) + '</span>' +
       '<span class="sec-link">' + fmt(subsMonthly()) + ' ' + esc(t('c.egp')) + '</span></div>' +
     '<div class="card" style="padding:4px 16px">' + rows + '</div>' +
-    '<div class="dim" style="font-size:10.5px;margin-top:9px">' + esc(t('subs.autoNote')) + '</div>' +
-    '<div style="margin-top:12px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
+    '<div style="margin-top:14px"><button class="btn ghost tap" data-sheet="sub">' + ICON.plus + esc(t('subs.add')) + '</button></div></div>';
 }
 function moneyView() {
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -5442,7 +5415,7 @@ document.addEventListener('click', ev => {
     const em = String((($('#subEnd') || {}).value) || '');
     if (/^\d{4}-\d{2}$/.test(em)) sub.endMonth = em;
     S.subs.push(sub);
-    saveState(); postDueSubs(); closeSheet(); toast(t('to.sub')); render(); return;
+    saveState(); closeSheet(); toast(t('to.sub')); render(); return;
   }
   if (d.nudgedismiss) {
     S.nudge = Object.assign(nudgeCfg(), {dismissed: today()}); saveState(); render(); return;
@@ -5577,7 +5550,6 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   }
 }
 purgeTrash();
-postDueSubs();
 render();
 /* the report fonts are read once, at the start, so the tap that makes the PDF
    still counts as a tap when the file is handed to the phone */
