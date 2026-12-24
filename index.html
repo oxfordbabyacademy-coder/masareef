@@ -244,6 +244,11 @@ b,strong{font-weight:650}
   background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px}
 .circle .cv{font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .circle .cl{font-size:9.5px;color:var(--dim);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.circle.tap{font-family:inherit;color:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
+.circle .cs{font-size:9px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:-3px}
+.circle .cs.bad{color:var(--danger)}
+.pk-left{font-size:11px;color:var(--muted);margin-top:4px}
+.pk-left.bad{color:var(--danger)}
 .cur-pills{display:flex;gap:6px;flex-wrap:wrap}
 .cur-pill{font-family:inherit;font-size:11px;font-weight:650;padding:6px 10px;border-radius:999px;
   background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);-webkit-tap-highlight-color:transparent}
@@ -754,6 +759,8 @@ const I18N = {
     'pockets.sub':'فلوسك مقسومة على أربع خزائن، والتحويل بينها مش دخل ومش مصروف.',
     'pockets.xfer':'تحويل',
     'pockets.month':'تحويلات الشهر', 'pockets.monthEmpty':'مفيش تحويلات الشهر ده',
+    'pockets.leftOf':'باقي {l} من {f}', 'pockets.left':'باقي {l}', 'pockets.ofBase':'من {f}',
+    'pockets.now':'اللي فاضل دلوقتي', 'pockets.saved':'اتحفظ', 'pockets.base':'الرقم الأساسي',
     'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
     'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
     'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
@@ -1050,6 +1057,8 @@ const I18N = {
     'pockets.sub':'Your money sits in four pockets. Moving it between them is not income and not spending.',
     'pockets.xfer':'Transfer',
     'pockets.month':"This month's transfers", 'pockets.monthEmpty':'No transfers this month',
+    'pockets.leftOf':'{l} left of {f}', 'pockets.left':'{l} left', 'pockets.ofBase':'of {f}',
+    'pockets.now':'Left right now', 'pockets.saved':'Saved', 'pockets.base':'Base amount',
     'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
     'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
     'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
@@ -2222,6 +2231,43 @@ function rolledIn(mkey) {
 const reserveBal = () => (Number(S.reserve) || 0) + xferNet('reserve') + carryToReserve();
 const entrustedBal = () => (Number(S.entrusted) || 0) + xferNet('entrusted');
 const owedBal = () => (Number(S.owed) || 0) + xferNet('owed');
+/* items 43 and 44: what a pocket started with and what is still in it.
+   The main pocket is the month's budget less what he spent and moved out; the reserve is what he
+   set aside plus whatever came in and minus whatever left. Nothing new is calculated here. */
+function pocketLeft(code) {
+  const mkey = nowKey();
+  if (code === 'main') {
+    const from = budgetFor(mkey);
+    return from > 0 ? {from: from, left: mainAvail(mkey)} : null;
+  }
+  if (code === 'reserve') {
+    const from = (Number(S.reserve) || 0) + carryToReserve();
+    return from > 0 ? {from: from, left: reserveBal()} : null;
+  }
+  return null;
+}
+/* the number goes inside a left-to-right isolate so a minus stays on the left of it in Arabic */
+const isoNum = n => '\u2066' + fmt(n) + '\u2069';
+function pocketLeftTxt(code, short) {
+  const p = pocketLeft(code);
+  if (!p) return '';
+  if (short || p.left > p.from) return t('pockets.left', {l: isoNum(p.left)});
+  return t('pockets.leftOf', {l: isoNum(p.left), f: isoNum(p.from)});
+}
+function pocketLeftBad(code) { const p = pocketLeft(code); return !!p && p.left < 0; }
+function pocketBase(code) {
+  if (code === 'main') return Number(S.budget) || 0;
+  if (code === 'reserve') return Number(S.reserve) || 0;
+  if (code === 'entrusted') return Number(S.entrusted) || 0;
+  return Number(S.owed) || 0;
+}
+function pocketNow(code) {
+  const mkey = nowKey();
+  if (code === 'main') return budgetFor(mkey) > 0 ? mainAvail(mkey) : leftoverOf(mkey);
+  if (code === 'reserve') return reserveBal();
+  if (code === 'entrusted') return entrustedBal();
+  return owedBal();
+}
 /* what is still in the main pocket this month: the budget, less what he spent,
    less what he moved out of it, plus what he moved back in */
 const mainAvail = mkey => budgetFor(mkey) - monthSpentOf(mkey) - mainMoved(mkey);
@@ -2247,11 +2293,13 @@ function carrySummary(c) {
 function pocketsCard(spent, budget, pct) {
   const mkey = nowKey();
   const mainVal = budget > 0 ? budget : spent;
+  const resLeft = pocketLeft('reserve');
   const cards = [
-    circleCard(t('circ.main'), fmt(mainVal), budget > 0 ? pct : 0, 'var(--accent)'),
-    circleCard(t('circ.reserve'), fmt(reserveBal()), 1, '#7FD1FF'),
-    circleCard(t('circ.entrusted'), fmt(entrustedBal()), 1, '#C9A6FF'),
-    circleCard(t('circ.owed'), fmt(owedBal()), 1, '#FFA6C9')
+    circleCard(t('circ.main'), fmt(mainVal), budget > 0 ? pct : 0, 'var(--accent)', pocketLeftTxt('main', true), 'main'),
+    circleCard(t('circ.reserve'), fmt(reserveBal()), 1, '#7FD1FF',
+      (resLeft && Math.abs(resLeft.left - resLeft.from) > 0.005) ? t('pockets.ofBase', {f: isoNum(resLeft.from)}) : '', 'reserve'),
+    circleCard(t('circ.entrusted'), fmt(entrustedBal()), 1, '#C9A6FF', '', 'entrusted'),
+    circleCard(t('circ.owed'), fmt(owedBal()), 1, '#FFA6C9', '', 'owed')
   ];
   const ic = (S.cur || {}).income || 'EGP';
   if (ic !== 'EGP' && rateOf(ic) > 0) {
@@ -2269,11 +2317,13 @@ function pocketsCard(spent, budget, pct) {
 }
 /* ---------- the full screen behind the pockets card: item 57 ---------- */
 function pocketRow(code, value, pct, color, hint) {
+  const leftTxt = pocketLeftTxt(code);
   return '<div class="pocket">' +
     '<div class="pk-top"><span class="pk-dot" style="background:' + color + '"></span>' +
       '<span class="pk-name">' + esc(circName(code)) + '</span>' +
       '<button class="pill tap pk-btn" data-xfer="' + code + '">' + ICON.repeat + esc(t('pockets.xfer')) + '</button></div>' +
     '<div class="pk-val num"><span dir="ltr">' + fmt(value) + '</span> <small>' + esc(t('c.egp')) + '</small></div>' +
+    (leftTxt ? '<div class="pk-left' + (pocketLeftBad(code) ? ' bad' : '') + '">' + esc(leftTxt) + '</div>' : '') +
     '<div class="pk-hint">' + esc(hint) + '</div>' +
     (pct > 0 && pct < 1 ? '<div class="pk-bar"><i style="width:' + Math.max(3, Math.round(pct * 100)) + '%;background:' + color + '"></i></div>' : '') +
     '</div>';
@@ -2603,7 +2653,30 @@ function xferRows() {
       '<button class="icon-btn dgr tap" data-delxfer="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
     '</div>').join('');
 }
+/* item 43: tapping a pocket circle opens its own sheet, with the number he set and what is left */
+function sheetPocketHTML() {
+  const code = CIRC.indexOf(sheet.code) >= 0 ? sheet.code : 'main';
+  const base = pocketBase(code), now = pocketNow(code), left = pocketLeftTxt(code);
+  const hintKey = code === 'main' ? 'pockets.mainHint' : code === 'reserve' ? 'pockets.reserveHint'
+    : code === 'entrusted' ? 'pockets.entrustedHint' : 'pockets.owedHint';
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' +
+    '<h3>' + esc(circName(code)) + '</h3>' +
+    '<p class="sub">' + esc(t(hintKey)) + '</p>' +
+    '<div class="card flat" style="padding:14px 16px">' +
+      '<div class="eyebrow">' + esc(t('pockets.now')) + '</div>' +
+      '<div class="big" style="font-size:30px"><span class="num" dir="ltr">' + fmt(now) + '</span><span class="cur">' + esc(t('c.egp')) + '</span></div>' +
+      (left ? '<div class="' + (pocketLeftBad(code) ? 'num' : 'muted') + '" style="font-size:12px;margin-top:6px' + (pocketLeftBad(code) ? ';color:var(--danger)' : '') + '">' + esc(left) + '</div>' : '') +
+    '</div>' +
+    '<div class="eyebrow" style="margin:14px 0 7px">' + esc(t('pockets.base')) + '</div>' +
+    '<label class="field">' + ICON.wallet + '<input id="pocketAmount" type="text" inputmode="decimal" value="' + (base ? esc(fmt(base)) : '') + '" placeholder="0"><span class="dim" style="font-size:11px">' + esc(t('c.egp')) + '</span></label>' +
+    '<div style="display:grid;gap:9px;margin-top:14px">' +
+      '<button class="btn tap" data-savepocket="1">' + ICON.check + esc(t('c.save')) + '</button>' +
+      '<button class="btn ghost tap" data-xfer="' + code + '">' + ICON.repeat + esc(t('pockets.xfer')) + '</button>' +
+      '<button class="btn ghost tap" data-close="1">' + esc(t('c.cancel')) + '</button>' +
+    '</div></div>';
+}
 const EXTRA_SHEET = {
+  pocket: sheetPocketHTML,
   cbudget: sheetCatBudgetHTML,
   alerts: sheetAlertsHTML,
   carry: sheetCarryHTML,
@@ -2624,9 +2697,22 @@ function carryRestLine() {
 }
 /* ---------- the clicks and edits this batch adds ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-xfer],[data-xfrom],[data-xto],[data-savexfer],[data-delxfer],[data-carry],[data-carrymode],[data-savecarry],[data-cbudget],[data-cbudgetpick],[data-savecb],[data-delcb],[data-alertpct],[data-addpct],[data-delpct],[data-cmpall],[data-cmpmonth],[data-chartmode],[data-chartbar]');
+  const el = ev.target.closest('[data-pocket],[data-savepocket],[data-xfer],[data-xfrom],[data-xto],[data-savexfer],[data-delxfer],[data-carry],[data-carrymode],[data-savecarry],[data-cbudget],[data-cbudgetpick],[data-savecb],[data-delcb],[data-alertpct],[data-addpct],[data-delpct],[data-cmpall],[data-cmpmonth],[data-chartmode],[data-chartbar]');
   if (!el) return;
   const d = el.dataset;
+  if (d.pocket) {
+    sheet = {type: 'pocket', code: CIRC.indexOf(d.pocket) >= 0 ? d.pocket : 'main'};
+    renderSheet(); return;
+  }
+  if (d.savepocket) {
+    const code = (sheet && CIRC.indexOf(sheet.code) >= 0) ? sheet.code : 'main';
+    const v = Math.max(0, Math.round((parseFloat((($('#pocketAmount') || {}).value || '').replace(/[^\d.]/g, '')) || 0) * 100) / 100);
+    if (code === 'main') S.budget = v;
+    else if (code === 'reserve') S.reserve = v;
+    else if (code === 'entrusted') S.entrusted = v;
+    else S.owed = v;
+    saveState(); closeSheet(); toast(t('pockets.saved')); render(); return;
+  }
   if (d.xfer) {
     const from = CIRC.indexOf(d.xfer) >= 0 ? d.xfer : 'main';
     const to = CIRC.filter(c => c !== from)[0] || 'reserve';
@@ -2854,9 +2940,13 @@ function moneyIn(egp, code) {
   const r = rateOf(code);
   return r > 0 ? egp / r : 0;
 }
-function circleCard(label, valueTxt, pct, color) {
-  return '<div class="circle"><div style="position:relative;display:grid;place-items:center">' + ringSVG(pct, 52, color) + '</div>' +
-    '<div class="cv num">' + esc(valueTxt) + '</div><div class="cl">' + esc(label) + '</div></div>';
+function circleCard(label, valueTxt, pct, color, sub, code) {
+  const body = '<div style="position:relative;display:grid;place-items:center">' + ringSVG(pct, 52, color) + '</div>' +
+    '<div class="cv num">' + esc(valueTxt) + '</div><div class="cl">' + esc(label) + '</div>' +
+    (sub ? '<div class="cs' + (code && pocketLeftBad(code) ? ' bad' : '') + '">' + esc(sub) + '</div>' : '');
+  return code
+    ? '<button class="circle tap" data-pocket="' + code + '">' + body + '</button>'
+    : '<div class="circle">' + body + '</div>';
 }
 /* ---------- home ---------- */
 function homeView() {
