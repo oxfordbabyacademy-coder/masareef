@@ -1,5 +1,5 @@
 /* كل تفصيلة فيها تغفيلة — app shell cache */
-const CACHE = 'tghfila-shell-v17';
+const CACHE = 'tghfila-shell-v18';
 /* the report fonts live beside the page so the PDF can carry real text, and they are
    part of the shell so the report still comes out with no network */
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png',

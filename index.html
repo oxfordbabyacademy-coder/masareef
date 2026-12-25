@@ -1984,7 +1984,7 @@ const QUICK_NAMES = {
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catBudgets:{}, alertPct:[50, 80], carry:{}, transfers:[],
   cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
-  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoReleased:{},
+  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null,
   nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
@@ -2104,13 +2104,6 @@ function normalizeState(p) {
         });
         return out;
       })(),
-      autoReleased: (p.autoReleased && typeof p.autoReleased === 'object' && !Array.isArray(p.autoReleased))
-        ? Object.keys(p.autoReleased).reduce((out, k) => {
-            if (!/^\d{4}-\d{2}$/.test(k)) return out;
-            const v = Number(p.autoReleased[k]);
-            if (isFinite(v) && v > 0) out[k] = Math.round(v * 100) / 100;
-            return out;
-          }, {}) : {},
       transfers: Array.isArray(p.transfers) ? p.transfers.filter(x => x && CIRC.indexOf(x.from) >= 0 &&
           CIRC.indexOf(x.to) >= 0 && x.from !== x.to && Number(x.amount) > 0)
         .map(x => ({id: x.id || uid(), from: x.from, to: x.to,
@@ -2153,7 +2146,6 @@ function normalizeState(p) {
     };
 }
 function saveState() {
-  autoCoverNow();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 
@@ -2305,42 +2297,21 @@ function leftoverOf(mkey) {
 /* item 47: when the main pocket runs out, the reserve covers the spend as a real transfer.
    It is written like any other transfer, so it shows in the month's movements and he can delete it
    to put things back. Nothing is recalculated behind his back. */
-function coverMonth(mkey, d) {
+function coverFromReserve(date) {
+  const d = date || today();
+  const mkey = monthKey(d);
   if (!(budgetFor(mkey) > 0)) return 0;
   let total = 0;
   for (let i = 0; i < 12; i++) {
     const short = -mainAvail(mkey);
     if (!(short > 0.005)) break;
-    /* a cover he deleted stays deleted: the same shortfall is never written twice */
-    const held = Number((S.autoReleased || {})[mkey]) || 0;
-    if (short <= held + 0.005) break;
     const avail = reserveBal();
     if (!(avail > 0.005)) break;
     const amt = Math.round(Math.min(short, avail) * 100) / 100;
     S.transfers = (S.transfers || []).concat([{id: uid(), from: 'reserve', to: 'main', amount: amt, date: d, auto: true}]);
-    if (S.autoReleased && S.autoReleased[mkey]) delete S.autoReleased[mkey];
     total = Math.round((total + amt) * 100) / 100;
   }
   return total;
-}
-function coverFromReserve(date) {
-  const d = date || today();
-  return coverMonth(monthKey(d), d);
-}
-/* item 49: the cover is not only for a new expense. Every save, and the first paint after opening the
-   app, settle the main pocket's shortfall out of the reserve the same way. */
-let APP_READY = false, covering = false;
-function autoCoverNow() {
-  if (!APP_READY || covering) return 0;
-  covering = true;
-  let moved = 0;
-  try { moved = coverMonth(nowKey(), today()); } catch (e) { moved = 0; }
-  covering = false;
-  if (moved > 0) {
-    saveState();
-    setTimeout(() => toast(t('auto.covered', {amt: fmt(moved)})), 350);
-  }
-  return moved;
 }
 function carrySummary(c) {
   if (!c) return '';
@@ -2800,15 +2771,8 @@ document.addEventListener('click', ev => {
   }
   if (d.delxfer) {
     const id = d.delxfer;
-    const gone = (S.transfers || []).find(v => v.id === id) || {};
     askConfirm(t('xfer.delTitle'), t('xfer.delBody'), t('cf.yes'), () => {
-      S.transfers = (S.transfers || []).filter(v => v.id !== id);
-      if (gone.auto) {
-        const mk = monthKey(gone.date);
-        const short = Math.round(Math.max(0, -mainAvail(mk)) * 100) / 100;
-        S.autoReleased = Object.assign({}, S.autoReleased || {}, {[mk]: short});
-      }
-      saveState();
+      S.transfers = (S.transfers || []).filter(v => v.id !== id); saveState();
       closeSheet(); toast(t('xfer.deleted')); render();
     });
     return;
@@ -3019,16 +2983,13 @@ function moneyIn(egp, code) {
 function ringCard(label, code, left, from, color) {
   const hasBase = from > 0;
   const bad = hasBase && left < 0;
-  /* item 48: a pocket that is empty or over its base shows the figure alone, so the base line only
-     appears while there is something left to compare */
-  const showBase = hasBase && left > 0.005;
   const pct = hasBase ? clamp(left / from, 0, 1) : 1;
   const big = isoNum(left);
   const tight = String(fmt(left)).length >= 8;
   const body = '<div class="cl">' + esc(label) + '</div>' +
     '<div class="rw">' + ringSVG(pct, 72, bad ? 'var(--danger)' : color, 6) +
       '<div class="ri"><div class="rv num' + (tight ? ' sm' : '') + (bad ? ' bad' : '') + '">' + esc(big) + '</div>' +
-      (showBase ? '<div class="rf">' + esc(t('pockets.ringOf', {f: isoNum(from)})) + '</div>' : '') +
+      (hasBase ? '<div class="rf">' + esc(t('pockets.ringOf', {f: isoNum(from)})) + '</div>' : '') +
       '</div></div>';
   return code
     ? '<button class="circle tap" data-pocket="' + code + '">' + body + '</button>'
@@ -5823,8 +5784,6 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   }
 }
 purgeTrash();
-APP_READY = true;
-autoCoverNow();
 render();
 /* the report fonts are read once, at the start, so the tap that makes the PDF
    still counts as a tap when the file is handed to the phone */
