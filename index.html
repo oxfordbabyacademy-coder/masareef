@@ -543,6 +543,17 @@ b,strong{font-weight:650}
 /* ---------- added batch: pockets · limits · leftover · compare · charts ---------- */
 .circles{flex-wrap:wrap}
 .circle{flex:1 1 72px;min-width:72px}
+/* items 45 and 46: the name above the circle, the numbers inside it, nothing under it */
+.circle{gap:0;padding:9px 4px 11px;justify-content:flex-start}
+.circle .cl{font-size:10px;font-weight:650;color:var(--dim);margin-bottom:6px;order:-1}
+.rw{position:relative;width:72px;height:72px;flex:0 0 auto;display:grid;place-items:center}
+.rw .ring{position:absolute;inset:0;width:100%;height:100%}
+.ri{position:relative;display:grid;justify-items:center;line-height:1.04;max-width:54px;pointer-events:none}
+.ri .rv{font-size:12.5px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;color:var(--text)}
+.ri .rv.sm{font-size:9.5px;letter-spacing:-.6px}
+.ri .rv.bad{color:var(--danger)}
+.ri .rf{font-size:7px;color:var(--muted);white-space:nowrap;margin-top:2px;letter-spacing:-.1px}
+.xfer-line .xl .xa{font-style:normal;font-size:9px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 5px}
 .circ-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 9px}
 .circ-head .t{font-size:13px;font-weight:600;color:var(--muted)}
 .xfer-line{display:flex;flex-wrap:wrap;gap:6px;padding:9px 2px 0}
@@ -760,6 +771,8 @@ const I18N = {
     'pockets.xfer':'تحويل',
     'pockets.month':'تحويلات الشهر', 'pockets.monthEmpty':'مفيش تحويلات الشهر ده',
     'pockets.leftOf':'باقي {l} من {f}', 'pockets.left':'باقي {l}', 'pockets.ofBase':'من {f}',
+    'pockets.ringOf':'من {f}',
+    'xfer.auto':'تلقائي', 'auto.covered':'الرئيسي خلص، اتحوّل {amt} ج.م من الاحتياطي',
     'pockets.now':'اللي فاضل دلوقتي', 'pockets.saved':'اتحفظ', 'pockets.base':'الرقم الأساسي',
     'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
     'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
@@ -1058,6 +1071,8 @@ const I18N = {
     'pockets.xfer':'Transfer',
     'pockets.month':"This month's transfers", 'pockets.monthEmpty':'No transfers this month',
     'pockets.leftOf':'{l} left of {f}', 'pockets.left':'{l} left', 'pockets.ofBase':'of {f}',
+    'pockets.ringOf':'of {f}',
+    'xfer.auto':'Auto', 'auto.covered':'Main ran out, {amt} EGP came over from the reserve',
     'pockets.now':'Left right now', 'pockets.saved':'Saved', 'pockets.base':'Base amount',
     'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
     'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
@@ -2093,7 +2108,8 @@ function normalizeState(p) {
           CIRC.indexOf(x.to) >= 0 && x.from !== x.to && Number(x.amount) > 0)
         .map(x => ({id: x.id || uid(), from: x.from, to: x.to,
           amount: Math.round(Number(x.amount) * 100) / 100,
-          date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : today()})) : [],
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : today(),
+          auto: x.auto ? 1 : 0})) : [],
       seenHint: !!p.seenHint,
       hideNums: !!p.hideNums,
       trash: Array.isArray(p.trash) ? p.trash.filter(e => e && TRASH_KINDS.indexOf(e.kind) >= 0 && e.rec && e.rec.id &&
@@ -2278,6 +2294,25 @@ function leftoverOf(mkey) {
   const base = b > 0 ? b : netFor(mkey);
   return base - monthSpentOf(mkey);
 }
+/* item 47: when the main pocket runs out, the reserve covers the spend as a real transfer.
+   It is written like any other transfer, so it shows in the month's movements and he can delete it
+   to put things back. Nothing is recalculated behind his back. */
+function coverFromReserve(date) {
+  const d = date || today();
+  const mkey = monthKey(d);
+  if (!(budgetFor(mkey) > 0)) return 0;
+  let total = 0;
+  for (let i = 0; i < 12; i++) {
+    const short = -mainAvail(mkey);
+    if (!(short > 0.005)) break;
+    const avail = reserveBal();
+    if (!(avail > 0.005)) break;
+    const amt = Math.round(Math.min(short, avail) * 100) / 100;
+    S.transfers = (S.transfers || []).concat([{id: uid(), from: 'reserve', to: 'main', amount: amt, date: d, auto: true}]);
+    total = Math.round((total + amt) * 100) / 100;
+  }
+  return total;
+}
 function carrySummary(c) {
   if (!c) return '';
   const amt = fmt(c.amount) + ' ' + t('c.egp');
@@ -2293,23 +2328,23 @@ function carrySummary(c) {
 function pocketsCard(spent, budget, pct) {
   const mkey = nowKey();
   const mainVal = budget > 0 ? budget : spent;
-  const resLeft = pocketLeft('reserve');
+  const pm = pocketLeft('main'), pr = pocketLeft('reserve');
+  /* items 45 and 46: the circle is the gauge and the numbers sit inside it */
   const cards = [
-    circleCard(t('circ.main'), fmt(mainVal), budget > 0 ? pct : 0, 'var(--accent)', pocketLeftTxt('main', true), 'main'),
-    circleCard(t('circ.reserve'), fmt(reserveBal()), 1, '#7FD1FF',
-      (resLeft && Math.abs(resLeft.left - resLeft.from) > 0.005) ? t('pockets.ofBase', {f: isoNum(resLeft.from)}) : '', 'reserve'),
-    circleCard(t('circ.entrusted'), fmt(entrustedBal()), 1, '#C9A6FF', '', 'entrusted'),
-    circleCard(t('circ.owed'), fmt(owedBal()), 1, '#FFA6C9', '', 'owed')
+    ringCard(t('circ.main'), 'main', pm ? pm.left : pocketNow('main'), pm ? pm.from : 0, 'var(--accent)'),
+    ringCard(t('circ.reserve'), 'reserve', pr ? pr.left : reserveBal(), pr ? pr.from : 0, '#7FD1FF'),
+    ringCard(t('circ.entrusted'), 'entrusted', entrustedBal(), 0, '#C9A6FF'),
+    ringCard(t('circ.owed'), 'owed', owedBal(), 0, '#FFA6C9')
   ];
   const ic = (S.cur || {}).income || 'EGP';
   if (ic !== 'EGP' && rateOf(ic) > 0) {
-    cards.push(circleCard(t('circ.equiv') + ' ' + ic, fmt(Math.round(moneyIn(mainVal, ic) * 100) / 100), 1, '#FFC97F'));
+    cards.push(ringCard(t('circ.equiv') + ' ' + ic, null, Math.round(moneyIn(mainVal, ic) * 100) / 100, 0, '#FFC97F'));
   }
   const xm = xfersOf(mkey);
   const line = xm.length
     ? '<div class="xfer-line">' + xm.map(x =>
         '<span class="xl">' + esc(circName(x.from)) + '<span class="ar">' + (S.lang === 'ar' ? '←' : '→') + '</span>' + esc(circName(x.to)) +
-        ' <b class="num">' + fmt(x.amount) + '</b></span>').join('') + '</div>'
+        ' <b class="num">' + fmt(x.amount) + '</b>' + (x.auto ? '<i class="xa">' + esc(t('xfer.auto')) + '</i>' : '') + '</span>').join('') + '</div>'
     : '';
   return '<div class="sec" style="margin-top:2px"><div class="circ-head"><span class="t">' + esc(t('pockets.title')) + '</span>' +
     '<button class="sec-link tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
@@ -2343,7 +2378,7 @@ function pocketsView() {
           '<div class="ic" style="background:rgba(255,255,255,.05);border:1px solid var(--line)">' + ICON.repeat + '</div>' +
           '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="font-size:13px">' +
             esc(circName(x.from)) + (S.lang === 'ar' ? ' \u2190 ' : ' \u2192 ') + esc(circName(x.to)) + '</div>' +
-            '<div class="t2">' + esc(fullDate(x.date)) + '</div></div>' +
+            '<div class="t2">' + esc(fullDate(x.date)) + (x.auto ? ' · ' + esc(t('xfer.auto')) : '') + '</div></div>' +
           '<div class="amt num" style="font-size:13.5px">' + fmt(x.amount) + '</div>' +
           '<button class="icon-btn dgr tap" data-delxfer="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
         '</div>').join('') + '</div>'
@@ -2648,7 +2683,7 @@ function xferRows() {
     '<div class="sub row" style="padding:9px 0">' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="font-size:12.5px">' +
         esc(circName(x.from)) + (S.lang === 'ar' ? ' ← ' : ' → ') + esc(circName(x.to)) + '</div>' +
-        '<div class="t2">' + esc(fullDate(x.date)) + '</div></div>' +
+        '<div class="t2">' + esc(fullDate(x.date)) + (x.auto ? ' · ' + esc(t('xfer.auto')) : '') + '</div></div>' +
       '<div class="amt num" style="font-size:13px">' + fmt(x.amount) + '</div>' +
       '<button class="icon-btn dgr tap" data-delxfer="' + x.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
     '</div>').join('');
@@ -2922,11 +2957,13 @@ function emptyState(art, title, body, cta, action) {
     '<h4>' + esc(title) + '</h4><p>' + esc(body) + '</p>' +
     (cta ? '<button class="btn tap" ' + (String(action).startsWith('sheet:') ? 'data-sheet="' + action.slice(6) + '"' : 'data-nav="' + action + '"') + '>' + esc(cta) + '</button>' : '') + '</div>';
 }
-function ringSVG(pct, size, color) {
-  const r = (size / 2) - 6, c = 2 * Math.PI * r, off = c * (1 - clamp(pct, 0, 1));
+function ringSVG(pct, size, color, sw) {
+  const w = sw || 7;
+  const r = sw ? (size / 2) - (w / 2 + 1) : (size / 2) - 6;
+  const c = 2 * Math.PI * r, off = c * (1 - clamp(pct, 0, 1));
   return '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
-    '<circle class="trk" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke-width="7"/>' +
-    '<circle class="val" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke-width="7"' + (color ? ' style="stroke:' + color + '"' : '') + ' ' +
+    '<circle class="trk" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke-width="' + w + '"/>' +
+    '<circle class="val" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke-width="' + w + '"' + (color ? ' style="stroke:' + color + '"' : '') + ' ' +
     'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>';
 }
 /* the month's budget shown in the currency he chose beside the pound figure */
@@ -2940,10 +2977,20 @@ function moneyIn(egp, code) {
   const r = rateOf(code);
   return r > 0 ? egp / r : 0;
 }
-function circleCard(label, valueTxt, pct, color, sub, code) {
-  const body = '<div style="position:relative;display:grid;place-items:center">' + ringSVG(pct, 52, color) + '</div>' +
-    '<div class="cv num">' + esc(valueTxt) + '</div><div class="cl">' + esc(label) + '</div>' +
-    (sub ? '<div class="cs' + (code && pocketLeftBad(code) ? ' bad' : '') + '">' + esc(sub) + '</div>' : '');
+/* items 45 and 46: the name sits above the circle, the two numbers sit inside it, and nothing is
+   written under it. A full ring is 100% of what the pocket started with, and the ring shrinks as the
+   money leaves. A pocket with no base has nothing to measure, so its ring stays full. */
+function ringCard(label, code, left, from, color) {
+  const hasBase = from > 0;
+  const bad = hasBase && left < 0;
+  const pct = hasBase ? clamp(left / from, 0, 1) : 1;
+  const big = isoNum(left);
+  const tight = String(fmt(left)).length >= 8;
+  const body = '<div class="cl">' + esc(label) + '</div>' +
+    '<div class="rw">' + ringSVG(pct, 72, bad ? 'var(--danger)' : color, 6) +
+      '<div class="ri"><div class="rv num' + (tight ? ' sm' : '') + (bad ? ' bad' : '') + '">' + esc(big) + '</div>' +
+      (hasBase ? '<div class="rf">' + esc(t('pockets.ringOf', {f: isoNum(from)})) + '</div>' : '') +
+      '</div></div>';
   return code
     ? '<button class="circle tap" data-pocket="' + code + '">' + body + '</button>'
     : '<div class="circle">' + body + '</div>';
@@ -3437,10 +3484,12 @@ function saveExpense(keep) {
   const id = rec.id;
   if (draft.id) {
     S.txs = S.txs.map(x => x.id === draft.id ? rec : x);
-    saveState(); toast(t('to.updated'));
+    const covered = coverFromReserve(rec.date);
+    saveState(); toast(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : t('to.updated'));
   } else {
     S.txs.push(rec);
-    saveState(); toast(keep ? t('to.savedKeep') : t('to.saved'));
+    const covered = coverFromReserve(rec.date);
+    saveState(); toast(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : (keep ? t('to.savedKeep') : t('to.saved')));
   }
   /* the photo lives apart from the entries: if it cannot be written, the expense still stands */
   if (photo && photo.full) {
