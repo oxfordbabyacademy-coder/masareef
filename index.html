@@ -1984,7 +1984,7 @@ const QUICK_NAMES = {
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catBudgets:{}, alertPct:[50, 80], carry:{}, transfers:[],
   cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
-  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null,
+  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoWiped:0,
   nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
@@ -2104,6 +2104,7 @@ function normalizeState(p) {
         });
         return out;
       })(),
+      autoWiped: p.autoWiped ? 1 : 0,
       transfers: Array.isArray(p.transfers) ? p.transfers.filter(x => x && CIRC.indexOf(x.from) >= 0 &&
           CIRC.indexOf(x.to) >= 0 && x.from !== x.to && Number(x.amount) > 0)
         .map(x => ({id: x.id || uid(), from: x.from, to: x.to,
@@ -5765,25 +5766,39 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   link('apple-touch-icon', 'apple-touch-icon.png');
   link('icon', 'icon-192.png');
   if ('serviceWorker' in navigator) {
+    /* a new build has to reach the icon on its own. The worker skips waiting and claims the page,
+       so the page hears controllerchange the moment the new build takes over, and reloads itself
+       exactly once to run that build. The first install never reloads, because there was nothing
+       in control before it. */
+    const hadWorker = !!navigator.serviceWorker.controller;
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadWorker || swReloaded) return;
+      swReloaded = true;
+      location.reload();
+    });
     navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
-      /* a new build should reach the icon on its own: ask when the app comes back to the front,
-         and reload once when a new worker takes over */
       const check = () => { try { reg.update(); } catch (e) {} };
+      check();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
       window.addEventListener('online', check);
-      reg.addEventListener('updatefound', () => {
-        const sw = reg.installing;
-        if (!sw) return;
-        sw.addEventListener('statechange', () => {
-          if (sw.state === 'activated' && navigator.serviceWorker.controller) {
-            if (!sessionStorage.getItem('sw-reloaded')) { sessionStorage.setItem('sw-reloaded', '1'); location.reload(); }
-          }
-        });
-      });
+      window.addEventListener('focus', check);
     }).catch(() => {});
   }
 }
 purgeTrash();
+/* one time, on the first run of this build: the automatic covers written by the reverted step are
+   removed, so every pocket is back where it was. A transfer he made himself is left alone, and the
+   marker keeps this from running a second time. */
+(function wipeAutoCovers() {
+  if (S.autoWiped) return;
+  S.autoWiped = 1;
+  if (Array.isArray(S.transfers) && S.transfers.some(x => x && x.auto)) {
+    S.transfers = S.transfers.filter(x => !(x && x.auto));
+  }
+  if (S.autoReleased) delete S.autoReleased;
+  saveState();
+})();
 render();
 /* the report fonts are read once, at the start, so the tap that makes the PDF
    still counts as a tap when the file is handed to the phone */
