@@ -80,14 +80,14 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   line-height:1;font-size:14px;font-family:inherit;cursor:pointer;padding:0}
 .sale .x:active{color:var(--red-text);border-color:var(--red-line)}
 
-.doc{display:grid;grid-template-columns:1fr 74px 116px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.doc{display:grid;grid-template-columns:1fr 66px 110px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .doc:last-of-type{border-bottom:0}
 .doc .nm{font-size:13.5px;font-weight:600}
 .doc .nm small{display:block;font-size:10px;color:var(--dim);font-weight:500;letter-spacing:.02em}
 .doc .dn{font-size:13.5px;font-weight:650;text-align:right;color:var(--muted)}
 .doc .da{font-size:13.5px;font-weight:700;text-align:right}
 .doc .da.zero,.doc .dn.zero{color:var(--dim)}
-.dochead{display:grid;grid-template-columns:1fr 74px 116px;gap:8px;padding-bottom:2px}
+.dochead{display:grid;grid-template-columns:1fr 66px 110px;gap:8px;padding-bottom:2px}
 .dochead span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:right}
 .dochead span:first-child{text-align:left}
 
@@ -168,10 +168,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   <section class="card">
     <h2>Documents</h2>
     <div class="dochead"><span>Line</span><span>Number</span><span>Amount</span></div>
-    <div class="doc"><div class="nm">ULS<small>drives Life</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
-    <div class="doc"><div class="nm">Global<small>drives Global</small></div><div class="dn num" id="nGlobal">0</div><div class="da num" id="aGlobal">0</div></div>
-    <div class="doc"><div class="nm">P&amp;C<small>drives P&amp;C</small></div><div class="dn num" id="nPnc">0</div><div class="da num" id="aPnc">0</div></div>
-    <div class="doc"><div class="nm">Risk<small>drives Local Health</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
+    <div class="doc"><div class="nm">ULS<small>drives ULS + RISK</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
+    <div class="doc"><div class="nm">GHP<small>drives GHP</small></div><div class="dn num" id="nGlobal">0</div><div class="da num" id="aGlobal">0</div></div>
+    <div class="doc"><div class="nm">P&amp;C<small>drives MOTOR + Other retail</small></div><div class="dn num" id="nPnc">0</div><div class="da num" id="aPnc">0</div></div>
+    <div class="doc"><div class="nm">Risk<small>drives LH</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
     <div class="doc"><div class="nm">LH<small>line total</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
   </section>
 
@@ -181,10 +181,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       <div class="rate"><label>Premium</label><input id="rPremium" inputmode="decimal" value="60"><span class="pc">%</span></div>
       <div class="rate"><label>Policies</label><input id="rPolicies" inputmode="decimal" value="10"><span class="pc">%</span></div>
       <div class="rate"><label>Product mix</label><input id="rMix" inputmode="decimal" value="30"><span class="pc">%</span></div>
-      <div class="rate"><label>Life</label><input id="rLife" inputmode="decimal" value="22"><span class="pc">%</span></div>
-      <div class="rate"><label>Global</label><input id="rGlobal" inputmode="decimal" value="12"><span class="pc">%</span></div>
-      <div class="rate"><label>P&amp;C</label><input id="rPnc" inputmode="decimal" value="12"><span class="pc">%</span></div>
-      <div class="rate"><label>Local Health</label><input id="rLh" inputmode="decimal" value="54"><span class="pc">%</span></div>
+      <div class="rate"><label>ULS</label><input id="rUls" inputmode="decimal" value="20"><span class="pc">%</span></div>
+      <div class="rate"><label>RISK</label><input id="rRisk" inputmode="decimal" value="2"><span class="pc">%</span></div>
+      <div class="rate"><label>LH</label><input id="rLh" inputmode="decimal" value="54"><span class="pc">%</span></div>
+      <div class="rate"><label>GHP</label><input id="rGhp" inputmode="decimal" value="12"><span class="pc">%</span></div>
+      <div class="rate"><label>MOTOR</label><input id="rMotor" inputmode="decimal" value="11.8"><span class="pc">%</span></div>
+      <div class="rate"><label>Other retail</label><input id="rOther" inputmode="decimal" value="0.2"><span class="pc">%</span></div>
     </div>
   </section>
 
@@ -201,14 +203,18 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       <div class="amt num" id="oPremium">0</div></div>
     <div class="pay"><div><div class="t">Policies</div><div class="gate" id="gPolicies">—</div></div>
       <div class="amt num" id="oPolPay">0</div></div>
-    <div class="pay"><div><div class="t">Life</div><div class="gate" id="gLife">—</div></div>
-      <div class="amt num" id="oLife">0</div></div>
-    <div class="pay"><div><div class="t">Global</div><div class="gate" id="gGlobal">—</div></div>
-      <div class="amt num" id="oGlobal">0</div></div>
-    <div class="pay"><div><div class="t">P&amp;C</div><div class="gate" id="gPnc">—</div></div>
-      <div class="amt num" id="oPnc">0</div></div>
-    <div class="pay"><div><div class="t">Local Health</div><div class="gate" id="gLh">—</div></div>
+    <div class="pay"><div><div class="t">ULS</div><div class="gate" id="gUls">—</div></div>
+      <div class="amt num" id="oUls">0</div></div>
+    <div class="pay"><div><div class="t">RISK</div><div class="gate" id="gRisk">—</div></div>
+      <div class="amt num" id="oRisk">0</div></div>
+    <div class="pay"><div><div class="t">LH</div><div class="gate" id="gLh">—</div></div>
       <div class="amt num" id="oLh">0</div></div>
+    <div class="pay"><div><div class="t">GHP</div><div class="gate" id="gGhp">—</div></div>
+      <div class="amt num" id="oGhp">0</div></div>
+    <div class="pay"><div><div class="t">MOTOR</div><div class="gate" id="gMotor">—</div></div>
+      <div class="amt num" id="oMotor">0</div></div>
+    <div class="pay"><div><div class="t">Other retail</div><div class="gate" id="gOther">—</div></div>
+      <div class="amt num" id="oOther">0</div></div>
 
     <div style="height:12px"></div>
     <div class="row2"><span class="k">Total Bonus</span><span class="v num" id="oTotal">0</span></div>
@@ -231,11 +237,11 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   'use strict';
   var KEY = 'adsbc.v1';
   var PRODS = [
-    {k:'uls', name:'ULS'}, {k:'global', name:'Global'}, {k:'pnc', name:'P&C'},
+    {k:'uls', name:'ULS'}, {k:'global', name:'GHP'}, {k:'pnc', name:'P&C'},
     {k:'risk', name:'Risk'}, {k:'lh', name:'LH'}
   ];
   var DEFAULTS = {basic:7500, target:250000, cola:3500, transport:4000,
-    rPremium:60, rPolicies:10, rMix:30, rLife:22, rGlobal:12, rPnc:12, rLh:54};
+    rPremium:60, rPolicies:10, rMix:30, rUls:20, rRisk:2, rLh:54, rGhp:12, rMotor:11.8, rOther:0.2};
   var IDS = Object.keys(DEFAULTS);
   var sales = [];
   var pick = 'uls';
@@ -346,26 +352,31 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var premiumPart = num($('rPremium').value) / 100 * bonus;
     var policiesPart = num($('rPolicies').value) / 100 * bonus;
     var mixPart = num($('rMix').value) / 100 * bonus;
-    var lifeShare = num($('rLife').value) / 100 * mixPart;
-    var globalShare = num($('rGlobal').value) / 100 * mixPart;
-    var pncShare = num($('rPnc').value) / 100 * mixPart;
+    var ulsShare = num($('rUls').value) / 100 * mixPart;
+    var riskShare = num($('rRisk').value) / 100 * mixPart;
     var lhShare = num($('rLh').value) / 100 * mixPart;
+    var ghpShare = num($('rGhp').value) / 100 * mixPart;
+    var motorShare = num($('rMotor').value) / 100 * mixPart;
+    var otherShare = num($('rOther').value) / 100 * mixPart;
 
     var premiumGate = achieved >= 0.8 * target;
     var policiesGate = policies >= 8;
-    var lifeGate = amounts.uls >= 0.15 * target;
-    var globalGate = amounts.global >= 0.10 * target;
+    var ulsGate = amounts.uls >= 0.15 * target;
+    var ghpGate = amounts.global >= 0.10 * target;
     var pncGate = amounts.pnc >= 0.20 * target;
     var lhGate = amounts.risk >= 0.55 * target;
 
     var premium = premiumGate ? pct * premiumPart : 0;
     var polPay = policiesGate ? (policies / 8) * policiesPart : 0;
-    var life = lifeGate ? lifeShare : 0;
-    var glob = globalGate ? globalShare : 0;
-    var pnc = pncGate ? pncShare : 0;
-    var lh = lhGate ? lhShare : 0;
+    /* the two halves of a split line ride the gate of the line they came from */
+    var pUls = ulsGate ? ulsShare : 0;
+    var pRisk = ulsGate ? riskShare : 0;
+    var pLh = lhGate ? lhShare : 0;
+    var pGhp = ghpGate ? ghpShare : 0;
+    var pMotor = pncGate ? motorShare : 0;
+    var pOther = pncGate ? otherShare : 0;
 
-    var totalBonus = premium + polPay + life + glob + pnc + lh;
+    var totalBonus = premium + polPay + pUls + pRisk + pLh + pGhp + pMotor + pOther;
 
     var tierBase = amounts.uls + amounts.risk;
     var mult = tierBase < 40000 ? 0.8 : tierBase < 60001 ? 1 : tierBase < 80001 ? 1.2 : tierBase < 120001 ? 1.3 : 1.5;
@@ -382,19 +393,23 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
     $('oPremium').textContent = fmt(premium);
     $('oPolPay').textContent = fmt(polPay);
-    $('oLife').textContent = fmt(life);
-    $('oGlobal').textContent = fmt(glob);
-    $('oPnc').textContent = fmt(pnc);
-    $('oLh').textContent = fmt(lh);
+    $('oUls').textContent = fmt(pUls);
+    $('oRisk').textContent = fmt(pRisk);
+    $('oLh').textContent = fmt(pLh);
+    $('oGhp').textContent = fmt(pGhp);
+    $('oMotor').textContent = fmt(pMotor);
+    $('oOther').textContent = fmt(pOther);
 
     gate($('gPremium'), premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')');
     gate($('gPolicies'), policiesGate, 'policies ≥ 8');
-    gate($('gLife'), lifeGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
-    gate($('gGlobal'), globalGate, 'Global ≥ 10% of target (' + fmt(0.10 * target) + ')');
-    gate($('gPnc'), pncGate, 'P&C ≥ 20% of target (' + fmt(0.20 * target) + ')');
+    gate($('gUls'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
+    gate($('gRisk'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
     gate($('gLh'), lhGate, 'Risk ≥ 55% of target (' + fmt(0.55 * target) + ')');
+    gate($('gGhp'), ghpGate, 'GHP ≥ 10% of target (' + fmt(0.10 * target) + ')');
+    gate($('gMotor'), pncGate, 'P&C ≥ 20% of target (' + fmt(0.20 * target) + ')');
+    gate($('gOther'), pncGate, 'P&C ≥ 20% of target (' + fmt(0.20 * target) + ')');
 
-    ['oPremium','oPolPay','oLife','oGlobal','oPnc','oLh'].forEach(function(id){
+    ['oPremium','oPolPay','oUls','oRisk','oLh','oGhp','oMotor','oOther'].forEach(function(id){
       $(id).classList.toggle('zero', num($(id).textContent.replace(/,/g,'')) === 0);
     });
 
