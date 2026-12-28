@@ -553,6 +553,11 @@ b,strong{font-weight:650}
 .ri .rv.sm{font-size:9.5px;letter-spacing:-.6px}
 .ri .rv.bad{color:var(--danger)}
 .ri .rf{font-size:7px;color:var(--muted);white-space:nowrap;margin-top:2px;letter-spacing:-.1px}
+.pay-pill{font-family:inherit;display:inline-flex;align-items:center;gap:4px;margin-top:5px;
+  font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--muted);-webkit-tap-highlight-color:transparent}
+.pay-pill svg{width:11px;height:11px;stroke-width:2.6}
+.pay-pill.on{color:var(--accent);border-color:rgba(200,255,77,.45);background:var(--accent-soft)}
 .xfer-line .xl .xa{font-style:normal;font-size:9px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 5px}
 .circ-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 9px}
 .circ-head .t{font-size:13px;font-weight:600;color:var(--muted)}
@@ -812,6 +817,7 @@ const I18N = {
     'ded.nTax':'ضريبة الدخل', 'ded.nSoc':'التأمينات الاجتماعية', 'ded.nHealth':'التأمين الصحي',
     'ded.nLife':'التأمين على الحياة', 'ded.nLifeInv':'التأمين على الحياة والاستثمار',
     'ded.nInst':'أقساط شهرية', 'ded.nOther':'خصومات أخرى', 'ded.empty':'مفيش خصومات مسجلة.', 'ded.needName':'اكتب الاسم والمبلغ',
+    'ded.paid':'اندفع', 'ded.unpaid':'ما اندفعش', 'ded.paidCount':'اندفع {p} من {a}',
     'ded.deleteTitle':'تحذف الخصم؟', 'ded.deleteBody':'هيتشال من حساب الصافي.',
     'ded.quarterlyFrom':'كل ٣ شهور · يبدأ {m}', 'ded.startsFrom':'يبدأ من {m}', 'ded.notThisMonth':'مش في الشهر ده',
     'to.dedSaved':'تم حفظ الخصم', 'to.dedUpdated':'تم تحديث الخصم', 'to.dedDeleted':'تم حذف الخصم',
@@ -1112,6 +1118,7 @@ const I18N = {
     'ded.nTax':'Income tax', 'ded.nSoc':'Social insurance', 'ded.nHealth':'Health insurance',
     'ded.nLife':'Life insurance', 'ded.nLifeInv':'Life and investment insurance',
     'ded.nInst':'Monthly instalments', 'ded.nOther':'Other deductions', 'ded.empty':'No deductions yet.', 'ded.needName':'Add a name and an amount',
+    'ded.paid':'Paid', 'ded.unpaid':'Not paid', 'ded.paidCount':'{p} of {a} paid',
     'ded.deleteTitle':'Delete this deduction?', 'ded.deleteBody':'It will be removed from the net.',
     'ded.quarterlyFrom':'Every 3 months · from {m}', 'ded.startsFrom':'Starts {m}', 'ded.notThisMonth':'not this month',
     'to.dedSaved':'Deduction saved', 'to.dedUpdated':'Deduction updated', 'to.dedDeleted':'Deduction deleted',
@@ -1885,6 +1892,24 @@ function dedActive(ded, mkey) {
   return (((my - sy) * 12 + (mm - sm)) % step + step) % step === 0;
 }
 const deductionsFor = mkey => sumOf((S.deductions || []).filter(d => dedActive(d, mkey)));
+/* item 51: a fixed monthly deduction can be marked as paid for the month. The mark is only a mark:
+   the deduction already comes off the income, so it never becomes an expense and no total moves. */
+function dedPaidOn(d, mkey) {
+  const m = (S.dedPaid || {})[mkey || nowKey()];
+  return !!(d && m && m[d.id]);
+}
+function setDedPaid(id, on) {
+  const mkey = nowKey();
+  const all = Object.assign({}, S.dedPaid || {});
+  const month = Object.assign({}, all[mkey] || {});
+  if (on) month[id] = 1; else delete month[id];
+  if (Object.keys(month).length) all[mkey] = month; else delete all[mkey];
+  S.dedPaid = all;
+}
+function dedPaidCount(mkey) {
+  const mk = mkey || nowKey();
+  return (S.deductions || []).filter(d => dedActive(d, mk) && dedPaidOn(d, mk)).length;
+}
 const netFor = mkey => grossFor(mkey) - deductionsFor(mkey);
 /* the budget is whatever he sets; it is not capped at the net any more, and can sit above income */
 /* his own budget, plus a leftover he chose to roll into this month (nothing else joins it) */
@@ -1984,7 +2009,7 @@ const QUICK_NAMES = {
 const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catBudgets:{}, alertPct:[50, 80], carry:{}, transfers:[],
   cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
-  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoWiped:0,
+  hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoWiped:0, dedPaid:{},
   nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
@@ -2105,6 +2130,13 @@ function normalizeState(p) {
         return out;
       })(),
       autoWiped: p.autoWiped ? 1 : 0,
+      dedPaid: (p.dedPaid && typeof p.dedPaid === 'object' && !Array.isArray(p.dedPaid))
+        ? Object.keys(p.dedPaid).reduce((out, k) => {
+            if (!/^\d{4}-\d{2}$/.test(k) || !p.dedPaid[k] || typeof p.dedPaid[k] !== 'object') return out;
+            const mark = Object.keys(p.dedPaid[k]).filter(id => p.dedPaid[k][id]);
+            if (mark.length) out[k] = mark.reduce((m, id) => { m[id] = 1; return m; }, {});
+            return out;
+          }, {}) : {},
       transfers: Array.isArray(p.transfers) ? p.transfers.filter(x => x && CIRC.indexOf(x.from) >= 0 &&
           CIRC.indexOf(x.to) >= 0 && x.from !== x.to && Number(x.amount) > 0)
         .map(x => ({id: x.id || uid(), from: x.from, to: x.to,
@@ -3709,10 +3741,14 @@ function dedRowsHtml() {
     const notes = [];
     if (fq !== 'monthly') notes.push(t('ded.startsFrom', {m: monthLabel(d.startMonth || mkey)}) + (on ? '' : ' · ' + t('ded.notThisMonth')));
     if (d.endMonth) notes.push(t('set.endMonth') + ' ' + monthLabel(d.endMonth) + (entryActive(d, mkey) ? '' : ' · ' + t('c.ended')));
+    const paid = dedPaidOn(d, mkey);
     return '<div class="sub row wrap tap" data-editd="' + d.id + '"' + (on ? '' : ' style="opacity:.55"') + '>' +
       '<div class="ic">' + ICON.trend + '</div>' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;line-height:1.3">' + esc(d.name) + '</div>' +
-        '<div class="t2">' + esc(kind) + '</div></div>' +
+        '<div class="t2">' + esc(kind) + '</div>' +
+        (on ? '<button class="pay-pill tap' + (paid ? ' on' : '') + '" data-dedpaid="' + d.id + '">' +
+          (paid ? ICON.check : '') + esc(paid ? t('ded.paid') : t('ded.unpaid')) + '</button>' : '') +
+      '</div>' +
       '<div class="amt num" dir="ltr">−' + fmt(d.amount) + '<small>' + esc(t('c.egp')) + '</small></div>' +
       '<button class="icon-btn dgr tap" data-deld="' + d.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
       (notes.length ? '<div class="shift-note" style="color:' + (on ? 'var(--accent)' : 'var(--dim)') + '">' + esc(notes.join(' · ')) + '</div>' : '') +
@@ -3841,7 +3877,12 @@ function settingsView() {
           (anyMissingRate().length ? esc(t('home.rateMissing'))
             : ((S.incomes.length || (S.oneOffs || []).length) ? fmt(netFor(nowKey())) + ' ' + esc(t('c.egp')) : esc(t('set.incomeEmpty')))) +
           '<span class="chev">' + ICON.chevron + '</span></button></div>' +
-      '<div class="set-row"><div class="lbl"><b>' + esc(t('ded.title')) + '</b><span>' + esc(t('set.dedHint')) + '</span></div>' +
+      '<div class="set-row"><div class="lbl"><b>' + esc(t('ded.title')) + '</b><span>' + esc(t('set.dedHint')) + '</span>' +
+        (deductionsFor(nowKey()) > 0
+          ? '<em class="dim" style="font-style:normal;display:block;font-size:10.5px;margin-top:3px;color:' +
+            (dedPaidCount() ? 'var(--accent)' : 'var(--dim)') + '">' +
+            esc(t('ded.paidCount', {p: dedPaidCount(), a: (S.deductions || []).filter(d => dedActive(d, nowKey())).length})) + '</em>'
+          : '') + '</div>' +
         '<button class="pill' + (deductionsFor(nowKey()) > 0 ? ' bad' : '') + ' tap" data-nav="ded">' +
           (deductionsFor(nowKey()) > 0 ? '<span dir="ltr">−' + fmt(deductionsFor(nowKey())) + '</span> ' + esc(t('c.egp')) : esc(t('set.dedEmpty'))) +
           '<span class="chev">' + ICON.chevron + '</span></button></div>' +
@@ -5325,7 +5366,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5456,6 +5497,10 @@ document.addEventListener('click', ev => {
       name: (n != null ? n : (sheet.name || '')), amount: (a != null ? a : sheet.amount),
       startMonth: (st || sheet.startMonth), endMonth: (en || sheet.endMonth || null)});
     renderSheet(); return;
+  }
+  if (d.dedpaid) {
+    setDedPaid(d.dedpaid, !dedPaidOn({id: d.dedpaid}));
+    saveState(); render(); return;
   }
   if (d.dednamepick) {
     sheet = Object.assign({}, sheet, {type: 'ded', name: t('ded.n' + d.dednamepick), custom: false});
