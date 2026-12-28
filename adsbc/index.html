@@ -132,6 +132,33 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .reset{margin-top:12px;width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;
   color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;padding:11px;cursor:pointer}
 .reset:active{transform:scale(.995)}
+
+.arc{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:stretch}
+.arc select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:14px;color:var(--text);font-family:inherit;font-size:14px;font-weight:650;padding:11px 34px 11px 13px;
+  outline:none;width:100%;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.arc select:focus{border-color:var(--red-line)}
+.pdf{background:var(--blue);border:1px solid var(--blue-line);border-radius:14px;color:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:750;letter-spacing:.02em;padding:0 16px;cursor:pointer;white-space:nowrap}
+.pdf:active{transform:scale(.985)}
+.arcsum{font-size:10.5px;color:var(--dim);margin:10px 2px 0;line-height:1.55}
+.arcsum b{color:var(--muted);font-weight:650}
+
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(3,4,10,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:22px}
+.ovl[hidden]{display:none}
+.dlg{width:100%;max-width:330px;background:#0B1020;border:1px solid var(--line);border-radius:22px;padding:20px 18px 16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.dlg h3{margin:0 0 8px;font-size:15.5px;font-weight:750;letter-spacing:.1px}
+.dlg p{margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.55}
+.dlg p b{color:var(--text);font-weight:650}
+.dlgbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{border-radius:13px;font-family:inherit;font-size:12.5px;font-weight:700;padding:11px;cursor:pointer;border:1px solid var(--line)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--text)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -143,6 +170,15 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       <p>AXA Direct Sales Bonus Calculator</p>
     </div>
   </header>
+
+  <section class="card">
+    <h2>Monthly archive</h2>
+    <div class="arc">
+      <select id="monthSel" aria-label="Month"></select>
+      <button class="pdf" id="pdfBtn" type="button">Export PDF</button>
+    </div>
+    <p class="arcsum" id="arcSum">&nbsp;</p>
+  </section>
 
   <section class="card">
     <h2>Inputs</h2>
@@ -231,6 +267,18 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
   <p class="note">A line that fails its gate pays 0. New sales multiplier is set by ULS + RISK: under 40,000 ×0.8, up to 60,000 ×1, up to 80,000 ×1.2, up to 120,000 ×1.3, above that ×1.5.</p>
   <button class="reset" id="reset">Reset to sheet defaults</button>
+
+  <div class="ovl" id="ovl" hidden>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <h3 id="dlgT">Reset to sheet defaults?</h3>
+      <p>This clears the sales entered in <b id="dlgM">this month</b> and puts every field back to the sheet defaults.
+         Months already in the archive stay, and this month is saved there before it is cleared.</p>
+      <div class="dlgbtns">
+        <button class="btn ghost" id="dlgNo" type="button">Cancel</button>
+        <button class="btn danger" id="dlgYes" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -255,6 +303,66 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   var fmt = function(n){ return nf.format(Math.round((Number(n) || 0) * 100) / 100); };
   var pctTxt = function(w){ return String(Math.round((Number(w) || 0) * 1000) / 1000); };
 
+  /* ---------- months ---------- */
+  var MKEY = 'adsbc.months.v1';
+  var MONTHS = {};
+  var selMonth = null;
+  var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function monthKey(d){
+    var t = d ? new Date(d) : new Date();
+    if (!t || isNaN(t.getTime())) t = new Date();
+    return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2);
+  }
+  function monthLabel(k){
+    var q = String(k || '').split('-');
+    var m = MN[parseInt(q[1], 10) - 1] || q[1];
+    return m + ' ' + q[0];
+  }
+  function loadMonths(){
+    try { MONTHS = JSON.parse(localStorage.getItem(MKEY) || '{}') || {}; } catch (e) { MONTHS = {}; }
+  }
+  function saveMonths(){
+    try { localStorage.setItem(MKEY, JSON.stringify(MONTHS)); } catch (e) {}
+  }
+  function inputsNow(){
+    var o = {};
+    IDS.forEach(function(k){ o[k] = num($(k).value); });
+    return o;
+  }
+  /* a sale belongs to the month it was entered in: when the month turns, the old ones move to the archive */
+  function rollOver(){
+    var cur = monthKey(), keep = [], moved = 0;
+    sales.forEach(function(x){
+      var m = monthKey(x.d);
+      if (m === cur) { keep.push(x); return; }
+      var slot = MONTHS[m] = MONTHS[m] || {sales: [], inputs: null, savedAt: null};
+      slot.sales.push(x);
+      if (!slot.inputs) slot.inputs = inputsNow();
+      if (!slot.savedAt) slot.savedAt = new Date().toISOString();
+      moved++;
+    });
+    if (moved) { sales = keep; saveMonths(); save(); }
+  }
+  /* before a reset wipes the working month, that month is kept in the archive */
+  function archiveCurrent(){
+    if (!sales.length) return;
+    MONTHS[monthKey()] = {sales: sales.slice(), inputs: inputsNow(), savedAt: new Date().toISOString()};
+    saveMonths();
+  }
+  function archiveKeys(){
+    var cur = monthKey(), k = {};
+    Object.keys(MONTHS).forEach(function(m){ k[m] = 1; });
+    if (sales.length) k[cur] = 1;
+    return Object.keys(k).sort().reverse();
+  }
+  function isLive(k){ return k === monthKey() && sales.length > 0; }
+  function monthSales(k){ return isLive(k) ? sales : ((MONTHS[k] && MONTHS[k].sales) || []); }
+  function monthInputs(k){
+    if (isLive(k)) return inputsNow();
+    if (MONTHS[k] && MONTHS[k].inputs) return MONTHS[k].inputs;
+    return inputsNow();
+  }
+
   function load(){
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -266,14 +374,14 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
           if (!s || !s.p) return null;
           var k = MAP[s.p] || s.p;
           if (!PRODS.some(function(p){ return p.k === k; })) return null;
-          return {p:k, a:Number(s.a) || 0, n:Number(s.n) || 1};
+          return {p:k, a:Number(s.a) || 0, n:Number(s.n) || 1, d:s.d || new Date().toISOString()};
         }).filter(function(s){ return !!s; });
       } else {
         /* the manual entry fields the first build had become one sale per line, so no figure is lost */
         var OLD = {uls:'uls', global:'ghp', pnc:'motor', risk:'risk', lh:'lh'};
         Object.keys(OLD).forEach(function(old){
           var a = num(raw[old + 'Amount']), n = num(raw[old + 'Num']);
-          if (a || n) sales.push({p:OLD[old], a:a, n:n || 1});
+          if (a || n) sales.push({p:OLD[old], a:a, n:n || 1, d:new Date().toISOString()});
         });
       }
     } catch (e) {}
@@ -346,107 +454,256 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     });
   }
 
-  function calc(){
-    var basic = num($('basic').value), target = num($('target').value);
-    var cola = num($('cola').value), transport = num($('transport').value);
-
+  function compute(list, P){
+    var basic = Number(P.basic) || 0, target = Number(P.target) || 0;
     var bonus = 1.75 * basic;
-
-    var T = perLine();
-    var amounts = {uls:T.uls.a, risk:T.risk.a, lh:T.lh.a, ghp:T.ghp.a, motor:T.motor.a, other:T.other.a};
-    var counts  = {uls:T.uls.n, risk:T.risk.n, lh:T.lh.n, ghp:T.ghp.n, motor:T.motor.n, other:T.other.n};
+    var t = {};
+    PRODS.forEach(function(p){ t[p.k] = {n:0, a:0}; });
+    (list || []).forEach(function(x){ if (t[x.p]) { t[x.p].n += Number(x.n) || 0; t[x.p].a += Number(x.a) || 0; } });
+    var amounts = {uls:t.uls.a, risk:t.risk.a, lh:t.lh.a, ghp:t.ghp.a, motor:t.motor.a, other:t.other.a};
+    var counts  = {uls:t.uls.n, risk:t.risk.n, lh:t.lh.n, ghp:t.ghp.n, motor:t.motor.n, other:t.other.n};
     var achieved = 0, policies = 0, k;
     for (k in amounts) achieved += amounts[k];
     for (k in counts) policies += counts[k];
     var pct = target > 0 ? achieved / target : 0;
 
-    var premiumPart = num($('rPremium').value) / 100 * bonus;
-    var policiesPart = num($('rPolicies').value) / 100 * bonus;
-    var mixPart = num($('rMix').value) / 100 * bonus;
-    var ulsShare = num($('rUls').value) / 100 * mixPart;
-    var riskShare = num($('rRisk').value) / 100 * mixPart;
-    var lhShare = num($('rLh').value) / 100 * mixPart;
-    var ghpShare = num($('rGhp').value) / 100 * mixPart;
-    var motorShare = num($('rMotor').value) / 100 * mixPart;
-    var otherShare = num($('rOther').value) / 100 * mixPart;
+    var premiumPart = (Number(P.rPremium) || 0) / 100 * bonus;
+    var policiesPart = (Number(P.rPolicies) || 0) / 100 * bonus;
+    var mixPart = (Number(P.rMix) || 0) / 100 * bonus;
+    var w = {uls:Number(P.rUls) || 0, risk:Number(P.rRisk) || 0, lh:Number(P.rLh) || 0,
+             ghp:Number(P.rGhp) || 0, motor:Number(P.rMotor) || 0, other:Number(P.rOther) || 0};
+    var share = function(wt){ return wt / 100 * mixPart; };
+    /* the threshold is money, so it is rounded to the piaster: an amount exactly on it must pass */
+    var thr = function(wt){ return Math.round(wt / 100 * target * 100) / 100; };
 
     var premiumGate = achieved >= 0.8 * target;
     var policiesGate = policies >= 8;
     /* each product's gate is its own weight share of the target, read against its own amount */
-    var w = {uls:num($('rUls').value), risk:num($('rRisk').value), lh:num($('rLh').value),
-             ghp:num($('rGhp').value), motor:num($('rMotor').value), other:num($('rOther').value)};
-    /* the threshold is money, so it is rounded to the piaster: an amount exactly on it must pass */
-    var thr = function(wt){ return Math.round(wt / 100 * target * 100) / 100; };
-    var ulsGate = amounts.uls >= thr(w.uls);
-    var riskGate = amounts.risk >= thr(w.risk);
-    var lhGate = amounts.lh >= thr(w.lh);
-    var ghpGate = amounts.ghp >= thr(w.ghp);
-    var motorGate = amounts.motor >= thr(w.motor);
-    var otherGate = amounts.other >= thr(w.other);
+    var g = {uls: amounts.uls >= thr(w.uls), risk: amounts.risk >= thr(w.risk), lh: amounts.lh >= thr(w.lh),
+             ghp: amounts.ghp >= thr(w.ghp), motor: amounts.motor >= thr(w.motor), other: amounts.other >= thr(w.other)};
 
     var premium = premiumGate ? pct * premiumPart : 0;
     var polPay = policiesGate ? (policies / 8) * policiesPart : 0;
-    var pUls = ulsGate ? ulsShare : 0;
-    var pRisk = riskGate ? riskShare : 0;
-    var pLh = lhGate ? lhShare : 0;
-    var pGhp = ghpGate ? ghpShare : 0;
-    var pMotor = motorGate ? motorShare : 0;
-    var pOther = otherGate ? otherShare : 0;
-
-    var totalBonus = premium + polPay + pUls + pRisk + pLh + pGhp + pMotor + pOther;
+    var pay = {uls: g.uls ? share(w.uls) : 0, risk: g.risk ? share(w.risk) : 0, lh: g.lh ? share(w.lh) : 0,
+               ghp: g.ghp ? share(w.ghp) : 0, motor: g.motor ? share(w.motor) : 0, other: g.other ? share(w.other) : 0};
+    var totalBonus = premium + polPay + pay.uls + pay.risk + pay.lh + pay.ghp + pay.motor + pay.other;
 
     var tierBase = amounts.uls + amounts.risk;
     var mult = tierBase < 40000 ? 0.8 : tierBase < 60001 ? 1 : tierBase < 80001 ? 1.2 : tierBase < 120001 ? 1.3 : 1.5;
     var newSales = totalBonus * mult;
     var withSalary = newSales + basic;
-    var allTotal = withSalary + cola + transport;
+    var allTotal = withSalary + (Number(P.cola) || 0) + (Number(P.transport) || 0);
 
-    renderDocs(T, w);
+    return {t:t, amounts:amounts, counts:counts, achieved:achieved, policies:policies, pct:pct, bonus:bonus,
+      premium:premium, polPay:polPay, pay:pay, totalBonus:totalBonus, mult:mult, newSales:newSales,
+      withSalary:withSalary, allTotal:allTotal, w:w, thr:thr, g:g, premiumGate:premiumGate, policiesGate:policiesGate};
+  }
 
-    $('oBonus').textContent = fmt(bonus);
-    $('oAchieved').textContent = fmt(achieved);
-    $('oPolicies').textContent = fmt(policies);
-    $('oPct').textContent = (Math.round(pct * 1000) / 10) + '%';
+  function calc(){
+    var P = inputsNow();
+    var R = compute(sales, P);
+    var target = Number(P.target) || 0;
+    renderDocs(R.t, R.w);
 
-    $('oPremium').textContent = fmt(premium);
-    $('oPolPay').textContent = fmt(polPay);
-    $('oUls').textContent = fmt(pUls);
-    $('oRisk').textContent = fmt(pRisk);
-    $('oLh').textContent = fmt(pLh);
-    $('oGhp').textContent = fmt(pGhp);
-    $('oMotor').textContent = fmt(pMotor);
-    $('oOther').textContent = fmt(pOther);
+    $('oBonus').textContent = fmt(R.bonus);
+    $('oAchieved').textContent = fmt(R.achieved);
+    $('oPolicies').textContent = fmt(R.policies);
+    $('oPct').textContent = (Math.round(R.pct * 1000) / 10) + '%';
 
-    var gateTxt = function(name, wt){ return name + ' ≥ ' + pctTxt(wt) + '% of target (' + fmt(thr(wt)) + ')'; };
-    gate($('gPremium'), premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')');
-    gate($('gPolicies'), policiesGate, 'policies ≥ 8');
-    gate($('gUls'), ulsGate, gateTxt('ULS', w.uls));
-    gate($('gRisk'), riskGate, gateTxt('RISK', w.risk));
-    gate($('gLh'), lhGate, gateTxt('LH', w.lh));
-    gate($('gGhp'), ghpGate, gateTxt('GHP', w.ghp));
-    gate($('gMotor'), motorGate, gateTxt('MOTOR', w.motor));
-    gate($('gOther'), otherGate, gateTxt('Other retail', w.other));
+    $('oPremium').textContent = fmt(R.premium);
+    $('oPolPay').textContent = fmt(R.polPay);
+    $('oUls').textContent = fmt(R.pay.uls);
+    $('oRisk').textContent = fmt(R.pay.risk);
+    $('oLh').textContent = fmt(R.pay.lh);
+    $('oGhp').textContent = fmt(R.pay.ghp);
+    $('oMotor').textContent = fmt(R.pay.motor);
+    $('oOther').textContent = fmt(R.pay.other);
+
+    var gateTxt = function(name, wt){ return name + ' ≥ ' + pctTxt(wt) + '% of target (' + fmt(R.thr(wt)) + ')'; };
+    gate($('gPremium'), R.premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')');
+    gate($('gPolicies'), R.policiesGate, 'policies ≥ 8');
+    gate($('gUls'), R.g.uls, gateTxt('ULS', R.w.uls));
+    gate($('gRisk'), R.g.risk, gateTxt('RISK', R.w.risk));
+    gate($('gLh'), R.g.lh, gateTxt('LH', R.w.lh));
+    gate($('gGhp'), R.g.ghp, gateTxt('GHP', R.w.ghp));
+    gate($('gMotor'), R.g.motor, gateTxt('MOTOR', R.w.motor));
+    gate($('gOther'), R.g.other, gateTxt('Other retail', R.w.other));
 
     ['oPremium','oPolPay','oUls','oRisk','oLh','oGhp','oMotor','oOther'].forEach(function(id){
       $(id).classList.toggle('zero', num($(id).textContent.replace(/,/g,'')) === 0);
     });
 
-    $('oTotal').textContent = fmt(totalBonus);
-    $('oMult').textContent = '×' + mult;
-    $('oNew').textContent = fmt(newSales);
-    $('oSalary').textContent = fmt(withSalary);
-    $('oAll').textContent = fmt(allTotal);
+    $('oTotal').textContent = fmt(R.totalBonus);
+    $('oMult').textContent = '×' + R.mult;
+    $('oNew').textContent = fmt(R.newSales);
+    $('oSalary').textContent = fmt(R.withSalary);
+    $('oAll').textContent = fmt(R.allTotal);
+
+    renderArchive();
   }
 
   function addSale(){
     var v = num($('qaAmount').value);
     if (!(v > 0)) { $('qaAmount').focus(); return; }
-    sales.push({p:pick, a:v, n:1});
+    sales.push({p:pick, a:v, n:1, d:new Date().toISOString()});
     $('qaAmount').value = '';
     renderSales(); calc(); save();
     var b = $('qaAdd'), was = b.textContent;
     b.textContent = 'Added'; b.classList.add('done');
     setTimeout(function(){ b.textContent = was; b.classList.remove('done'); }, 900);
+  }
+
+  /* ---------- the archive panel ---------- */
+  function renderArchive(){
+    var keys = archiveKeys(), cur = monthKey(), sel = $('monthSel');
+    if (!keys.length) keys = [cur];
+    if (!selMonth || keys.indexOf(selMonth) < 0) selMonth = cur;
+    if (keys.indexOf(selMonth) < 0) selMonth = keys[0];
+    var want = selMonth, sig = keys.join(',') + '|' + (isLive(cur) ? 'live' : 'saved');
+    /* the list is only rebuilt when the months themselves change, so an open picker is never yanked away */
+    if (sel.getAttribute('data-sig') !== sig){
+      sel.innerHTML = '';
+      keys.forEach(function(k){
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = monthLabel(k) + (isLive(k) ? ' · current' : ' · saved');
+        sel.appendChild(o);
+      });
+      sel.setAttribute('data-sig', sig);
+    }
+    sel.value = want;
+    var R = compute(monthSales(want), monthInputs(want));
+    $('arcSum').innerHTML = '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
+      ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal);
+  }
+
+  /* ---------- a real PDF, written byte by byte ---------- */
+  var WINANSI = {'×':0xD7, '≥':0xB3, '—':0x97, '·':0xB7, '–':0x96};
+  function toBytes(str){
+    var out = [];
+    for (var i = 0; i < str.length; i++){
+      var c = str.charAt(i);
+      out.push(WINANSI[c] || (str.charCodeAt(i) & 0xFF));
+    }
+    return out;
+  }
+  function pdfEsc(t){ return String(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  function charW(ch, size, bold){
+    if (ch === ' ') return 0.278 * size;
+    if (ch >= '0' && ch <= '9') return 0.556 * size;
+    if ('.,:;'.indexOf(ch) >= 0) return 0.278 * size;
+    if (ch >= 'A' && ch <= 'Z') return (bold ? 0.722 : 0.667) * size;
+    return (bold ? 0.556 : 0.5) * size;
+  }
+  function textW(t, size, bold){
+    var w = 0;
+    for (var i = 0; i < t.length; i++) w += charW(t.charAt(i), size, bold);
+    return w;
+  }
+  function makePdf(rows){
+    var y = 796, cs = '';
+    rows.forEach(function(r){
+      var size = r.size || 10, bold = !!r.bold;
+      y -= (r.gap || 0);
+      if (r.rule){ cs += '0.7 w 0.78 0.79 0.82 RG 48 ' + (Math.round(y * 100) / 100) + ' m 547 ' + (Math.round(y * 100) / 100) + ' l S\n'; y -= 9; return; }
+      if (r.left != null){
+        var lx = 48, rx = 547 - textW(r.right, size, bold);
+        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 ' + lx + ' ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.left) + ') Tj ET\n';
+        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 ' + (Math.round(rx * 100) / 100) + ' ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.right) + ') Tj ET\n';
+      } else {
+        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 48 ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.text) + ') Tj ET\n';
+      }
+      y -= size + (r.after != null ? r.after : 4);
+    });
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+      '<< /Length ' + toBytes(cs).length + ' >>\nstream\n' + cs + 'endstream'
+    ];
+    var out = '%PDF-1.4\n', offs = [];
+    objs.forEach(function(o, i){
+      offs.push(out.length);
+      out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+    });
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    offs.forEach(function(o){ out += ('0000000000' + o).slice(-10) + ' 00000 n \n'; });
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return toBytes(out);
+  }
+  function downloadPdf(name, bytes){
+    var blob = new Blob([new Uint8Array(bytes)], {type: 'application/pdf'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+  }
+  function monthRows(k){
+    var P = monthInputs(k), R = compute(monthSales(k), P), rows = [];
+    rows.push({text:'ADSBC', size:22, bold:true, after:1});
+    rows.push({text:'AXA Direct Sales Bonus Calculator', size:9.5, after:0});
+    rows.push({text:'Monthly statement', size:9.5, after:14});
+    rows.push({text:monthLabel(k), size:17, bold:true, after:12});
+    rows.push({rule:true});
+    rows.push({text:'INPUTS', size:8.5, bold:true, gap:4, after:7});
+    rows.push({left:'Gross basic salary', right:fmt(P.basic), size:10});
+    rows.push({left:'Target', right:fmt(P.target), size:10});
+    rows.push({left:'COLA', right:fmt(P.cola), size:10});
+    rows.push({left:'Transportation', right:fmt(P.transport), size:10, after:9});
+    rows.push({rule:true});
+    rows.push({text:'PRODUCTION BY LINE', size:8.5, bold:true, gap:4, after:7});
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
+      rows.push({left:nm + '   ' + R.counts[pk] + (R.counts[pk] === 1 ? ' sale' : ' sales'), right:fmt(R.amounts[pk]), size:10, bold:true, after:1});
+      rows.push({left:'     ' + (R.g[pk] ? 'Met' : 'Not met'), right:'gate ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')', size:8, after:5});
+    });
+    rows.push({rule:true});
+    rows.push({text:'RESULT', size:8.5, bold:true, gap:4, after:7});
+    rows.push({left:'Bonus (1.75 × basic)', right:fmt(R.bonus), size:10});
+    rows.push({left:'Achieved', right:fmt(R.achieved), size:10});
+    rows.push({left:'Policies', right:fmt(R.policies), size:10});
+    rows.push({left:'Achievement', right:(Math.round(R.pct * 1000) / 10) + '%', size:10, after:9});
+    rows.push({rule:true});
+    rows.push({left:'Premium', right:fmt(R.premium), size:10, bold:true});
+    rows.push({left:'Policies pay', right:fmt(R.polPay), size:10, bold:true});
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
+      rows.push({left:nm, right:fmt(R.pay[pk]), size:10, bold:true});
+    });
+    rows.push({rule:true});
+    rows.push({left:'Total Bonus', right:fmt(R.totalBonus), size:11, bold:true});
+    rows.push({left:'New sales multiplier', right:'×' + R.mult, size:10});
+    rows.push({left:'New Sales Bonus', right:fmt(R.newSales), size:10, bold:true});
+    rows.push({left:'Total Bonus + Salary', right:fmt(R.withSalary), size:10});
+    rows.push({left:'ALL TOTAL', right:fmt(R.allTotal), size:15, bold:true, gap:8});
+    rows.push({text:'Generated ' + new Date().toLocaleString('en-GB'), size:7.5, gap:16});
+    return rows;
+  }
+  function exportMonth(){
+    var k = selMonth || monthKey();
+    downloadPdf('ADSBC ' + monthLabel(k) + '.pdf', makePdf(monthRows(k)));
+  }
+
+  /* ---------- reset asks first ---------- */
+  function openDialog(){
+    $('dlgM').textContent = monthLabel(monthKey());
+    $('ovl').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ $('dlgNo').focus(); }, 30);
+  }
+  function closeDialog(){
+    $('ovl').hidden = true;
+    document.body.style.overflow = '';
+  }
+  function doReset(){
+    archiveCurrent();
+    IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
+    sales = []; $('qaAmount').value = ''; pick = 'lh';
+    closeDialog(); renderChips(); renderSales(); calc(); save(); renderArchive();
   }
 
   IDS.forEach(function(id){ $(id).addEventListener('input', function(){ calc(); save(); }); });
@@ -458,13 +715,15 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   });
   $('qaAdd').addEventListener('click', addSale);
   $('qaAmount').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addSale(); } });
-  $('reset').addEventListener('click', function(){
-    IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
-    sales = []; $('qaAmount').value = ''; pick = 'uls';
-    renderChips(); renderSales(); calc(); save();
-  });
+  $('reset').addEventListener('click', openDialog);
+  $('dlgNo').addEventListener('click', closeDialog);
+  $('dlgYes').addEventListener('click', doReset);
+  $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
+  $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
+  $('pdfBtn').addEventListener('click', exportMonth);
 
-  load(); renderChips(); renderSales(); calc();
+  loadMonths(); load(); rollOver(); renderChips(); renderSales(); calc(); renderArchive();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
