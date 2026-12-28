@@ -183,10 +183,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   <section class="card">
     <h2>Inputs</h2>
     <div class="grid2">
-      <div class="field"><label>Gross Basic Salary</label><input id="basic" inputmode="decimal" value="7500"></div>
-      <div class="field"><label>Target</label><input id="target" inputmode="decimal" value="250000"></div>
-      <div class="field"><label>COLA</label><input id="cola" inputmode="decimal" value="3500"></div>
-      <div class="field"><label>Transportation</label><input id="transport" inputmode="decimal" value="4000"></div>
+      <div class="field"><label>Gross Basic Salary</label><input id="basic" inputmode="decimal" value="7,500"></div>
+      <div class="field"><label>Target</label><input id="target" inputmode="decimal" value="250,000"></div>
+      <div class="field"><label>COLA</label><input id="cola" inputmode="decimal" value="3,500"></div>
+      <div class="field"><label>Transportation</label><input id="transport" inputmode="decimal" value="4,000"></div>
     </div>
   </section>
 
@@ -356,6 +356,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     return Object.keys(k).sort().reverse();
   }
   function isLive(k){ return k === monthKey() && sales.length > 0; }
+  function isSaved(k){ return !!MONTHS[k] && !isLive(k); }
   function monthSales(k){ return isLive(k) ? sales : ((MONTHS[k] && MONTHS[k].sales) || []); }
   function monthInputs(k){
     if (isLive(k)) return inputsNow();
@@ -559,26 +560,28 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     if (!keys.length) keys = [cur];
     if (!selMonth || keys.indexOf(selMonth) < 0) selMonth = cur;
     if (keys.indexOf(selMonth) < 0) selMonth = keys[0];
-    var want = selMonth, sig = keys.join(',') + '|' + (isLive(cur) ? 'live' : 'saved');
+    var want = selMonth, sig = keys.join(',') + '|' + (isSaved(cur) ? 'saved' : 'live');
     /* the list is only rebuilt when the months themselves change, so an open picker is never yanked away */
     if (sel.getAttribute('data-sig') !== sig){
       sel.innerHTML = '';
       keys.forEach(function(k){
         var o = document.createElement('option');
         o.value = k;
-        o.textContent = monthLabel(k) + (isLive(k) ? ' · current' : ' · saved');
+        o.textContent = monthLabel(k) + (isSaved(k) ? ' · saved' : ' · current');
         sel.appendChild(o);
       });
       sel.setAttribute('data-sig', sig);
     }
     sel.value = want;
-    var R = compute(monthSales(want), monthInputs(want));
-    $('arcSum').innerHTML = '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
-      ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal);
+    var list = monthSales(want), R = compute(list, monthInputs(want));
+    $('arcSum').innerHTML = list.length
+      ? '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
+        ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal)
+      : '<b>' + monthLabel(want) + '</b> · no sales entered yet';
   }
 
-  /* ---------- a real PDF, written byte by byte ---------- */
-  var WINANSI = {'×':0xD7, '≥':0xB3, '—':0x97, '·':0xB7, '–':0x96};
+  /* ---------- the monthly statement, written byte by byte ---------- */
+  var WINANSI = {'×':0xD7, '≥':0xB3, '—':0x97, '·':0xB7, '–':0x96, '’':0x92};
   function toBytes(str){
     var out = [];
     for (var i = 0; i < str.length; i++){
@@ -600,92 +603,182 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     for (var i = 0; i < t.length; i++) w += charW(t.charAt(i), size, bold);
     return w;
   }
-  function makePdf(rows){
-    var y = 796, cs = '';
-    rows.forEach(function(r){
-      var size = r.size || 10, bold = !!r.bold;
-      y -= (r.gap || 0);
-      if (r.rule){ cs += '0.7 w 0.78 0.79 0.82 RG 48 ' + (Math.round(y * 100) / 100) + ' m 547 ' + (Math.round(y * 100) / 100) + ' l S\n'; y -= 9; return; }
-      if (r.left != null){
-        var lx = 48, rx = 547 - textW(r.right, size, bold);
-        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 ' + lx + ' ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.left) + ') Tj ET\n';
-        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 ' + (Math.round(rx * 100) / 100) + ' ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.right) + ') Tj ET\n';
-      } else {
-        cs += 'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 48 ' + (Math.round(y * 100) / 100) + ' Tm (' + pdfEsc(r.text) + ') Tj ET\n';
-      }
-      y -= size + (r.after != null ? r.after : 4);
-    });
-    var objs = [
-      '<< /Type /Catalog /Pages 2 0 R >>',
-      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-      '<< /Length ' + toBytes(cs).length + ' >>\nstream\n' + cs + 'endstream'
-    ];
-    var out = '%PDF-1.4\n', offs = [];
+
+  var C_RED = [1, 0.09, 0.13], C_BLUE = [0, 0, 0.56], C_INK = [0.06, 0.07, 0.12],
+      C_MUTED = [0.42, 0.45, 0.52], C_RULE = [0.85, 0.86, 0.89], C_WHITE = [1, 1, 1];
+  function col(c){ return c[0] + ' ' + c[1] + ' ' + c[2]; }
+
+  function assemblePdf(objs){
+    var chunks = [], len = 0;
+    function push(x){
+      var b = typeof x === 'string' ? toBytes(x) : x;
+      chunks.push(b); len += b.length;
+    }
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    var offs = [];
     objs.forEach(function(o, i){
-      offs.push(out.length);
-      out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+      offs.push(len);
+      push((i + 1) + ' 0 obj\n' + o.dict + '\n');
+      if (o.stream){ push('stream\n'); push(o.stream); push('\nendstream\n'); }
+      push('endobj\n');
     });
-    var xref = out.length;
-    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
-    offs.forEach(function(o){ out += ('0000000000' + o).slice(-10) + ' 00000 n \n'; });
-    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
-    return toBytes(out);
+    var xref = len;
+    push('xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n');
+    offs.forEach(function(o){ push(('0000000000' + o).slice(-10) + ' 00000 n \n'); });
+    push('trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    var out = new Uint8Array(len), at = 0;
+    chunks.forEach(function(c){ out.set(c, at); at += c.length; });
+    return out;
   }
+
+  function buildStatement(k, img){
+    var P = monthInputs(k), R = compute(monthSales(k), P);
+    var M = 44, RIGHT = 551, y = 0, cs = '';
+    function rect(x, yy, w, h, c){ cs += col(c) + ' rg ' + x + ' ' + yy + ' ' + w + ' ' + h + ' re f\n'; }
+    function rule(x1, yy, x2, c, w){ cs += w + ' w ' + col(c) + ' RG ' + x1 + ' ' + yy + ' m ' + x2 + ' ' + yy + ' l S\n'; }
+    function txt(t, x, yy, size, bold, c){ cs += 'BT ' + col(c) + ' rg /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf 1 0 0 1 ' + (Math.round(x * 100) / 100) + ' ' + (Math.round(yy * 100) / 100) + ' Tm (' + pdfEsc(t) + ') Tj ET\n'; }
+    function txtR(t, xr, yy, size, bold, c){ txt(t, xr - textW(t, size, bold), yy, size, bold, c); }
+    function row(label, value, yy, bold, vc){
+      txt(label, M, yy, 9.5, !!bold, bold ? C_INK : C_MUTED);
+      txtR(value, RIGHT, yy, 9.5, !!bold, vc || C_INK);
+    }
+    function head(t, yy){
+      txt(t, M, yy, 7, true, C_MUTED);
+      return yy - 13;
+    }
+
+    /* header */
+    if (img) cs += 'q ' + 42 + ' 0 0 ' + 42 + ' ' + M + ' 760 cm /Im0 Do Q\n';
+    var tx = img ? M + 54 : M;
+    txt('ADSBC', tx, 786, 19, true, C_INK);
+    txt('AXA Direct Sales Bonus Calculator', tx, 772, 8.5, false, C_MUTED);
+    txtR('MONTHLY STATEMENT', RIGHT, 788, 6.8, true, C_MUTED);
+    txtR(monthLabel(k), RIGHT, 772, 13, true, C_INK);
+    rule(M, 750, RIGHT, C_RED, 1.6);
+
+    /* inputs */
+    y = head('INPUTS', 726);
+    row('Gross basic salary', fmt(P.basic), y, true); y -= 15;
+    row('Target', fmt(P.target), y, true); y -= 15;
+    row('COLA', fmt(P.cola), y, true); y -= 15;
+    row('Transportation', fmt(P.transport), y, true); y -= 14;
+    rule(M, y, RIGHT, C_RULE, 0.6);
+
+    /* production by line */
+    y = head('PRODUCTION BY LINE', y - 14);
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
+      txt(nm, M, y, 9.5, true, C_INK);
+      var n = R.counts[pk];
+      txt(n + (n === 1 ? ' sale' : ' sales'), M + 4 + textW(nm, 9.5, true) + 8, y, 8.5, false, C_MUTED);
+      txtR(fmt(R.amounts[pk]), RIGHT, y, 9.5, true, R.amounts[pk] ? C_INK : C_MUTED);
+      y -= 13;
+      var ok = R.g[pk], word = ok ? 'Met' : 'Not met';
+      txt(word, M + 8, y, 7.5, true, ok ? C_BLUE : C_RED);
+      txt('·  gate ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')', M + 8 + textW(word, 7.5, true) + 6, y, 7.5, false, C_MUTED);
+      y -= 16;
+    });
+    rule(M, y + 3, RIGHT, C_RULE, 0.6);
+
+    /* result */
+    y = head('RESULT', y - 12);
+    row('Bonus (1.75 × basic)', fmt(R.bonus), y, false, C_INK); y -= 15;
+    row('Achieved', fmt(R.achieved), y, false, C_INK); y -= 15;
+    row('Policies', fmt(R.policies), y, false, C_INK); y -= 15;
+    row('Achievement', (Math.round(R.pct * 1000) / 10) + '%', y, false, C_INK); y -= 17;
+    row('Premium', fmt(R.premium), y, true); y -= 15;
+    row('Policies pay', fmt(R.polPay), y, true); y -= 15;
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
+      row(nm, fmt(R.pay[pk]), y, true, R.pay[pk] ? C_INK : C_MUTED); y -= 15;
+    });
+    y -= 3;
+    rule(M, y + 5, RIGHT, C_RULE, 0.6);
+    y -= 10;
+    row('Total Bonus', fmt(R.totalBonus), y, true); y -= 16;
+    row('New sales multiplier', '×' + R.mult, y, false, C_INK); y -= 16;
+    row('New Sales Bonus', fmt(R.newSales), y, true); y -= 16;
+    row('Total Bonus + Salary', fmt(R.withSalary), y, false, C_INK); y -= 24;
+
+    /* the all total */
+    var bh = 48;
+    rect(M, y - bh, RIGHT - M, bh, C_BLUE);
+    txt('ALL TOTAL', M + 16, y - 18, 7, true, [1, 0.42, 0.45]);
+    txtR(fmt(R.allTotal), RIGHT - 16, y - 32, 21, true, C_WHITE);
+    txt('Total bonus + salary + COLA + transportation', M + 16, y - 42, 6.5, false, [0.78, 0.8, 0.9]);
+
+    /* footer */
+    rule(M, 74, RIGHT, C_RULE, 0.6);
+    txt('ADSBC · ' + monthLabel(k) + ' · generated ' + new Date().toLocaleString('en-GB'), M, 62, 6.8, false, C_MUTED);
+    txtR('1 / 1', RIGHT, 62, 6.8, false, C_MUTED);
+
+    return {content: toBytes(cs), width: 595, height: 842};
+  }
+
+  function drawIcon(size){
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          var g = c.getContext('2d');
+          g.drawImage(img, 0, 0, size, size);
+          var d = g.getImageData(0, 0, size, size).data;
+          var rgb = new Uint8Array(size * size * 3);
+          for (var i = 0, j = 0; i < d.length; i += 4){ rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
+          resolve({w: size, h: size, rgb: rgb});
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = function(){ resolve(null); };
+      img.src = 'icon-192.png';
+    });
+  }
+  function deflateBytes(bytes){
+    if (typeof CompressionStream === 'undefined') return Promise.resolve(null);
+    try {
+      var cs = new CompressionStream('deflate');
+      var w = cs.writable.getWriter();
+      w.write(bytes); w.close();
+      return new Response(cs.readable).arrayBuffer().then(function(b){ return new Uint8Array(b); }, function(){ return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+
   function downloadPdf(name, bytes){
-    var blob = new Blob([new Uint8Array(bytes)], {type: 'application/pdf'});
+    var blob = new Blob([bytes], {type: 'application/pdf'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
   }
-  function monthRows(k){
-    var P = monthInputs(k), R = compute(monthSales(k), P), rows = [];
-    rows.push({text:'ADSBC', size:22, bold:true, after:1});
-    rows.push({text:'AXA Direct Sales Bonus Calculator', size:9.5, after:0});
-    rows.push({text:'Monthly statement', size:9.5, after:14});
-    rows.push({text:monthLabel(k), size:17, bold:true, after:12});
-    rows.push({rule:true});
-    rows.push({text:'INPUTS', size:8.5, bold:true, gap:4, after:7});
-    rows.push({left:'Gross basic salary', right:fmt(P.basic), size:10});
-    rows.push({left:'Target', right:fmt(P.target), size:10});
-    rows.push({left:'COLA', right:fmt(P.cola), size:10});
-    rows.push({left:'Transportation', right:fmt(P.transport), size:10, after:9});
-    rows.push({rule:true});
-    rows.push({text:'PRODUCTION BY LINE', size:8.5, bold:true, gap:4, after:7});
-    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
-      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
-      rows.push({left:nm + '   ' + R.counts[pk] + (R.counts[pk] === 1 ? ' sale' : ' sales'), right:fmt(R.amounts[pk]), size:10, bold:true, after:1});
-      rows.push({left:'     ' + (R.g[pk] ? 'Met' : 'Not met'), right:'gate ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')', size:8, after:5});
-    });
-    rows.push({rule:true});
-    rows.push({text:'RESULT', size:8.5, bold:true, gap:4, after:7});
-    rows.push({left:'Bonus (1.75 × basic)', right:fmt(R.bonus), size:10});
-    rows.push({left:'Achieved', right:fmt(R.achieved), size:10});
-    rows.push({left:'Policies', right:fmt(R.policies), size:10});
-    rows.push({left:'Achievement', right:(Math.round(R.pct * 1000) / 10) + '%', size:10, after:9});
-    rows.push({rule:true});
-    rows.push({left:'Premium', right:fmt(R.premium), size:10, bold:true});
-    rows.push({left:'Policies pay', right:fmt(R.polPay), size:10, bold:true});
-    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
-      var nm = (PRODS.filter(function(p){ return p.k === pk; })[0] || {name:pk}).name;
-      rows.push({left:nm, right:fmt(R.pay[pk]), size:10, bold:true});
-    });
-    rows.push({rule:true});
-    rows.push({left:'Total Bonus', right:fmt(R.totalBonus), size:11, bold:true});
-    rows.push({left:'New sales multiplier', right:'×' + R.mult, size:10});
-    rows.push({left:'New Sales Bonus', right:fmt(R.newSales), size:10, bold:true});
-    rows.push({left:'Total Bonus + Salary', right:fmt(R.withSalary), size:10});
-    rows.push({left:'ALL TOTAL', right:fmt(R.allTotal), size:15, bold:true, gap:8});
-    rows.push({text:'Generated ' + new Date().toLocaleString('en-GB'), size:7.5, gap:16});
-    return rows;
-  }
+
   function exportMonth(){
     var k = selMonth || monthKey();
-    downloadPdf('ADSBC ' + monthLabel(k) + '.pdf', makePdf(monthRows(k)));
+    drawIcon(144).then(function(img){
+      var zip = img ? deflateBytes(img.rgb) : Promise.resolve(null);
+      return zip.then(function(zipped){
+        var page = buildStatement(k, img);
+        var objs = [
+          {dict: '<< /Type /Catalog /Pages 2 0 R >>'},
+          {dict: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'},
+          {dict: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>' + (img ? ' /XObject << /Im0 7 0 R >>' : '') + ' >> /Contents 6 0 R >>'},
+          {dict: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'},
+          {dict: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'},
+          {dict: '<< /Length ' + page.content.length + ' >>', stream: page.content}
+        ];
+        if (img){
+          var data = zipped || img.rgb;
+          objs.push({
+            dict: '<< /Type /XObject /Subtype /Image /Width ' + img.w + ' /Height ' + img.h +
+                  ' /ColorSpace /DeviceRGB /BitsPerComponent 8' + (zipped ? ' /Filter /FlateDecode' : '') +
+                  ' /Length ' + data.length + ' >>',
+            stream: data
+          });
+        }
+        downloadPdf('ADSBC ' + monthLabel(k) + '.pdf', assemblePdf(objs));
+      });
+    });
   }
 
   /* ---------- reset asks first ---------- */
@@ -703,16 +796,43 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     archiveCurrent();
     IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
     sales = []; $('qaAmount').value = ''; pick = 'lh';
+    MONEY.forEach(function(id){ fmtLive($(id)); });
     closeDialog(); renderChips(); renderSales(); calc(); save(); renderArchive();
   }
 
-  IDS.forEach(function(id){ $(id).addEventListener('input', function(){ calc(); save(); }); });
-  /* the figures read as 50,000 once he leaves the field, and go back to plain digits while typing */
-  ['basic','target','cola','transport','qaAmount'].forEach(function(id){
-    var el = $(id);
-    el.addEventListener('focus', function(){ el.value = String(num(el.value) || '').replace(/,/g,''); });
-    el.addEventListener('change', function(){ if (num(el.value)) el.value = fmt(num(el.value)); calc(); save(); });
+  /* every money field carries its thousands separator while he types, and the caret stays where he left it */
+  var MONEY = ['basic','target','cola','transport'];
+  function fmtLive(el){
+    var raw = el.value;
+    var caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    var before = raw.slice(0, caret).replace(/[^0-9.]/g, '').length;
+    var digits = raw.replace(/[^0-9.]/g, '');
+    var first = digits.indexOf('.');
+    if (first >= 0) digits = digits.slice(0, first + 1) + digits.slice(first + 1).replace(/\./g, '');
+    var parts = digits.split('.');
+    var whole = parts[0].replace(/^0+(?=\d)/, '');
+    var out = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (parts.length > 1) out += '.' + parts[1].slice(0, 2);
+    var changed = out !== el.value;
+    if (changed) el.value = out;
+    if (changed && document.activeElement === el){
+      var pos = 0, seen = 0, found = false;
+      if (before > 0){
+        for (var i = 0; i < out.length; i++){
+          if (/[0-9.]/.test(out.charAt(i))) seen++;
+          if (seen >= before){ pos = i + 1; found = true; break; }
+        }
+        if (!found) pos = out.length;
+      }
+      try { el.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  }
+  MONEY.forEach(function(id){
+    $(id).addEventListener('input', function(){ fmtLive(this); });
   });
+  $('qaAmount').addEventListener('input', function(){ fmtLive(this); });
+
+  IDS.forEach(function(id){ $(id).addEventListener('input', function(){ calc(); save(); }); });
   $('qaAdd').addEventListener('click', addSale);
   $('qaAmount').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addSale(); } });
   $('reset').addEventListener('click', openDialog);
@@ -723,7 +843,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
   $('pdfBtn').addEventListener('click', exportMonth);
 
-  loadMonths(); load(); rollOver(); renderChips(); renderSales(); calc(); renderArchive();
+  loadMonths(); load(); rollOver();
+  MONEY.concat(['qaAmount']).forEach(function(id){ fmtLive($(id)); });
+  renderChips(); renderSales(); calc(); renderArchive();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
