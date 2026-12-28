@@ -168,12 +168,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   <section class="card">
     <h2>Documents</h2>
     <div class="dochead"><span>Line</span><span>Number</span><span>Amount</span></div>
-    <div class="doc"><div class="nm">ULS<small>drives ULS + RISK</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
-    <div class="doc"><div class="nm">RISK<small>drives LH</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
-    <div class="doc"><div class="nm">LH<small>line total</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
-    <div class="doc"><div class="nm">GHP<small>drives GHP</small></div><div class="dn num" id="nGhp">0</div><div class="da num" id="aGhp">0</div></div>
-    <div class="doc"><div class="nm">MOTOR<small>counts with Other retail</small></div><div class="dn num" id="nMotor">0</div><div class="da num" id="aMotor">0</div></div>
-    <div class="doc"><div class="nm">Other retail<small>counts with MOTOR</small></div><div class="dn num" id="nOther">0</div><div class="da num" id="aOther">0</div></div>
+    <div class="doc"><div class="nm">ULS<small id="sUls">20% gate</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
+    <div class="doc"><div class="nm">RISK<small id="sRisk">2% gate</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
+    <div class="doc"><div class="nm">LH<small id="sLh">54% gate</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
+    <div class="doc"><div class="nm">GHP<small id="sGhp">12% gate</small></div><div class="dn num" id="nGhp">0</div><div class="da num" id="aGhp">0</div></div>
+    <div class="doc"><div class="nm">MOTOR<small id="sMotor">11.8% gate</small></div><div class="dn num" id="nMotor">0</div><div class="da num" id="aMotor">0</div></div>
+    <div class="doc"><div class="nm">Other retail<small id="sOther">0.2% gate</small></div><div class="dn num" id="nOther">0</div><div class="da num" id="aOther">0</div></div>
   </section>
 
   <section class="card">
@@ -253,6 +253,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   };
   var nf = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
   var fmt = function(n){ return nf.format(Math.round((Number(n) || 0) * 100) / 100); };
+  var pctTxt = function(w){ return String(Math.round((Number(w) || 0) * 1000) / 1000); };
 
   function load(){
     try {
@@ -332,7 +333,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     }
   }
 
-  function renderDocs(t){
+  function renderDocs(t, w){
     [['uls','Uls'],['risk','Risk'],['lh','Lh'],['ghp','Ghp'],['motor','Motor'],['other','Other']].forEach(function(p){
       var d = t[p[0]];
       var nEl = $('n' + p[1]), aEl = $('a' + p[1]);
@@ -340,6 +341,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       aEl.textContent = fmt(d.a);
       nEl.classList.toggle('zero', d.n === 0);
       aEl.classList.toggle('zero', d.a === 0);
+      /* each line now gates on its own amount, at its own weight share of the target */
+      $('s' + p[1]).textContent = pctTxt(w[p[0]]) + '% gate';
     });
   }
 
@@ -369,21 +372,26 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
     var premiumGate = achieved >= 0.8 * target;
     var policiesGate = policies >= 8;
-    var ulsGate = amounts.uls >= 0.15 * target;
-    var ghpGate = amounts.ghp >= 0.10 * target;
-    /* the P&C gate now reads the two lines it was split into, so the same 20% is measured on the same money */
-    var pncGate = (amounts.motor + amounts.other) >= 0.20 * target;
-    var lhGate = amounts.risk >= 0.55 * target;
+    /* each product's gate is its own weight share of the target, read against its own amount */
+    var w = {uls:num($('rUls').value), risk:num($('rRisk').value), lh:num($('rLh').value),
+             ghp:num($('rGhp').value), motor:num($('rMotor').value), other:num($('rOther').value)};
+    /* the threshold is money, so it is rounded to the piaster: an amount exactly on it must pass */
+    var thr = function(wt){ return Math.round(wt / 100 * target * 100) / 100; };
+    var ulsGate = amounts.uls >= thr(w.uls);
+    var riskGate = amounts.risk >= thr(w.risk);
+    var lhGate = amounts.lh >= thr(w.lh);
+    var ghpGate = amounts.ghp >= thr(w.ghp);
+    var motorGate = amounts.motor >= thr(w.motor);
+    var otherGate = amounts.other >= thr(w.other);
 
     var premium = premiumGate ? pct * premiumPart : 0;
     var polPay = policiesGate ? (policies / 8) * policiesPart : 0;
-    /* the two halves of a split line ride the gate of the line they came from */
     var pUls = ulsGate ? ulsShare : 0;
-    var pRisk = ulsGate ? riskShare : 0;
+    var pRisk = riskGate ? riskShare : 0;
     var pLh = lhGate ? lhShare : 0;
     var pGhp = ghpGate ? ghpShare : 0;
-    var pMotor = pncGate ? motorShare : 0;
-    var pOther = pncGate ? otherShare : 0;
+    var pMotor = motorGate ? motorShare : 0;
+    var pOther = otherGate ? otherShare : 0;
 
     var totalBonus = premium + polPay + pUls + pRisk + pLh + pGhp + pMotor + pOther;
 
@@ -393,7 +401,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var withSalary = newSales + basic;
     var allTotal = withSalary + cola + transport;
 
-    renderDocs(T);
+    renderDocs(T, w);
 
     $('oBonus').textContent = fmt(bonus);
     $('oAchieved').textContent = fmt(achieved);
@@ -409,14 +417,15 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     $('oMotor').textContent = fmt(pMotor);
     $('oOther').textContent = fmt(pOther);
 
+    var gateTxt = function(name, wt){ return name + ' ≥ ' + pctTxt(wt) + '% of target (' + fmt(thr(wt)) + ')'; };
     gate($('gPremium'), premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')');
     gate($('gPolicies'), policiesGate, 'policies ≥ 8');
-    gate($('gUls'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
-    gate($('gRisk'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
-    gate($('gLh'), lhGate, 'RISK ≥ 55% of target (' + fmt(0.55 * target) + ')');
-    gate($('gGhp'), ghpGate, 'GHP ≥ 10% of target (' + fmt(0.10 * target) + ')');
-    gate($('gMotor'), pncGate, 'MOTOR + Other retail ≥ 20% of target (' + fmt(0.20 * target) + ')');
-    gate($('gOther'), pncGate, 'MOTOR + Other retail ≥ 20% of target (' + fmt(0.20 * target) + ')');
+    gate($('gUls'), ulsGate, gateTxt('ULS', w.uls));
+    gate($('gRisk'), riskGate, gateTxt('RISK', w.risk));
+    gate($('gLh'), lhGate, gateTxt('LH', w.lh));
+    gate($('gGhp'), ghpGate, gateTxt('GHP', w.ghp));
+    gate($('gMotor'), motorGate, gateTxt('MOTOR', w.motor));
+    gate($('gOther'), otherGate, gateTxt('Other retail', w.other));
 
     ['oPremium','oPolPay','oUls','oRisk','oLh','oGhp','oMotor','oOther'].forEach(function(id){
       $(id).classList.toggle('zero', num($(id).textContent.replace(/,/g,'')) === 0);
