@@ -172,8 +172,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     <div class="doc"><div class="nm">RISK<small>drives LH</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
     <div class="doc"><div class="nm">LH<small>line total</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
     <div class="doc"><div class="nm">GHP<small>drives GHP</small></div><div class="dn num" id="nGhp">0</div><div class="da num" id="aGhp">0</div></div>
-    <div class="doc"><div class="nm">MOTOR<small>P&amp;C gate</small></div><div class="dn num" id="nMotor">0</div><div class="da num" id="aMotor">0</div></div>
-    <div class="doc"><div class="nm">Other retail<small>P&amp;C gate</small></div><div class="dn num" id="nOther">0</div><div class="da num" id="aOther">0</div></div>
+    <div class="doc"><div class="nm">MOTOR<small>counts with Other retail</small></div><div class="dn num" id="nMotor">0</div><div class="da num" id="aMotor">0</div></div>
+    <div class="doc"><div class="nm">Other retail<small>counts with MOTOR</small></div><div class="dn num" id="nOther">0</div><div class="da num" id="aOther">0</div></div>
   </section>
 
   <section class="card">
@@ -229,7 +229,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     </div>
   </section>
 
-  <p class="note">A line that fails its gate pays 0. New sales multiplier is set by ULS + Risk: under 40,000 ×0.8, up to 60,000 ×1, up to 80,000 ×1.2, up to 120,000 ×1.3, above that ×1.5.</p>
+  <p class="note">A line that fails its gate pays 0. New sales multiplier is set by ULS + RISK: under 40,000 ×0.8, up to 60,000 ×1, up to 80,000 ×1.2, up to 120,000 ×1.3, above that ×1.5.</p>
   <button class="reset" id="reset">Reset to sheet defaults</button>
 </div>
 
@@ -245,7 +245,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     rPremium:60, rPolicies:10, rMix:30, rUls:20, rRisk:2, rLh:54, rGhp:12, rMotor:11.8, rOther:0.2};
   var IDS = Object.keys(DEFAULTS);
   var sales = [];
-  var pick = 'uls';
+  var pick = 'lh';   /* the first chip in his order */
   var $ = function(id){ return document.getElementById(id); };
   var num = function(v){
     var n = parseFloat(String(v == null ? '' : v).replace(/,/g,'').replace(/%/g,'').trim());
