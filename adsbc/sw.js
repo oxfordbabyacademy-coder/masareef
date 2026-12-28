@@ -1,10 +1,13 @@
 /* ADSBC — its own shell, kept apart from the تغفيلة cache on the same site */
-const CACHE = 'adsbc-shell-v6';
+const CACHE = 'adsbc-shell-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  /* reload, not the http cache: a fresh install must take the bytes that are live now, icons included */
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) =>
+    fetch(new Request(u, {cache: 'reload'})).then((r) => (r && r.ok ? c.put(u, r) : null)).catch(() => null)
+  ))).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
