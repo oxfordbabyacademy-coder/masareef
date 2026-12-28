@@ -1,12 +1,15 @@
 /* ADSBC — its own shell, kept apart from the تغفيلة cache on the same site */
-const CACHE = 'adsbc-shell-v7';
+const CACHE = 'adsbc-shell-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  /* reload, not the http cache: a fresh install must take the bytes that are live now, icons included */
+  /* a fresh install must take the bytes that are live now, icons included: the version in the query
+     makes every asset a url no older response can answer for, and it is stored under the plain path */
+  const V = CACHE.replace(/[^0-9a-z]/gi, '');
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) =>
-    fetch(new Request(u, {cache: 'reload'})).then((r) => (r && r.ok ? c.put(u, r) : null)).catch(() => null)
+    fetch(new Request(u + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + V, {cache: 'reload'}))
+      .then((r) => (r && r.ok ? c.put(u, r) : null)).catch(() => null)
   ))).catch(() => {}));
 });
 
