@@ -1,16 +1,31 @@
 {
-  "name": "ADSBC — AXA Direct Sales Bonus Calculator",
+  "name": "ADSBC \u2014 AXA Direct Sales Bonus Calculator",
   "short_name": "ADSBC",
   "description": "Direct sales bonus: distribution, eligibility gates and the new sales multiplier.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A0B0A",
-  "theme_color": "#0A0B0A",
+  "background_color": "#05070F",
+  "theme_color": "#05070F",
   "orientation": "portrait-primary",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

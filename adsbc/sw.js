@@ -1,6 +1,6 @@
 /* ADSBC — its own shell, kept apart from the تغفيلة cache on the same site */
-const CACHE = 'adsbc-shell-v2';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png'];
+const CACHE = 'adsbc-shell-v3';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.png', './mark.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

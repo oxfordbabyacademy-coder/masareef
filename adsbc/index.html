@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0B0A">
+<meta name="theme-color" content="#05070F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ADSBC">
 <title>ADSBC — AXA Direct Sales Bonus Calculator</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
 :root{
-  --bg:#0A0B0A; --bg2:#0E100E; --card:rgba(255,255,255,.035); --line:rgba(255,255,255,.085);
-  --text:#F2F4F1; --muted:#9AA098; --dim:#6C736B;
-  --accent:#C8FF4D; --accent-soft:rgba(200,255,77,.13); --danger:#FF6B6B; --ok:#7BE08A;
+  --bg:#05070F; --bg2:#0A0E1C; --card:rgba(255,255,255,.035); --line:rgba(255,255,255,.085);
+  --text:#F4F6FB; --muted:#9AA3B5; --dim:#6B7488;
+  --red:#FF1721; --red-text:#FF5A60; --red-soft:rgba(255,23,33,.14); --red-line:rgba(255,23,33,.45);
+  --blue:#00008F; --blue-line:rgba(130,140,255,.38); --blue-soft:rgba(0,0,143,.32);
   --r:20px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,14 +30,16 @@ body{
   min-height:100vh;
 }
 body:before{content:"";position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(600px 300px at 100% 0%,rgba(200,255,77,.10),transparent 70%)}
+  background:
+    radial-gradient(520px 260px at 100% 0%,rgba(255,23,33,.09),transparent 70%),
+    radial-gradient(560px 320px at 0% 100%,rgba(0,0,143,.35),transparent 72%)}
 .wrap{max-width:560px;margin:0 auto;position:relative}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
 header{display:flex;align-items:center;gap:11px;margin:2px 0 16px}
-.mark{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
-  background:linear-gradient(160deg,rgba(200,255,77,.95),rgba(160,220,40,.85));color:#0A0B0A;
-  font-weight:800;font-size:17px;letter-spacing:-.5px}
+.mark{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:block;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(130,140,255,.28)}
+.mark img{display:block;width:100%;height:100%}
 h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
 header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
@@ -49,16 +53,40 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .field input{width:100%;background:none;border:0;color:var(--text);font-family:inherit;font-size:17px;
   font-weight:650;letter-spacing:-.3px;padding:0;outline:none;font-variant-numeric:tabular-nums}
 .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.field:focus-within{border-color:rgba(200,255,77,.5);background:rgba(200,255,77,.05)}
+.field:focus-within{border-color:var(--red-line);background:var(--red-soft)}
 
-.doc{display:grid;grid-template-columns:1fr 74px 116px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--muted);
+  font-family:inherit;font-size:12px;font-weight:650;letter-spacing:.01em;padding:7px 13px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip:active{transform:scale(.98)}
+.qa{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:stretch}
+.qa .field{padding:8px 12px}
+.add{background:var(--red);border:0;border-radius:14px;color:#fff;font-family:inherit;font-size:13.5px;font-weight:750;
+  letter-spacing:.02em;padding:0 20px;cursor:pointer;min-width:86px}
+.add:active{transform:scale(.985)}
+.add.done{background:#1B2170}
+.hint{font-size:10.5px;color:var(--dim);margin:9px 2px 0;line-height:1.5}
+
+.sales{margin-top:12px;border-top:1px solid rgba(255,255,255,.06);padding-top:9px}
+.sales:empty{display:none}
+.sale{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:6px 0;
+  border-bottom:1px solid rgba(255,255,255,.045)}
+.sale:last-child{border-bottom:0}
+.sale .sp{font-size:12.5px;font-weight:600}
+.sale .sp em{font-style:normal;color:var(--dim);font-weight:500;font-size:11px}
+.sale .sa{font-size:13px;font-weight:700;text-align:right;min-width:76px}
+.sale .x{background:none;border:1px solid var(--line);border-radius:9px;color:var(--dim);width:26px;height:26px;
+  line-height:1;font-size:14px;font-family:inherit;cursor:pointer;padding:0}
+.sale .x:active{color:var(--red-text);border-color:var(--red-line)}
+
+.doc{display:grid;grid-template-columns:1fr 74px 116px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .doc:last-of-type{border-bottom:0}
 .doc .nm{font-size:13.5px;font-weight:600}
 .doc .nm small{display:block;font-size:10px;color:var(--dim);font-weight:500;letter-spacing:.02em}
-.doc input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;
-  color:var(--text);font-family:inherit;font-size:13.5px;font-weight:600;text-align:right;padding:8px 9px;outline:none;
-  font-variant-numeric:tabular-nums}
-.doc input:focus{border-color:rgba(200,255,77,.5);background:rgba(200,255,77,.05)}
+.doc .dn{font-size:13.5px;font-weight:650;text-align:right;color:var(--muted)}
+.doc .da{font-size:13.5px;font-weight:700;text-align:right}
+.doc .da.zero,.doc .dn.zero{color:var(--dim)}
 .dochead{display:grid;grid-template-columns:1fr 74px 116px;gap:8px;padding-bottom:2px}
 .dochead span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:right}
 .dochead span:first-child{text-align:left}
@@ -67,7 +95,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 @media (max-width:400px){.rates{grid-template-columns:1fr 1fr}}
 .rate{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:7px 10px;display:flex;align-items:center;gap:6px}
 .rate label{font-size:10px;color:var(--muted);flex:1;min-width:0;line-height:1.2}
-.rate input{width:38px;background:none;border:0;color:var(--accent);font-family:inherit;font-size:13px;font-weight:700;
+.rate input{width:38px;background:none;border:0;color:var(--red-text);font-family:inherit;font-size:13px;font-weight:700;
   text-align:right;outline:none;font-variant-numeric:tabular-nums}
 .rate .pc{font-size:10px;color:var(--dim)}
 
@@ -85,20 +113,21 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .pay .amt.zero{color:var(--dim)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:999px;
   border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03);margin:0 6px 0 0}
-.pill.met{color:var(--accent);border-color:rgba(200,255,77,.4);background:var(--accent-soft)}
-.pill.no{color:var(--danger);border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.08)}
+.pill.met{color:#fff;border-color:var(--blue-line);background:var(--blue)}
+.pill.no{color:var(--red-text);border-color:var(--red-line);background:var(--red-soft)}
 
-.total{margin-top:14px;padding:15px;border-radius:16px;background:linear-gradient(160deg,rgba(200,255,77,.14),rgba(200,255,77,.04));
-  border:1px solid rgba(200,255,77,.32)}
-.total .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-.total .big{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:3px;line-height:1.1}
-.total .sub{font-size:11px;color:var(--muted);margin-top:4px}
+.total{margin-top:14px;padding:15px;border-radius:16px;
+  background:linear-gradient(158deg,#00008F 0%,#050A2A 78%);
+  border:1px solid var(--blue-line)}
+.total .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-text);font-weight:800}
+.total .big{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:3px;line-height:1.1;color:#fff}
+.total .sub{font-size:11px;color:rgba(244,246,251,.72);margin-top:4px}
 
 .row2{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .row2:last-child{border-bottom:0}
 .row2 .k{font-size:12.5px;color:var(--muted)}
 .row2 .v{font-size:15px;font-weight:700}
-.badge{font-size:10px;font-weight:800;color:#0A0B0A;background:var(--accent);border-radius:999px;padding:2px 8px;margin-left:6px}
+.badge{font-size:10px;font-weight:800;color:#fff;background:var(--red);border-radius:999px;padding:2px 8px;margin-left:6px}
 .note{font-size:10.5px;color:var(--dim);line-height:1.6;margin:14px 2px 0}
 .reset{margin-top:12px;width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;
   color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;padding:11px;cursor:pointer}
@@ -108,7 +137,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 <body>
 <div class="wrap">
   <header>
-    <div class="mark">A</div>
+    <div class="mark"><img src="mark.png" alt="AXA" width="76" height="76"></div>
     <div>
       <h1>ADSBC</h1>
       <p>AXA Direct Sales Bonus Calculator</p>
@@ -126,13 +155,24 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   </section>
 
   <section class="card">
+    <h2>Quick add</h2>
+    <div class="chips" id="chips"></div>
+    <div class="qa">
+      <div class="field"><label id="qaLabel">Amount</label><input id="qaAmount" inputmode="decimal" placeholder="0"></div>
+      <button class="add" id="qaAdd" type="button">Add</button>
+    </div>
+    <p class="hint">One tap per sale. Each one counts as a policy on its line and adds its amount there.</p>
+    <div class="sales" id="sales"></div>
+  </section>
+
+  <section class="card">
     <h2>Documents</h2>
     <div class="dochead"><span>Line</span><span>Number</span><span>Amount</span></div>
-    <div class="doc"><div class="nm">ULS<small>drives Life</small></div><input id="ulsNum" inputmode="decimal" value="0"><input id="ulsAmount" inputmode="decimal" value="0"></div>
-    <div class="doc"><div class="nm">Global<small>drives Global</small></div><input id="globalNum" inputmode="decimal" value="0"><input id="globalAmount" inputmode="decimal" value="0"></div>
-    <div class="doc"><div class="nm">P&amp;C<small>drives P&amp;C</small></div><input id="pncNum" inputmode="decimal" value="0"><input id="pncAmount" inputmode="decimal" value="0"></div>
-    <div class="doc"><div class="nm">Risk<small>drives Local Health</small></div><input id="riskNum" inputmode="decimal" value="0"><input id="riskAmount" inputmode="decimal" value="0"></div>
-    <div class="doc"><div class="nm">LH<small>line total</small></div><input id="lhNum" inputmode="decimal" value="0"><input id="lhAmount" inputmode="decimal" value="0"></div>
+    <div class="doc"><div class="nm">ULS<small>drives Life</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
+    <div class="doc"><div class="nm">Global<small>drives Global</small></div><div class="dn num" id="nGlobal">0</div><div class="da num" id="aGlobal">0</div></div>
+    <div class="doc"><div class="nm">P&amp;C<small>drives P&amp;C</small></div><div class="dn num" id="nPnc">0</div><div class="da num" id="aPnc">0</div></div>
+    <div class="doc"><div class="nm">Risk<small>drives Local Health</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
+    <div class="doc"><div class="nm">LH<small>line total</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
   </section>
 
   <section class="card">
@@ -190,10 +230,15 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 (function(){
   'use strict';
   var KEY = 'adsbc.v1';
+  var PRODS = [
+    {k:'uls', name:'ULS'}, {k:'global', name:'Global'}, {k:'pnc', name:'P&C'},
+    {k:'risk', name:'Risk'}, {k:'lh', name:'LH'}
+  ];
   var DEFAULTS = {basic:7500, target:250000, cola:3500, transport:4000,
-    ulsNum:0, ulsAmount:0, globalNum:0, globalAmount:0, pncNum:0, pncAmount:0, riskNum:0, riskAmount:0, lhNum:0, lhAmount:0,
     rPremium:60, rPolicies:10, rMix:30, rLife:22, rGlobal:12, rPnc:12, rLh:54};
   var IDS = Object.keys(DEFAULTS);
+  var sales = [];
+  var pick = 'uls';
   var $ = function(id){ return document.getElementById(id); };
   var num = function(v){
     var n = parseFloat(String(v == null ? '' : v).replace(/,/g,'').replace(/%/g,'').trim());
@@ -206,18 +251,82 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       IDS.forEach(function(k){ if (raw[k] != null && raw[k] !== '') $(k).value = raw[k]; });
+      if (Array.isArray(raw.sales)) {
+        sales = raw.sales.filter(function(s){ return s && s.p && PRODS.some(function(p){ return p.k === s.p; }); })
+          .map(function(s){ return {p:s.p, a:Number(s.a) || 0, n:Number(s.n) || 1}; });
+      } else {
+        /* the manual entry fields this app used to have become one sale per line, so no figure is lost */
+        PRODS.forEach(function(p){
+          var a = num(raw[p.k + 'Amount']), n = num(raw[p.k + 'Num']);
+          if (a || n) sales.push({p:p.k, a:a, n:n || 1});
+        });
+      }
     } catch (e) {}
   }
   function save(){
     try {
       var out = {};
       IDS.forEach(function(k){ out[k] = $(k).value; });
+      out.sales = sales;
       localStorage.setItem(KEY, JSON.stringify(out));
     } catch (e) {}
   }
 
+  function perLine(){
+    var t = {};
+    PRODS.forEach(function(p){ t[p.k] = {n:0, a:0}; });
+    sales.forEach(function(s){ t[s.p].n += s.n; t[s.p].a += s.a; });
+    return t;
+  }
+
   function gate(el, ok, text){
     el.innerHTML = '<span class="pill ' + (ok ? 'met' : 'no') + '">' + (ok ? 'Met' : 'Not met') + '</span>' + text;
+  }
+
+  function renderChips(){
+    var box = $('chips');
+    box.innerHTML = '';
+    PRODS.forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (p.k === pick ? ' on' : '');
+      b.textContent = p.name;
+      b.setAttribute('data-p', p.k);
+      b.addEventListener('click', function(){ pick = p.k; renderChips(); $('qaAmount').focus(); });
+      box.appendChild(b);
+    });
+    $('qaLabel').textContent = 'Amount — ' + (PRODS.filter(function(p){ return p.k === pick; })[0] || {}).name;
+  }
+
+  function renderSales(){
+    var box = $('sales');
+    box.innerHTML = '';
+    for (var i = sales.length - 1; i >= 0; i--) {
+      (function(i){
+        var s = sales[i];
+        var row = document.createElement('div');
+        row.className = 'sale';
+        var name = (PRODS.filter(function(p){ return p.k === s.p; })[0] || {name:s.p}).name;
+        row.innerHTML = '<div class="sp">' + name + (s.n > 1 ? ' <em>×' + s.n + '</em>' : '') + '</div>' +
+                        '<div class="sa num">' + fmt(s.a) + '</div>' +
+                        '<button class="x" type="button" aria-label="Remove">×</button>';
+        row.querySelector('.x').addEventListener('click', function(){
+          sales.splice(i,1); renderSales(); calc(); save();
+        });
+        box.appendChild(row);
+      })(i);
+    }
+  }
+
+  function renderDocs(t){
+    [['uls','Uls'],['global','Global'],['pnc','Pnc'],['risk','Risk'],['lh','Lh']].forEach(function(p){
+      var d = t[p[0]];
+      var nEl = $('n' + p[1]), aEl = $('a' + p[1]);
+      nEl.textContent = fmt(d.n);
+      aEl.textContent = fmt(d.a);
+      nEl.classList.toggle('zero', d.n === 0);
+      aEl.classList.toggle('zero', d.a === 0);
+    });
   }
 
   function calc(){
@@ -226,10 +335,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
     var bonus = 1.75 * basic;
 
-    var amounts = {uls:num($('ulsAmount').value), global:num($('globalAmount').value), pnc:num($('pncAmount').value),
-                   risk:num($('riskAmount').value), lh:num($('lhAmount').value)};
-    var counts = {uls:num($('ulsNum').value), global:num($('globalNum').value), pnc:num($('pncNum').value),
-                  risk:num($('riskNum').value), lh:num($('lhNum').value)};
+    var T = perLine();
+    var amounts = {uls:T.uls.a, global:T.global.a, pnc:T.pnc.a, risk:T.risk.a, lh:T.lh.a};
+    var counts  = {uls:T.uls.n, global:T.global.n, pnc:T.pnc.n, risk:T.risk.n, lh:T.lh.n};
     var achieved = 0, policies = 0, k;
     for (k in amounts) achieved += amounts[k];
     for (k in counts) policies += counts[k];
@@ -265,6 +373,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var withSalary = newSales + basic;
     var allTotal = withSalary + cola + transport;
 
+    renderDocs(T);
+
     $('oBonus').textContent = fmt(bonus);
     $('oAchieved').textContent = fmt(achieved);
     $('oPolicies').textContent = fmt(policies);
@@ -295,20 +405,33 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     $('oAll').textContent = fmt(allTotal);
   }
 
+  function addSale(){
+    var v = num($('qaAmount').value);
+    if (!(v > 0)) { $('qaAmount').focus(); return; }
+    sales.push({p:pick, a:v, n:1});
+    $('qaAmount').value = '';
+    renderSales(); calc(); save();
+    var b = $('qaAdd'), was = b.textContent;
+    b.textContent = 'Added'; b.classList.add('done');
+    setTimeout(function(){ b.textContent = was; b.classList.remove('done'); }, 900);
+  }
+
   IDS.forEach(function(id){ $(id).addEventListener('input', function(){ calc(); save(); }); });
   /* the figures read as 50,000 once he leaves the field, and go back to plain digits while typing */
-  ['basic','target','cola','transport','ulsNum','ulsAmount','globalNum','globalAmount','pncNum','pncAmount','riskNum','riskAmount','lhNum','lhAmount']
-    .forEach(function(id){
-      var el = $(id);
-      el.addEventListener('focus', function(){ el.value = String(num(el.value) || '').replace(/,/g,''); });
-      el.addEventListener('change', function(){ if (num(el.value)) el.value = fmt(num(el.value)); calc(); save(); });
-    });
+  ['basic','target','cola','transport','qaAmount'].forEach(function(id){
+    var el = $(id);
+    el.addEventListener('focus', function(){ el.value = String(num(el.value) || '').replace(/,/g,''); });
+    el.addEventListener('change', function(){ if (num(el.value)) el.value = fmt(num(el.value)); calc(); save(); });
+  });
+  $('qaAdd').addEventListener('click', addSale);
+  $('qaAmount').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addSale(); } });
   $('reset').addEventListener('click', function(){
     IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
-    calc(); save();
+    sales = []; $('qaAmount').value = ''; pick = 'uls';
+    renderChips(); renderSales(); calc(); save();
   });
 
-  load(); calc();
+  load(); renderChips(); renderSales(); calc();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
