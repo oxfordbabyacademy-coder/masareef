@@ -1,5 +1,5 @@
 /* كل تفصيلة فيها تغفيلة — app shell cache */
-const CACHE = 'tghfila-shell-v20';
+const CACHE = 'tghfila-shell-v21';
 /* the report fonts live beside the page so the PDF can carry real text, and they are
    part of the shell so the report still comes out with no network */
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png',
@@ -15,7 +15,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      /* the ADSBC app on this site keeps a shell of its own: it is not this app's cache to delete */
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('adsbc-') !== 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
