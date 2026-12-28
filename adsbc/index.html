@@ -169,10 +169,11 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     <h2>Documents</h2>
     <div class="dochead"><span>Line</span><span>Number</span><span>Amount</span></div>
     <div class="doc"><div class="nm">ULS<small>drives ULS + RISK</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
-    <div class="doc"><div class="nm">GHP<small>drives GHP</small></div><div class="dn num" id="nGlobal">0</div><div class="da num" id="aGlobal">0</div></div>
-    <div class="doc"><div class="nm">P&amp;C<small>drives MOTOR + Other retail</small></div><div class="dn num" id="nPnc">0</div><div class="da num" id="aPnc">0</div></div>
-    <div class="doc"><div class="nm">Risk<small>drives LH</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
+    <div class="doc"><div class="nm">RISK<small>drives LH</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
     <div class="doc"><div class="nm">LH<small>line total</small></div><div class="dn num" id="nLh">0</div><div class="da num" id="aLh">0</div></div>
+    <div class="doc"><div class="nm">GHP<small>drives GHP</small></div><div class="dn num" id="nGhp">0</div><div class="da num" id="aGhp">0</div></div>
+    <div class="doc"><div class="nm">MOTOR<small>P&amp;C gate</small></div><div class="dn num" id="nMotor">0</div><div class="da num" id="aMotor">0</div></div>
+    <div class="doc"><div class="nm">Other retail<small>P&amp;C gate</small></div><div class="dn num" id="nOther">0</div><div class="da num" id="aOther">0</div></div>
   </section>
 
   <section class="card">
@@ -237,8 +238,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   'use strict';
   var KEY = 'adsbc.v1';
   var PRODS = [
-    {k:'uls', name:'ULS'}, {k:'global', name:'GHP'}, {k:'pnc', name:'P&C'},
-    {k:'risk', name:'Risk'}, {k:'lh', name:'LH'}
+    {k:'lh', name:'LH'}, {k:'uls', name:'ULS'}, {k:'ghp', name:'GHP'},
+    {k:'risk', name:'RISK'}, {k:'motor', name:'MOTOR'}, {k:'other', name:'Other retail'}
   ];
   var DEFAULTS = {basic:7500, target:250000, cola:3500, transport:4000,
     rPremium:60, rPolicies:10, rMix:30, rUls:20, rRisk:2, rLh:54, rGhp:12, rMotor:11.8, rOther:0.2};
@@ -257,14 +258,21 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       IDS.forEach(function(k){ if (raw[k] != null && raw[k] !== '') $(k).value = raw[k]; });
+      /* a P&C sale from an earlier build is a MOTOR sale now, and Global became GHP: the figures do not move */
+      var MAP = {pnc:'motor', global:'ghp'};
       if (Array.isArray(raw.sales)) {
-        sales = raw.sales.filter(function(s){ return s && s.p && PRODS.some(function(p){ return p.k === s.p; }); })
-          .map(function(s){ return {p:s.p, a:Number(s.a) || 0, n:Number(s.n) || 1}; });
+        sales = raw.sales.map(function(s){
+          if (!s || !s.p) return null;
+          var k = MAP[s.p] || s.p;
+          if (!PRODS.some(function(p){ return p.k === k; })) return null;
+          return {p:k, a:Number(s.a) || 0, n:Number(s.n) || 1};
+        }).filter(function(s){ return !!s; });
       } else {
-        /* the manual entry fields this app used to have become one sale per line, so no figure is lost */
-        PRODS.forEach(function(p){
-          var a = num(raw[p.k + 'Amount']), n = num(raw[p.k + 'Num']);
-          if (a || n) sales.push({p:p.k, a:a, n:n || 1});
+        /* the manual entry fields the first build had become one sale per line, so no figure is lost */
+        var OLD = {uls:'uls', global:'ghp', pnc:'motor', risk:'risk', lh:'lh'};
+        Object.keys(OLD).forEach(function(old){
+          var a = num(raw[old + 'Amount']), n = num(raw[old + 'Num']);
+          if (a || n) sales.push({p:OLD[old], a:a, n:n || 1});
         });
       }
     } catch (e) {}
@@ -325,7 +333,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
 
   function renderDocs(t){
-    [['uls','Uls'],['global','Global'],['pnc','Pnc'],['risk','Risk'],['lh','Lh']].forEach(function(p){
+    [['uls','Uls'],['risk','Risk'],['lh','Lh'],['ghp','Ghp'],['motor','Motor'],['other','Other']].forEach(function(p){
       var d = t[p[0]];
       var nEl = $('n' + p[1]), aEl = $('a' + p[1]);
       nEl.textContent = fmt(d.n);
@@ -342,8 +350,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var bonus = 1.75 * basic;
 
     var T = perLine();
-    var amounts = {uls:T.uls.a, global:T.global.a, pnc:T.pnc.a, risk:T.risk.a, lh:T.lh.a};
-    var counts  = {uls:T.uls.n, global:T.global.n, pnc:T.pnc.n, risk:T.risk.n, lh:T.lh.n};
+    var amounts = {uls:T.uls.a, risk:T.risk.a, lh:T.lh.a, ghp:T.ghp.a, motor:T.motor.a, other:T.other.a};
+    var counts  = {uls:T.uls.n, risk:T.risk.n, lh:T.lh.n, ghp:T.ghp.n, motor:T.motor.n, other:T.other.n};
     var achieved = 0, policies = 0, k;
     for (k in amounts) achieved += amounts[k];
     for (k in counts) policies += counts[k];
@@ -362,8 +370,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var premiumGate = achieved >= 0.8 * target;
     var policiesGate = policies >= 8;
     var ulsGate = amounts.uls >= 0.15 * target;
-    var ghpGate = amounts.global >= 0.10 * target;
-    var pncGate = amounts.pnc >= 0.20 * target;
+    var ghpGate = amounts.ghp >= 0.10 * target;
+    /* the P&C gate now reads the two lines it was split into, so the same 20% is measured on the same money */
+    var pncGate = (amounts.motor + amounts.other) >= 0.20 * target;
     var lhGate = amounts.risk >= 0.55 * target;
 
     var premium = premiumGate ? pct * premiumPart : 0;
@@ -404,10 +413,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     gate($('gPolicies'), policiesGate, 'policies ≥ 8');
     gate($('gUls'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
     gate($('gRisk'), ulsGate, 'ULS ≥ 15% of target (' + fmt(0.15 * target) + ')');
-    gate($('gLh'), lhGate, 'Risk ≥ 55% of target (' + fmt(0.55 * target) + ')');
+    gate($('gLh'), lhGate, 'RISK ≥ 55% of target (' + fmt(0.55 * target) + ')');
     gate($('gGhp'), ghpGate, 'GHP ≥ 10% of target (' + fmt(0.10 * target) + ')');
-    gate($('gMotor'), pncGate, 'P&C ≥ 20% of target (' + fmt(0.20 * target) + ')');
-    gate($('gOther'), pncGate, 'P&C ≥ 20% of target (' + fmt(0.20 * target) + ')');
+    gate($('gMotor'), pncGate, 'MOTOR + Other retail ≥ 20% of target (' + fmt(0.20 * target) + ')');
+    gate($('gOther'), pncGate, 'MOTOR + Other retail ≥ 20% of target (' + fmt(0.20 * target) + ')');
 
     ['oPremium','oPolPay','oUls','oRisk','oLh','oGhp','oMotor','oOther'].forEach(function(id){
       $(id).classList.toggle('zero', num($(id).textContent.replace(/,/g,'')) === 0);
