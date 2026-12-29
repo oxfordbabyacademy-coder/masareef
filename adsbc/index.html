@@ -159,6 +159,16 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .btn.ghost{background:rgba(255,255,255,.05);color:var(--text)}
 .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
 .btn:active{transform:scale(.99)}
+
+.qam{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+.qam label{font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
+.qam select{flex:1;appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;color:var(--text);font-family:inherit;font-size:12.5px;font-weight:650;padding:9px 32px 9px 12px;
+  outline:none;width:100%;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.qam select:focus{border-color:var(--red-line)}
+.qam select.past{border-color:var(--red-line);color:#fff;background-color:var(--red-soft)}
 </style>
 </head>
 <body>
@@ -193,11 +203,15 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   <section class="card">
     <h2>Quick add</h2>
     <div class="chips" id="chips"></div>
+    <div class="qam">
+      <label for="qaMonth">Sale month</label>
+      <select id="qaMonth"></select>
+    </div>
     <div class="qa">
       <div class="field"><label id="qaLabel">Amount</label><input id="qaAmount" inputmode="decimal" placeholder="0"></div>
       <button class="add" id="qaAdd" type="button">Add</button>
     </div>
-    <p class="hint">One tap per sale. Each one counts as a policy on its line and adds its amount there.</p>
+    <p class="hint" id="qaHint">One tap per sale. Each one counts as a policy on its line and adds its amount there.</p>
     <div class="sales" id="sales"></div>
   </section>
 
@@ -357,6 +371,48 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
   function isLive(k){ return k === monthKey() && sales.length > 0; }
   function isSaved(k){ return !!MONTHS[k] && !isLive(k); }
+  function midMonth(k){
+    var q = String(k).split('-');
+    return new Date(Number(q[0]), Number(q[1]) - 1, 15, 12, 0, 0).toISOString();
+  }
+  /* the months he can file a sale into: the last twelve, plus anything already saved */
+  function monthChoices(){
+    var now = new Date(), out = [], seen = {}, cur = monthKey();
+    for (var i = 0; i < 12; i++){
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+      if (!seen[k]) { seen[k] = 1; out.push(k); }
+    }
+    Object.keys(MONTHS).forEach(function(k){ if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    if (!seen[cur]) out.push(cur);
+    out.sort().reverse();
+    return out;
+  }
+  function qaHint(msg){
+    var el = $('qaHint'), sel = $('qaMonth'), m = sel.value || monthKey(), cur = monthKey();
+    sel.classList.toggle('past', m !== cur);
+    if (msg) { el.textContent = msg; return; }
+    el.textContent = m === cur
+      ? 'One tap per sale. Each one counts as a policy on its line and adds its amount there.'
+      : 'This sale goes to ' + monthLabel(m) + ', not to ' + monthLabel(cur) + '.';
+  }
+  function renderQaMonths(){
+    var sel = $('qaMonth'), cur = monthKey(), list = monthChoices(), sig = list.join(',');
+    var want = sel.value || cur;
+    if (list.indexOf(want) < 0) want = cur;
+    if (sel.getAttribute('data-sig') !== sig){
+      sel.innerHTML = '';
+      list.forEach(function(k){
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = monthLabel(k) + (k === cur ? ' · this month' : '');
+        sel.appendChild(o);
+      });
+      sel.setAttribute('data-sig', sig);
+    }
+    sel.value = want;
+    qaHint();
+  }
   function monthSales(k){ return isLive(k) ? sales : ((MONTHS[k] && MONTHS[k].sales) || []); }
   function monthInputs(k){
     if (isLive(k)) return inputsNow();
@@ -546,12 +602,24 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   function addSale(){
     var v = num($('qaAmount').value);
     if (!(v > 0)) { $('qaAmount').focus(); return; }
-    sales.push({p:pick, a:v, n:1, d:new Date().toISOString()});
+    var m = $('qaMonth').value || monthKey(), cur = monthKey();
+    if (m === cur){
+      sales.push({p:pick, a:v, n:1, d:new Date().toISOString()});
+    } else {
+      /* a backdated sale goes straight into that month's data, so it never touches this month and is never moved again */
+      var slot = MONTHS[m] = MONTHS[m] || {sales: [], inputs: null, savedAt: null};
+      if (!slot.inputs) slot.inputs = inputsNow();
+      slot.sales.push({p:pick, a:v, n:1, d:midMonth(m)});
+      if (!slot.savedAt) slot.savedAt = new Date().toISOString();
+      saveMonths();
+      selMonth = m;
+    }
     $('qaAmount').value = '';
-    renderSales(); calc(); save();
+    renderSales(); calc(); save(); renderQaMonths();
     var b = $('qaAdd'), was = b.textContent;
     b.textContent = 'Added'; b.classList.add('done');
-    setTimeout(function(){ b.textContent = was; b.classList.remove('done'); }, 900);
+    if (m !== cur) qaHint('Added ' + fmt(v) + ' to ' + monthLabel(m) + '.');
+    setTimeout(function(){ b.textContent = was; b.classList.remove('done'); qaHint(); }, 2200);
   }
 
   /* ---------- the archive panel ---------- */
@@ -797,7 +865,8 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
     sales = []; $('qaAmount').value = ''; pick = 'lh';
     MONEY.forEach(function(id){ fmtLive($(id)); });
-    closeDialog(); renderChips(); renderSales(); calc(); save(); renderArchive();
+    $('qaMonth').value = monthKey();
+    closeDialog(); renderChips(); renderQaMonths(); renderSales(); calc(); save(); renderArchive();
   }
 
   /* every money field carries its thousands separator while he types, and the caret stays where he left it */
@@ -841,11 +910,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
+  $('qaMonth').addEventListener('change', function(){ qaHint(); });
   $('pdfBtn').addEventListener('click', exportMonth);
 
   loadMonths(); load(); rollOver();
   MONEY.concat(['qaAmount']).forEach(function(id){ fmtLive($(id)); });
-  renderChips(); renderSales(); calc(); renderArchive();
+  renderChips(); renderQaMonths(); renderSales(); calc(); renderArchive();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
