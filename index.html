@@ -865,6 +865,8 @@ const I18N = {
     'bak.confirmBody':'البيانات اللي على الجهاز دلوقتي هتتبدل باللي في الملف: {summary}.',
     'bak.yes':'حمّلها',
     'bak.loaded':'النسخة اتحملت',
+    'bak.loadedWhat':'اتحمّل: {summary}',
+    'bak.emptyFile':'الملف ده مفيهوش مصاريف ولا دخل ولا اشتراكات. مفيش حاجة اتغيرت.',
     'bak.paste':'لصق نسخة', 'bak.pasteHint':'الصق نص النسخة أو الكود بتاعها، من غير أي ملف',
     'bak.pastePh':'الصق هنا', 'bak.pasteBtn':'استرجع',
     'snap.title':'رجّع نسخة', 'snap.hint':'نسخ تلقائية على الجهاز',
@@ -1183,6 +1185,8 @@ const I18N = {
     'bak.confirmBody':'What is on this device now will be replaced by what is in the file: {summary}.',
     'bak.yes':'Load it',
     'bak.loaded':'The copy is loaded',
+    'bak.loadedWhat':'Loaded: {summary}',
+    'bak.emptyFile':'That file has no expenses, no income and no subscriptions. Nothing was changed.',
     'bak.paste':'Paste a copy', 'bak.pasteHint':'Paste the copy text or its code, no file needed',
     'bak.pastePh':'Paste here', 'bak.pasteBtn':'Restore',
     'snap.title':'Restore a copy', 'snap.hint':'Automatic copies on this device',
@@ -5349,10 +5353,33 @@ function importSummary(st, blankKey) {
   push((st.oneOffs || []).length, 'trash.one');
   return bits.length ? bits.join(' \u00b7 ') : t(blankKey || 'set.trashEmpty');
 }
+/* an empty copy is not a copy: it is refused before anything on the device moves */
+function backupCounts(st) {
+  return {tx: (st.txs || []).length, inc: (st.incomes || []).length, sub: (st.subs || []).length};
+}
+function backupEmpty(st) {
+  const c = backupCounts(st);
+  return !c.tx && !c.inc && !c.sub;
+}
+function joinWords(bits) {
+  if (!bits.length) return '';
+  if (S.lang === 'en') return bits.length === 1 ? bits[0] : bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1];
+  return bits.join(' و');
+}
+/* «2 مصروف و1 مصدر دخل و1 اشتراك» */
+function backupSummary(st) {
+  const c = backupCounts(st), bits = [], en = S.lang === 'en';
+  if (c.tx) bits.push(c.tx + ' ' + (en ? (c.tx === 1 ? 'expense' : 'expenses') : t('trash.tx')));
+  if (c.inc) bits.push(c.inc + ' ' + (en ? (c.inc === 1 ? 'income source' : 'income sources') : t('trash.income')));
+  if (c.sub) bits.push(c.sub + ' ' + (en ? (c.sub === 1 ? 'subscription' : 'subscriptions') : t('trash.sub')));
+  return joinWords(bits);
+}
 /* one way in for every copy, whether it arrives as a file, a link or a paste */
 function applyBackupPayload(p) {
   if (!p || p.app !== BAK_APP || !p.state || typeof p.state !== 'object') { toast(t('bak.bad')); return false; }
   const next = normalizeState(p.state);
+  /* a file that carries nothing would leave him with an empty app: it is refused, and nothing moves */
+  if (backupEmpty(next)) { toast(t('bak.emptyFile')); return false; }
   const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
   askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
     /* his current data is kept aside before anything is replaced */
@@ -5368,7 +5395,7 @@ function applyBackupPayload(p) {
     });
     draft = null; locked = false;
     closeSheet(); cur = 'home'; renderLock(); render();
-    toast(okImp ? t('bak.loaded') : t('to.saveFail'), okImp ? 'check' : 'alert');
+    toast(okImp ? t('bak.loadedWhat', {summary: backupSummary(next)}) : t('to.saveFail'), okImp ? 'check' : 'alert');
   });
   return true;
 }
