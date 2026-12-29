@@ -5379,7 +5379,7 @@ function applyBackupPayload(p) {
   if (!p || p.app !== BAK_APP || !p.state || typeof p.state !== 'object') { toast(t('bak.bad')); return false; }
   const next = normalizeState(p.state);
   /* a file that carries nothing would leave him with an empty app: it is refused, and nothing moves */
-  if (backupEmpty(next)) { toast(t('bak.emptyFile')); return false; }
+  if (backupEmpty(next)) { toast(t('bak.emptyFile'), 'alert'); return false; }
   const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
   askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
     /* his current data is kept aside before anything is replaced */
