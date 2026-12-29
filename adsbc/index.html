@@ -169,6 +169,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .qam select:focus{border-color:var(--red-line)}
 .qam select.past{border-color:var(--red-line);color:#fff;background-color:var(--red-soft)}
+.saleEmpty{font-size:11px;color:var(--dim);padding:6px 2px}
 </style>
 </head>
 <body>
@@ -394,7 +395,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     if (msg) { el.textContent = msg; return; }
     el.textContent = m === cur
       ? 'One tap per sale. Each one counts as a policy on its line and adds its amount there.'
-      : 'This sale goes to ' + monthLabel(m) + ', not to ' + monthLabel(cur) + '.';
+      : 'Showing ' + monthLabel(m) + '. New sales go there, not to ' + monthLabel(cur) + '.';
   }
   function renderQaMonths(){
     var sel = $('qaMonth'), cur = monthKey(), list = monthChoices(), sig = list.join(',');
@@ -478,12 +479,21 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     $('qaLabel').textContent = 'Amount — ' + (PRODS.filter(function(p){ return p.k === pick; })[0] || {}).name;
   }
 
+  /* the list follows the Sale month, so a sale filed to October can be seen and removed from October */
   function renderSales(){
     var box = $('sales');
     box.innerHTML = '';
-    for (var i = sales.length - 1; i >= 0; i--) {
+    var cur = monthKey();
+    var sel = ($('qaMonth') && $('qaMonth').value) || cur;
+    var past = sel !== cur;
+    var list = past ? ((MONTHS[sel] && MONTHS[sel].sales) || []) : sales;
+    if (!list.length){
+      if (past) box.innerHTML = '<div class="saleEmpty">No sales in ' + monthLabel(sel) + ' yet.</div>';
+      return;
+    }
+    for (var i = list.length - 1; i >= 0; i--) {
       (function(i){
-        var s = sales[i];
+        var s = list[i];
         var row = document.createElement('div');
         row.className = 'sale';
         var name = (PRODS.filter(function(p){ return p.k === s.p; })[0] || {name:s.p}).name;
@@ -491,7 +501,19 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
                         '<div class="sa num">' + fmt(s.a) + '</div>' +
                         '<button class="x" type="button" aria-label="Remove">×</button>';
         row.querySelector('.x').addEventListener('click', function(){
-          sales.splice(i,1); renderSales(); calc(); save();
+          if (past){
+            var slot = MONTHS[sel];
+            if (slot && slot.sales) slot.sales.splice(i, 1);
+            if (slot && !slot.sales.length){
+              delete MONTHS[sel];
+              if (selMonth === sel) selMonth = cur;
+            }
+            saveMonths();
+            renderSales(); calc(); renderQaMonths();
+          } else {
+            sales.splice(i, 1);
+            renderSales(); calc(); save();
+          }
         });
         box.appendChild(row);
       })(i);
@@ -910,7 +932,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
-  $('qaMonth').addEventListener('change', function(){ qaHint(); });
+  $('qaMonth').addEventListener('change', function(){ qaHint(); renderSales(); });
   $('pdfBtn').addEventListener('click', exportMonth);
 
   loadMonths(); load(); rollOver();
