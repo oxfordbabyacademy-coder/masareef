@@ -688,6 +688,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     renderArchive();
   }
 
+  var addTimer = null;
   function addSale(){
     var v = num($('qaAmount').value);
     if (!(v > 0)) { $('qaAmount').focus(); return; }
@@ -705,10 +706,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     }
     $('qaAmount').value = '';
     renderSales(); calc(); save(); renderQaMonths();
-    var b = $('qaAdd'), was = b.textContent;
+    /* the label always goes back to Add: a second tap restarts the word instead of remembering it */
+    var b = $('qaAdd');
     b.textContent = 'Added'; b.classList.add('done');
     if (m !== cur) qaHint('Added ' + fmt(v) + ' to ' + monthLabel(m) + '.');
-    setTimeout(function(){ b.textContent = was; b.classList.remove('done'); qaHint(); }, 2200);
+    clearTimeout(addTimer);
+    addTimer = setTimeout(function(){ b.textContent = 'Add'; b.classList.remove('done'); qaHint(); }, 2200);
   }
 
   /* ---------- the archive panel ---------- */
