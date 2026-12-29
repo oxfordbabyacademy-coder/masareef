@@ -729,6 +729,7 @@ const ICON = {
   back: SVG('<path d="M15 5 8 12l7 7" stroke-width="2"/>'),
   close: SVG('<path d="M6 6l12 12M18 6 6 18" stroke-width="2"/>'),
   check: SVG('<path d="M4.8 12.6 9.4 17 19.2 6.6" stroke-width="2.2"/>'),
+  alert: SVG('<path d="M12 4.2 21 19.6H3L12 4.2Z"/><path d="M12 9.7v4.6"/><circle cx="12" cy="16.9" r=".95" fill="currentColor" stroke="none"/>'),
   trash: SVG('<path d="M4.5 7h15M9.2 7V5.2A1.2 1.2 0 0 1 10.4 4h3.2a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.9 12.1a1.7 1.7 0 0 0 1.7 1.6h5.8a1.7 1.7 0 0 0 1.7-1.6L17.5 7"/><path d="M10.5 11v5.6M13.5 11v5.6"/>'),
   edit: SVG('<path d="M4 20h4.2l10-10a2.3 2.3 0 0 0-3.2-3.2l-10 10V20Z"/><path d="M14.2 7.6 16.4 9.8"/>'),
   share: SVG('<path d="M12 15.5V3.6"/><path d="M8 7.4 12 3.4l4 4"/><path d="M5.5 13.5v5.4a1.6 1.6 0 0 0 1.6 1.6h9.8a1.6 1.6 0 0 0 1.6-1.6v-5.4"/>'),
@@ -857,6 +858,7 @@ const I18N = {
     'bak.loadBtn':'اختار ملف',
     'bak.bad':'الملف ده مش نسخة من التطبيق',
     'bak.done':'النسخة نزلت',
+    'bak.doneNoPhotos':'النسخة نزلت من غير الصور — الصور مقدرتش تتقرا من الجهاز',
     'bak.confirmTitle':'تحمّل النسخة؟',
     'bak.confirmBody':'البيانات اللي على الجهاز دلوقتي هتتبدل باللي في الملف: {summary}.',
     'bak.yes':'حمّلها',
@@ -947,7 +949,8 @@ const I18N = {
     'c.dash':'—', 'c.optional':'اختياري',
     'to.saved':'تم تسجيل المصروف', 'to.updated':'تم تحديث المصروف', 'to.deleted':'تم حذف المصروف',
     'to.budget':'تم حفظ الميزانية', 'to.sub':'تم حفظ الاشتراك', 'to.subDeleted':'تم حذف الاشتراك',
-    'to.reset':'تم مسح كل البيانات', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
+    'to.reset':'تم مسح كل البيانات',
+    'to.saveFail':'مقدرتش أحفظ على الجهاز. اللي شايفه مش محفوظ — اقفل شوية مساحة وجرب تاني.', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
     'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك، وتقدر ترجّعه من الإعدادات خلال ٣٠ يوم.',
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز. هنسيب لك نسخة قبل المسح ترجّعها من الإعدادات في أي وقت.',
@@ -1172,6 +1175,7 @@ const I18N = {
     'bak.loadBtn':'Choose a file',
     'bak.bad':"That file isn't a copy from this app",
     'bak.done':'The copy is downloaded',
+    'bak.doneNoPhotos':"The copy is downloaded without the photos — they couldn't be read from this device",
     'bak.confirmTitle':'Load this copy?',
     'bak.confirmBody':'What is on this device now will be replaced by what is in the file: {summary}.',
     'bak.yes':'Load it',
@@ -1262,7 +1266,8 @@ const I18N = {
     'c.dash':'—', 'c.optional':'optional',
     'to.saved':'Expense saved', 'to.updated':'Expense updated', 'to.deleted':'Expense deleted',
     'to.budget':'Budget saved', 'to.sub':'Subscription saved', 'to.subDeleted':'Subscription deleted',
-    'to.reset':'All data erased', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
+    'to.reset':'All data erased',
+    'to.saveFail':"Couldn't save on this device. What you see is not saved — free some space and try again.", 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
     'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It comes out of your record, and you can bring it back from Settings for 30 days.',
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device. A copy is kept before the erase, and you can bring it back from Settings at any time.',
@@ -1628,7 +1633,7 @@ function refreshRates(manual) {
   const usePayload = j => {
     const clean = normalizeCbe(j);
     if (!clean) throw new Error('payload');
-    S.cbe = clean; saveState(); done(true);
+    S.cbe = clean; saveQuiet(); done(true);
   };
   try {
     /* the server first when there is one, then the file that sits beside the app */
@@ -1815,12 +1820,12 @@ function readSheet(manual) {
   const raw = String(st.url || '').trim();
   const parsed = parseSheetUrl(raw);
   const pos = parseCell(st.cell);
-  if (raw && !parsed.ok) { st.status = 'notsheet'; saveState(); if (manual) toast(t('set.sheetNotSheet')); render(); return; }
-  if (!pos) { st.status = 'badcell'; saveState(); if (manual) toast(t('set.sheetBadCell')); render(); return; }
+  if (raw && !parsed.ok) { st.status = 'notsheet'; saveQuiet(); if (manual) toast(t('set.sheetNotSheet')); render(); return; }
+  if (!pos) { st.status = 'badcell'; saveQuiet(); if (manual) toast(t('set.sheetBadCell')); render(); return; }
   st.status = 'loading'; render();
   const fail = code => {
     st.status = code || 'fail';
-    saveState();
+    saveQuiet();
     if (manual) toast(t('set.sheetFail'));
     render();
   };
@@ -1833,13 +1838,13 @@ function readSheet(manual) {
           const v = cellValue(parseCsv(txt), pos);
           const num = Number(String(v == null ? '' : v).replace(/[^\d.-]/g, ''));
           if (v == null || v === '' || !isFinite(num) || num < 0) {
-            st.status = 'empty'; saveState(); if (manual) toast(t('set.sheetEmpty')); render(); return;
+            st.status = 'empty'; saveQuiet(); if (manual) toast(t('set.sheetEmpty')); render(); return;
           }
           S.entrusted = Math.round(num * 100) / 100;
           st.readAt = today();
           st.status = 'ok';
           st.via = 'sheet';
-          saveState(); if (manual) toast(t('set.sheetOk')); render();
+          saveQuiet(); if (manual) toast(t('set.sheetOk')); render();
         })
         .catch(() => fail('fail'));
     } catch (e) { fail('fail'); }
@@ -1857,7 +1862,7 @@ function readSheet(manual) {
         st.status = 'ok';
         st.via = j.via || 'service_account';
         if (j.service_account_email) saEmail = j.service_account_email;
-        saveState(); if (manual) toast(t('set.sheetOk')); render();
+        saveQuiet(); if (manual) toast(t('set.sheetOk')); render();
       })
       .catch(() => fail('fail'));
   } catch (e) { fail('fail'); }
@@ -2207,7 +2212,17 @@ function normalizeState(p) {
     };
 }
 function saveState() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
+}
+/* a write that failed is never reported as saved */
+function saveFail() { toast(t('to.saveFail'), 'alert'); return false; }
+/* a save with nothing to announce: only a failure speaks */
+function saveQuiet() { return saveState() ? true : saveFail(); }
+/* the usual shape: save, then say what actually happened */
+function saveSaid(msg, icon) {
+  if (!saveState()) return saveFail();
+  toast(msg, icon);
+  return true;
 }
 
 function purgeTrash() {
@@ -2218,7 +2233,7 @@ function purgeTrash() {
   if (!drop.length) return;
   S.trash = list.filter(e => e.at >= cutIso);
   drop.forEach(e => { if (e.kind === 'tx') PhotoDB.del('photo:' + e.id).catch(() => {}), PhotoDB.del('thumb:' + e.id).catch(() => {}); });
-  saveState();
+  saveQuiet();
 }
 function trashPut(kind, rec) {
   if (!rec || !rec.id) return;
@@ -2235,8 +2250,7 @@ function trashRestore(id, kind) {
   const rec = list[i].rec;
   if (!S[arr].some(x => x.id === rec.id)) S[arr] = S[arr].concat([rec]);
   S.trash.splice(i, 1);
-  saveState();
-  return true;
+  return saveState() ? true : saveFail();
 }
 /* =========================================================================
    added batch — category limits · income share per entry · money he has with
@@ -2807,7 +2821,7 @@ document.addEventListener('click', ev => {
     else if (code === 'reserve') S.reserve = v;
     else if (code === 'entrusted') S.entrusted = v;
     else S.owed = v;
-    saveState(); closeSheet(); toast(t('pockets.saved')); render(); return;
+    closeSheet(); saveSaid(t('pockets.saved')); render(); return;
   }
   if (d.xfer) {
     const from = CIRC.indexOf(d.xfer) >= 0 ? d.xfer : 'main';
@@ -2828,13 +2842,13 @@ document.addEventListener('click', ev => {
     if (!(amount > 0)) { toast(t('xfer.needAmt')); return; }
     if (sheet.from === sheet.to) { toast(t('xfer.same')); return; }
     S.transfers = (S.transfers || []).concat([{id: uid(), from: sheet.from, to: sheet.to, amount: amount, date: date}]);
-    saveState(); closeSheet(); toast(t('xfer.saved')); render(); return;
+    closeSheet(); saveSaid(t('xfer.saved')); render(); return;
   }
   if (d.delxfer) {
     const id = d.delxfer;
     askConfirm(t('xfer.delTitle'), t('xfer.delBody'), t('cf.yes'), () => {
-      S.transfers = (S.transfers || []).filter(v => v.id !== id); saveState();
-      closeSheet(); toast(t('xfer.deleted')); render();
+      S.transfers = (S.transfers || []).filter(v => v.id !== id);
+      closeSheet(); saveSaid(t('xfer.deleted')); render();
     });
     return;
   }
@@ -2860,7 +2874,7 @@ document.addEventListener('click', ev => {
       if (rec.reserve + rec.roll > lo + 0.001) { toast(t('carry.over', {amt: fmt(rec.reserve + rec.roll - lo)})); return; }
     }
     S.carry = Object.assign({}, S.carry, {[m]: rec});
-    saveState(); closeSheet(); toast(t('carry.saved')); render(); return;
+    closeSheet(); saveSaid(t('carry.saved')); render(); return;
   }
   if (d.cbudget) {
     const c = d.cbudget === '1' ? null : d.cbudget;
@@ -2877,14 +2891,14 @@ document.addEventListener('click', ev => {
     const v = Math.round((parseFloat((($('#cbAmount') || {}).value || '').replace(/,/g, '')) || 0) * 100) / 100;
     if (!(v > 0)) { toast(t('lim.needAmt')); return; }
     S.catBudgets = Object.assign({}, S.catBudgets, {[c]: v});
-    saveState(); closeSheet(); toast(t('lim.saved')); render(); return;
+    closeSheet(); saveSaid(t('lim.saved')); render(); return;
   }
   if (d.delcb) {
     const c = sheet.cat;
     if (!c) return;
     const next = Object.assign({}, S.catBudgets); delete next[c];
     S.catBudgets = next;
-    saveState(); closeSheet(); toast(t('lim.removed')); render(); return;
+    closeSheet(); saveSaid(t('lim.removed')); render(); return;
   }
   if (d.alertpct) { sheet = {type: 'alerts'}; renderSheet(); return; }
   if (d.addpct) {
@@ -2893,13 +2907,13 @@ document.addEventListener('click', ev => {
     if (!(v >= 1 && v <= 100)) { toast(t('lim.pctBad')); return; }
     const set = alertList().concat([v]);
     S.alertPct = [...new Set(set)].sort((a, b) => a - b);
-    saveState(); renderSheet(); return;
+    saveQuiet(); renderSheet(); return;
   }
   if (d.delpct) {
     const v = Number(d.delpct);
     const next = alertList().filter(x => x !== v);
     S.alertPct = next.length ? next : [50, 80];
-    saveState(); renderSheet(); return;
+    saveQuiet(); renderSheet(); return;
   }
   if (d.cmpall) { cmpSel = []; render(); return; }
   if (d.cmpmonth) {
@@ -2937,9 +2951,9 @@ document.addEventListener('change', ev => {
   if (el.id === 'owedInput') {
     const v = Math.max(0, parseFloat(el.value.replace(/,/g, '')) || 0);
     S.owed = Math.round(v * 100) / 100;
-    saveState();
+    const okOwed = saveState();
     el.value = S.owed ? fmt(S.owed) : '';
-    toast(t('set.sideSaved'));
+    toast(okOwed ? t('set.sideSaved') : t('to.saveFail'), okOwed ? 'check' : 'alert');
     if (cur === 'settings') render();
   }
 });
@@ -3260,7 +3274,7 @@ function bootNudges() {
     if (nudgeDue() && notifState() === 'granted') {
       if (pushNotify(t('nudge.notifTitle'), t('nudge.notifBody'), 'daily-nudge')) {
         S.nudge = Object.assign(nudgeCfg(), {last: today()});
-        saveState();
+        saveQuiet();
         if (cur === 'home') render();
       }
     }
@@ -3272,7 +3286,7 @@ function bootNudges() {
         : t('inst.title') + ': ' + fmt(list.reduce((a, d) => a + d.amount, 0)) + ' ' + t('c.egp');
       pushNotify(t('inst.notifTitle'), body, 'inst-' + mkey);
       S.instNotified = mkey;
-      saveState();
+      saveQuiet();
     }
   } catch (e) {}
   scheduleNudge();
@@ -3546,11 +3560,11 @@ function saveExpense(keep) {
   if (draft.id) {
     S.txs = S.txs.map(x => x.id === draft.id ? rec : x);
     const covered = coverFromReserve(rec.date);
-    saveState(); toast(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : t('to.updated'));
+    saveSaid(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : t('to.updated'));
   } else {
     S.txs.push(rec);
     const covered = coverFromReserve(rec.date);
-    saveState(); toast(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : (keep ? t('to.savedKeep') : t('to.saved')));
+    saveSaid(covered > 0 ? t('auto.covered', {amt: fmt(covered)}) : (keep ? t('to.savedKeep') : t('to.saved')));
   }
   /* the photo lives apart from the entries: if it cannot be written, the expense still stands */
   if (photo && photo.full) {
@@ -4956,7 +4970,7 @@ async function savePdfNow() {
     if (!bytes) { toast(t('pdf.fail')); return; }
     const name = pdfMode === 'custom' ? 'masareef-' + r.from + '_' + r.to + '.pdf' : 'masareef-' + pdfMonth + '.pdf';
     if (!saveBlob(new Blob([bytes], {type: 'application/pdf'}), name)) { toast(t('pdf.fail')); return; }
-    if (pdfMode !== 'custom') { S.pdfs = Object.assign({}, S.pdfs || {}, {[pdfMonth]: today()}); saveState(); }
+    if (pdfMode !== 'custom') { S.pdfs = Object.assign({}, S.pdfs || {}, {[pdfMonth]: today()}); saveQuiet(); }
     toast(t('pdf.saved'));
     if (cur === 'reports' || cur === 'home') render();
   } catch (e) { toast(t('pdf.fail')); }
@@ -5242,7 +5256,7 @@ function backupPayload(photos) {
 }
 function exportBackup() {
   const name = 'masareef-backup-' + today() + '.json';
-  const send = photos => {
+  const send = (photos, noPhotos) => {
     try {
       const blob = new Blob([JSON.stringify(backupPayload(photos))], {type: 'application/json'});
       const url = URL.createObjectURL(blob);
@@ -5250,14 +5264,14 @@ function exportBackup() {
       a.href = url; a.download = name; a.rel = 'noopener';
       document.body.appendChild(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
-      toast(t('bak.done'));
+      toast(noPhotos ? t('bak.doneNoPhotos') : t('bak.done'), noPhotos ? 'info' : 'check');
     } catch (e) { toast(t('bak.bad')); }
   };
   const ids = (S.txs || []).map(x => x.id).filter(id => photoThumbs[id]);
-  if (!ids.length) return send({});
+  if (!ids.length) return send({}, false);
   Promise.all(ids.map(id => PhotoDB.get('photo:' + id).then(full => [id, {full: full || photoThumbs[id], thumb: photoThumbs[id]}])))
     .then(pairs => { const m = {}; pairs.forEach(pr => { m[pr[0]] = pr[1]; }); send(m); })
-    .catch(() => send({}));
+    .catch(() => send({}, true));
 }
 /* ---------- a copy kept before anything big is wiped ----------
    the last few snapshots live under their own key, so the erase itself never takes them with it */
@@ -5313,9 +5327,10 @@ function snapRestore(i) {
       snapTake('before-restore');
       S = next;
       purgeTrash();
-      saveState();
+      const okSnap = saveState();
       draft = null; locked = false;
-      closeSheet(); cur = 'home'; renderLock(); render(); toast(t('snap.restored'));
+      closeSheet(); cur = 'home'; renderLock(); render();
+      toast(okSnap ? t('snap.restored') : t('to.saveFail'), okSnap ? 'check' : 'alert');
     });
 }
 function importSummary(st, blankKey) {
@@ -5339,14 +5354,15 @@ function applyBackupPayload(p) {
     try { localStorage.setItem(STORE_KEY + '.before-import', JSON.stringify(S)); } catch (e) {}
     S = next;
     purgeTrash();
-    saveState();
+    const okImp = saveState();
     Object.keys(photos).forEach(id => {
       const v = photos[id] || {};
       if (v.full) PhotoDB.put('photo:' + id, v.full).catch(() => {});
       if (v.thumb) { PhotoDB.put('thumb:' + id, v.thumb).catch(() => {}); photoThumbs[id] = v.thumb; }
     });
     draft = null; locked = false;
-    closeSheet(); cur = 'home'; renderLock(); render(); toast(t('bak.loaded'));
+    closeSheet(); cur = 'home'; renderLock(); render();
+    toast(okImp ? t('bak.loaded') : t('to.saveFail'), okImp ? 'check' : 'alert');
   });
   return true;
 }
@@ -5465,14 +5481,15 @@ document.addEventListener('click', ev => {
   if (d.lockdel) { pinPress('del'); return; }
   if (d.lockforgot) {
     askConfirm(t('lock.forgotTitle'), t('lock.forgotBody'), t('lock.forgotYes'), () => {
-      S.lock = null; saveState();
+      S.lock = null; const okForgot = saveState();
       locked = false; pinBuf = ''; pinErr = ''; pinTries = 0; pinBlockUntil = 0;
-      renderLock(); render(); toast(t('lock.removed'));
+      renderLock(); render();
+      toast(okForgot ? t('lock.removed') : t('to.saveFail'), okForgot ? 'check' : 'alert');
       if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
     });
     return;
   }
-  if (d.hidenums) { S.hideNums = !S.hideNums; saveState(); render(); return; }
+  if (d.hidenums) { S.hideNums = !S.hideNums; saveQuiet(); render(); return; }
   if (d.savekeep) { saveExpense(true); return; }
   if (d.photodel) { if (draft) { draft.photo = null; draft.photoRemoved = true; render(); } return; }
   if (d.photo) { openPhoto(d.photo); return; }
@@ -5493,12 +5510,12 @@ document.addEventListener('click', ev => {
     if (a !== b) { toast(t('lock.mismatch')); return; }
     const salt = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     S.lock = {on: true, salt: salt, hash: pinHash(a, salt)};
-    saveState(); closeSheet(); render(); toast(t('lock.on')); return;
+    closeSheet(); saveSaid(t('lock.on')); render(); return;
   }
   if (d.lockremove) {
     const p = String(($('#pinOff') || {}).value || '').replace(/[^\d]/g, '');
     if (!pinMatches(p)) { toast(t('lock.wrong')); return; }
-    S.lock = null; saveState(); closeSheet(); render(); toast(t('lock.removed')); return;
+    S.lock = null; closeSheet(); saveSaid(t('lock.removed')); render(); return;
   }
   if (d.restore) {
     if (trashRestore(d.restore, d.restorekind)) { toast(t('to.restored')); render(); }
@@ -5536,9 +5553,10 @@ document.addEventListener('click', ev => {
     if (p) {
       const k = paydayAckKey(p);
       S.paydayAck = Object.assign({}, S.paydayAck || {});
-      if (S.paydayAck[k]) { delete S.paydayAck[k]; toast(t('pay.ackUndone')); }
-      else { S.paydayAck[k] = today(); toast(t('pay.ackDone')); }
-      saveState(); render();
+      let ackMsg;
+      if (S.paydayAck[k]) { delete S.paydayAck[k]; ackMsg = t('pay.ackUndone'); }
+      else { S.paydayAck[k] = today(); ackMsg = t('pay.ackDone'); }
+      saveSaid(ackMsg); render();
     }
     return;
   }
@@ -5554,8 +5572,9 @@ document.addEventListener('click', ev => {
     const side = d.curinc ? 'income' : 'expense';
     const code = d.curinc || d.curexp;
     S.cur = Object.assign({}, S.cur, {[side]: code});
-    saveState(); render();
+    const okCur = saveState(); render();
     if (code !== 'EGP' && missingRate(code)) toast(t('set.rateMissing'));
+    if (!okCur) saveFail();
     return;
   }
   if (d.saverate) {
@@ -5564,7 +5583,7 @@ document.addEventListener('click', ev => {
     if (!(v > 0)) { toast(t('set.rateMissing')); return; }
     S.rates = Object.assign({}, S.rates, {[d.saverate]: Math.round(v * 10000) / 10000});
     S.rateDate = today();
-    saveState(); toast(t('set.rateSaved')); render(); return;
+    saveSaid(t('set.rateSaved')); render(); return;
   }
   if (d.auth) { doAuth(d.auth); return; }
   if (d.copysa) {
@@ -5575,7 +5594,7 @@ document.addEventListener('click', ev => {
   }
   if (d.fetchrates) { refreshRates(true); return; }
   if (d.readsheet) { readSheet(true); return; }
-  if (d.clearsheet) { S.sheet = {url: '', cell: '', readAt: null, status: 'idle'}; saveState(); render(); return; }
+  if (d.clearsheet) { S.sheet = {url: '', cell: '', readAt: null, status: 'idle'}; saveQuiet(); render(); return; }
   if (d.copycbe) {
     const done = () => toast(t('set.copied'));
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CBE_URL).then(done).catch(() => toast(CBE_URL));
@@ -5592,7 +5611,7 @@ document.addEventListener('click', ev => {
   }
   if (d.dedpaid) {
     setDedPaid(d.dedpaid, !dedPaidOn({id: d.dedpaid}));
-    saveState(); render(); return;
+    saveQuiet(); render(); return;
   }
   if (d.dednamepick) {
     sheet = Object.assign({}, sheet, {type: 'ded', name: t('ded.n' + d.dednamepick), custom: false});
@@ -5626,9 +5645,8 @@ document.addEventListener('click', ev => {
       const gone = S.txs.find(v => v.id === id);
       S.txs = S.txs.filter(v => v.id !== id);
       if (gone) trashPut('tx', gone);
-      saveState();
       if (draft && draft.id === id) draft = null;
-      closeSheet(); toast(t('to.trashed')); cur === 'add' ? go('home') : render();
+      closeSheet(); saveSaid(t('to.trashed')); cur === 'add' ? go('home') : render();
     });
     return;
   }
@@ -5638,8 +5656,7 @@ document.addEventListener('click', ev => {
       const gone = S.subs.find(v => v.id === id);
       S.subs = S.subs.filter(v => v.id !== id);
       if (gone) trashPut('sub', gone);
-      saveState();
-      closeSheet(); toast(t('to.trashed')); render();
+      closeSheet(); saveSaid(t('to.trashed')); render();
     });
     return;
   }
@@ -5655,8 +5672,7 @@ document.addEventListener('click', ev => {
       const gone = S.incomes.find(v => v.id === id);
       S.incomes = S.incomes.filter(v => v.id !== id);
       if (gone) trashPut('income', gone);
-      saveState();
-      closeSheet(); toast(t('to.trashed')); render();
+      closeSheet(); saveSaid(t('to.trashed')); render();
     });
     return;
   }
@@ -5677,7 +5693,7 @@ document.addEventListener('click', ev => {
     if (/^\d{4}-\d{2}$/.test(em)) rec.endMonth = em;
     if (editing) S.incomes = S.incomes.map(v => v.id === sheet.id ? rec : v);
     else S.incomes.push(rec);
-    saveState(); closeSheet(); toast(t(editing ? 'to.incomeUpdated' : 'to.incomeSaved')); render(); return;
+    closeSheet(); saveSaid(t(editing ? 'to.incomeUpdated' : 'to.incomeSaved')); render(); return;
   }
   if (d.dedfreq) {
     sheet = Object.assign({}, sheet, {freq: d.dedfreq});
@@ -5701,7 +5717,7 @@ document.addEventListener('click', ev => {
     if (/^\d{4}-\d{2}$/.test(em)) rec.endMonth = em;
     if (editing) S.deductions = (S.deductions || []).map(v => v.id === sheet.id ? rec : v);
     else S.deductions = (S.deductions || []).concat([rec]);
-    saveState(); closeSheet(); toast(t(editing ? 'to.dedUpdated' : 'to.dedSaved')); render(); return;
+    closeSheet(); saveSaid(t(editing ? 'to.dedUpdated' : 'to.dedSaved')); render(); return;
   }
   if (d.editd) {
     const x = (S.deductions || []).find(v => v.id === d.editd);
@@ -5742,8 +5758,7 @@ document.addEventListener('click', ev => {
       const gone = (S.deductions || []).find(v => v.id === id);
       S.deductions = (S.deductions || []).filter(v => v.id !== id);
       if (gone) trashPut('ded', gone);
-      saveState();
-      closeSheet(); toast(t('to.trashed')); render();
+      closeSheet(); saveSaid(t('to.trashed')); render();
     });
     return;
   }
@@ -5757,7 +5772,7 @@ document.addEventListener('click', ev => {
       cur: CURRENCIES.includes(sheet && sheet.cur) ? sheet.cur : ((S.cur || {}).income || 'EGP')};
     if (editing) S.oneOffs = (S.oneOffs || []).map(v => v.id === sheet.id ? rec : v);
     else S.oneOffs = (S.oneOffs || []).concat([rec]);
-    saveState(); closeSheet(); toast(t(editing ? 'to.oneUpdated' : 'to.oneSaved')); render(); return;
+    closeSheet(); saveSaid(t(editing ? 'to.oneUpdated' : 'to.oneSaved')); render(); return;
   }
   if (d.delone) {
     const id = d.delone;
@@ -5765,8 +5780,7 @@ document.addEventListener('click', ev => {
       const gone = (S.oneOffs || []).find(v => v.id === id);
       S.oneOffs = (S.oneOffs || []).filter(v => v.id !== id);
       if (gone) trashPut('one', gone);
-      saveState();
-      closeSheet(); toast(t('to.trashed')); render();
+      closeSheet(); saveSaid(t('to.trashed')); render();
     });
     return;
   }
@@ -5787,14 +5801,14 @@ document.addEventListener('click', ev => {
     const em = String((($('#subEnd') || {}).value) || '');
     if (/^\d{4}-\d{2}$/.test(em)) sub.endMonth = em;
     S.subs.push(sub);
-    saveState(); closeSheet(); toast(t('to.sub')); render(); return;
+    closeSheet(); saveSaid(t('to.sub')); render(); return;
   }
   if (d.nudgedismiss) {
-    S.nudge = Object.assign(nudgeCfg(), {dismissed: today()}); saveState(); render(); return;
+    S.nudge = Object.assign(nudgeCfg(), {dismissed: today()}); saveQuiet(); render(); return;
   }
   if (d.nudgetoggle) {
     const n = nudgeCfg();
-    S.nudge = Object.assign(n, {on: !n.on, last: null}); saveState(); toast(t('nudge.saved')); scheduleNudge(); render(); return;
+    S.nudge = Object.assign(n, {on: !n.on, last: null}); saveSaid(t('nudge.saved')); scheduleNudge(); render(); return;
   }
   if (d.nudgeperm) {
     if (notifState() === 'unsupported') { toast(t('nudge.permNo')); return; }
@@ -5807,19 +5821,21 @@ document.addEventListener('click', ev => {
     return;
   }
   if (d.instdismiss) {
-    S.instSeen = Object.assign({}, S.instSeen || {}, {[nowKey()]: true}); saveState(); render(); return;
+    S.instSeen = Object.assign({}, S.instSeen || {}, {[nowKey()]: true}); saveQuiet(); render(); return;
   }
   if (d.voice) { startVoice(); return; }
   if (d.voicestart) { if (sheet && sheet.state === 'live') stopVoice(); else startVoice(); return; }
   if (d.lang) { setLang(d.lang); return; }
-  if (d.hint) { S.seenHint = true; saveState(); render(); return; }
+  if (d.hint) { S.seenHint = true; saveQuiet(); render(); return; }
   if (d.reset) {
     askConfirm(t('cf.resetTitle'), t('cf.resetBody'), t('cf.yesReset'), () => {
       /* nothing is erased unless the copy that brings it back is safely on the device */
       if (!snapTake('reset')) { closeSheet(); toast(t('snap.fail')); return; }
       S = Object.assign({}, DEFAULT_STATE, {seenHint: true, txs: [], subs: [], incomes: [], deductions: [], oneOffs: [],
-        catBudgets: {}, alertPct: [50, 80], carry: {}, transfers: [], owed: 0}); saveState();
-      closeSheet(); toast(t('to.reset')); cur = 'home'; render();
+        catBudgets: {}, alertPct: [50, 80], carry: {}, transfers: [], owed: 0});
+      const okReset = saveState();
+      closeSheet(); toast(okReset ? t('to.reset') : t('to.saveFail'), okReset ? 'check' : 'alert');
+      cur = 'home'; render();
     });
     return;
   }
@@ -5831,8 +5847,8 @@ document.addEventListener('input', ev => {
     draft.date = el.value || today();
     const lab = $('.date-label'); if (lab) lab.textContent = fullDate(draft.date);
   }
-  if (el.id === 'sheetUrl') { S.sheet.url = el.value.slice(0, 500); saveState(); }
-  if (el.id === 'sheetCell') { S.sheet.cell = el.value.slice(0, 30); saveState(); }
+  if (el.id === 'sheetUrl') { S.sheet.url = el.value.slice(0, 500); saveQuiet(); }
+  if (el.id === 'sheetCell') { S.sheet.cell = el.value.slice(0, 30); saveQuiet(); }
   if (el.id === 'q') { searchText = el.value; refreshSearch(); }
   if (el.id === 'budgetInput' || el.id === 'reserveInput' || el.id === 'entrustedInput' || el.id.indexOf('rate-') === 0) {
     el.value = el.value.replace(/[^\d.,]/g, '');
@@ -5842,18 +5858,19 @@ document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'budgetInput') {
     const v = parseFloat(el.value.replace(/,/g, '')) || 0;
-    S.budget = Math.max(0, Math.round(v * 100) / 100); saveState();
+    S.budget = Math.max(0, Math.round(v * 100) / 100);
+    const okBudget = saveState();
     el.value = S.budget ? fmt(S.budget) : '';
-    toast(t('to.budget'));
+    toast(okBudget ? t('to.budget') : t('to.saveFail'), okBudget ? 'check' : 'alert');
     if (cur === 'settings') render();
   }
   if (el.id === 'reserveInput' || el.id === 'entrustedInput') {
     const v = Math.max(0, parseFloat(el.value.replace(/,/g, '')) || 0);
     const val = Math.round(v * 100) / 100;
     if (el.id === 'reserveInput') S.reserve = val; else S.entrusted = val;
-    saveState();
+    const okSide = saveState();
     el.value = val ? fmt(val) : '';
-    toast(t('set.sideSaved'));
+    toast(okSide ? t('set.sideSaved') : t('to.saveFail'), okSide ? 'check' : 'alert');
     if (cur === 'settings') render();
   }
   if (el.id === 'photoInput') {
@@ -5874,7 +5891,7 @@ document.addEventListener('change', ev => {
   if (el.id === 'nudgeHour') {
     const h = parseInt(el.value, 10);
     S.nudge = Object.assign(nudgeCfg(), {hour: clamp(isNaN(h) ? 21 : h, 0, 23), last: null});
-    saveState(); toast(t('nudge.saved')); scheduleNudge();
+    saveSaid(t('nudge.saved')); scheduleNudge();
     return;
   }
   if (el.id.indexOf('rate-') === 0) {
@@ -5882,7 +5899,7 @@ document.addEventListener('change', ev => {
     const v = parseFloat(el.value.replace(/,/g, ''));
     if (v > 0) {
       S.rates = Object.assign({}, S.rates, {[code]: Math.round(v * 10000) / 10000});
-      S.rateDate = today(); saveState(); toast(t('set.rateSaved'));
+      S.rateDate = today(); saveSaid(t('set.rateSaved'));
       if (cur === 'settings') render();
     }
   }
@@ -5891,8 +5908,8 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeSheet
 
 function setLang(lang) {
   if (lang !== 'ar' && lang !== 'en') return;
-  S.lang = lang; saveState();
-  render(); toast(t('to.lang'));
+  S.lang = lang; const okLang = saveState();
+  render(); toast(okLang ? t('to.lang') : t('to.saveFail'), okLang ? 'check' : 'alert');
 }
 
 /* ---------- boot ---------- */
@@ -5939,7 +5956,7 @@ purgeTrash();
     S.transfers = S.transfers.filter(x => !(x && x.auto));
   }
   if (S.autoReleased) delete S.autoReleased;
-  saveState();
+  saveQuiet();
 })();
 render();
 /* the report fonts are read once, at the start, so the tap that makes the PDF
