@@ -206,6 +206,8 @@ b,strong{font-weight:650}
 .tx .mid{flex:1;min-width:0}
 .tx .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .t2{font-size:11.5px;color:var(--dim);margin-top:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btag{flex:0 0 auto;font-size:9.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);
+  background:var(--accent-soft);border:1px solid rgba(200,255,77,.28);border-radius:999px;padding:1px 6px;line-height:1.5}
 .tx .amt{font-size:15px;font-weight:680;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
 .tx .amt small{font-size:10px;font-weight:550;color:var(--dim)}
 .tx-list{padding:4px 16px}
@@ -950,7 +952,8 @@ const I18N = {
     'to.saved':'تم تسجيل المصروف', 'to.updated':'تم تحديث المصروف', 'to.deleted':'تم حذف المصروف',
     'to.budget':'تم حفظ الميزانية', 'to.sub':'تم حفظ الاشتراك', 'to.subDeleted':'تم حذف الاشتراك',
     'to.reset':'تم مسح كل البيانات',
-    'to.saveFail':'مقدرتش أحفظ على الجهاز. اللي شايفه مش محفوظ — اقفل شوية مساحة وجرب تاني.', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
+    'to.saveFail':'مقدرتش أحفظ على الجهاز. اللي شايفه مش محفوظ — اقفل شوية مساحة وجرب تاني.',
+    'tx.bank':'من البنك', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
     'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك، وتقدر ترجّعه من الإعدادات خلال ٣٠ يوم.',
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز. هنسيب لك نسخة قبل المسح ترجّعها من الإعدادات في أي وقت.',
@@ -1267,7 +1270,8 @@ const I18N = {
     'to.saved':'Expense saved', 'to.updated':'Expense updated', 'to.deleted':'Expense deleted',
     'to.budget':'Budget saved', 'to.sub':'Subscription saved', 'to.subDeleted':'Subscription deleted',
     'to.reset':'All data erased',
-    'to.saveFail':"Couldn't save on this device. What you see is not saved — free some space and try again.", 'to.lang':'Language changed', 'to.salary':'Salary day updated',
+    'to.saveFail':"Couldn't save on this device. What you see is not saved — free some space and try again.",
+    'tx.bank':'From the bank', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
     'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It comes out of your record, and you can bring it back from Settings for 30 days.',
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device. A copy is kept before the erase, and you can bring it back from Settings at any time.',
@@ -3025,7 +3029,8 @@ function txRow(x, opts) {
   return '<div class="tx">' +
     '<div class="ic' + (th ? ' photo tap' : '') + '"' + (th ? ' data-photo="' + x.id + '"' : '') + ' style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' +
       (th ? '<img src="' + esc(th) + '" alt="">' : ICON[x.cat]) + '</div>' +
-    '<div class="mid"><div class="t1">' + esc(name) + '</div><div class="t2">' + esc(meta) + '</div></div>' + right + '</div>';
+    '<div class="mid"><div class="t1">' + esc(name) + '</div><div class="t2">' + esc(meta) +
+      (x.bank ? '<span class="btag">' + esc(t('tx.bank')) + '</span>' : '') + '</div></div>' + right + '</div>';
 }
 function emptyState(art, title, body, cta, action) {
   return '<div class="card flat empty"><div class="art">' + ICON[art] + '</div>' +
@@ -4072,7 +4077,8 @@ function searchRowHTML(x) {
   return '<button class="srow tap" data-edit="' + esc(x.id) + '">' +
     '<span class="ic" style="background:' + c + '1f;border:1px solid ' + c + '33;color:' + c + '">' + ICON[cat] + '</span>' +
     '<span class="mid"><span class="t1">' + esc(name) + '</span>' +
-      '<span class="t2">' + esc(catName(cat)) + ' · ' + esc(fullDate(x.date)) + '</span></span>' +
+      '<span class="t2">' + esc(catName(cat)) + ' · ' + esc(fullDate(x.date)) +
+        (x.bank ? '<span class="btag">' + esc(t('tx.bank')) + '</span>' : '') + '</span></span>' +
     '<span class="amt" dir="ltr">−' + fmt(x.amount) + '<small>' + esc(curLabel(x.cur)) + '</small></span>' +
     '</button>';
 }
@@ -5912,6 +5918,47 @@ function setLang(lang) {
   render(); toast(okLang ? t('to.lang') : t('to.saveFail'), okLang ? 'check' : 'alert');
 }
 
+/* ---------- the native shell ----------
+   the Android app records a bank expense through this and never writes storage itself.
+   In a browser the object simply sits there unused: nothing runs until something calls it. */
+const BANK_WINDOW_MS = 120000;
+function bankDuplicate(amount, cur, source, at) {
+  return (S.txs || []).some(x => x && x.bank && Number(x.amount) === amount &&
+    (x.cur || 'EGP') === cur && String(x.bank.source || '') !== String(source) &&
+    Math.abs(at - new Date(x.bank.at || x.date).getTime()) < BANK_WINDOW_MS);
+}
+function nativeAddExpense(tx) {
+  try {
+    if (!tx || typeof tx !== 'object') return {status: 'error'};
+    const amount = Math.round((Number(tx.amount) || 0) * 100) / 100;
+    if (!(amount > 0)) return {status: 'error'};
+    const cur = CURRENCIES.includes(tx.cur) ? tx.cur : ((S.cur || {}).expense || 'EGP');
+    const source = String(tx.source == null ? 'bank' : tx.source).slice(0, 40) || 'bank';
+    const when = (function () {
+      const d = tx.ts == null ? new Date() : new Date(typeof tx.ts === 'number' && tx.ts < 1e12 ? tx.ts * 1000 : tx.ts);
+      return isNaN(d.getTime()) ? new Date() : d;
+    })();
+    const at = when.getTime();
+    if (bankDuplicate(amount, cur, source, at)) return {status: 'duplicate'};
+    /* the same shape the app's own add writes, plus where it came from */
+    const rec = {id: uid(), amount: amount, cat: 'other',
+      note: String(tx.merchant == null ? '' : tx.merchant).trim().slice(0, 80),
+      date: iso(when), cur: cur, bank: {source: source, at: new Date(at).toISOString()}};
+    const keep = JSON.stringify(S);
+    S.txs.push(rec);
+    coverFromReserve(rec.date);
+    if (!saveState()) { S = JSON.parse(keep); return {status: 'error'}; }
+    if (!locked) render();
+    return {status: 'added', id: rec.id};
+  } catch (e) { return {status: 'error'}; }
+}
+function installNativeBridge() {
+  try {
+    window.__taghfilaNative = {ready: true, version: 1,
+      addExpense: function (tx) { return nativeAddExpense(tx); }};
+  } catch (e) {}
+}
+
 /* ---------- boot ---------- */
 /* the manifest and touch icon only exist when the app is served over http(s);
    opened as a local file it stays a single self-contained document */
@@ -5976,6 +6023,7 @@ restoreFromHash();
 /* the same link tapped while the app is already open changes only the hash, so the
    page is never loaded again: it has to be answered here as well */
 window.addEventListener('hashchange', restoreFromHash);
+installNativeBridge();
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   setTimeout(maybeAutoFetchRates, 900);
   setTimeout(refreshAccount, 700);
