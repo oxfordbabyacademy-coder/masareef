@@ -45,6 +45,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 16px;margin-bottom:12px}
 .card h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:700}
+.card h2 .mo{float:right;font-size:9.5px;letter-spacing:.06em;color:#fff;background:var(--red-soft);
+  border:1px solid var(--red-line);border-radius:999px;padding:2px 8px;margin-top:-3px;font-weight:750}
+.card h2 .mo[hidden]{display:none}
 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:340px){.grid2{grid-template-columns:1fr}}
@@ -192,7 +195,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   </section>
 
   <section class="card">
-    <h2>Inputs</h2>
+    <h2>Inputs<span class="mo" id="moInputs" hidden></span></h2>
     <div class="grid2">
       <div class="field"><label>Gross Basic Salary</label><input id="basic" inputmode="decimal" value="7,500"></div>
       <div class="field"><label>Target</label><input id="target" inputmode="decimal" value="250,000"></div>
@@ -217,7 +220,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   </section>
 
   <section class="card">
-    <h2>Documents</h2>
+    <h2>Documents<span class="mo" id="moDocs" hidden></span></h2>
     <div class="dochead"><span>Line</span><span>Number</span><span>Amount</span></div>
     <div class="doc"><div class="nm">ULS<small id="sUls">20% gate</small></div><div class="dn num" id="nUls">0</div><div class="da num" id="aUls">0</div></div>
     <div class="doc"><div class="nm">RISK<small id="sRisk">2% gate</small></div><div class="dn num" id="nRisk">0</div><div class="da num" id="aRisk">0</div></div>
@@ -243,7 +246,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   </section>
 
   <section class="card">
-    <h2>Result</h2>
+    <h2>Result<span class="mo" id="moResult" hidden></span></h2>
     <div class="headline"><span class="k">Bonus (1.75 × basic)</span><span class="v num" id="oBonus">0</span></div>
     <div class="headline"><span class="k">Achieved</span><span class="v num" id="oAchieved">0</span></div>
     <div class="headline"><span class="k">Policies</span><span class="v num" id="oPolicies">0</span></div>
@@ -415,10 +418,46 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     qaHint();
   }
   function monthSales(k){ return isLive(k) ? sales : ((MONTHS[k] && MONTHS[k].sales) || []); }
+  /* the inputs of the working month, whichever month the fields happen to be showing */
+  function currentInputs(){
+    return (fieldMonth && fieldMonth !== monthKey() && liveInputs) ? liveInputs : inputsNow();
+  }
   function monthInputs(k){
-    if (isLive(k)) return inputsNow();
+    if (isLive(k)) return currentInputs();
     if (MONTHS[k] && MONTHS[k].inputs) return MONTHS[k].inputs;
-    return inputsNow();
+    return currentInputs();
+  }
+
+  /* ---------- the month on screen ----------
+     Sale month decides what the whole top of the app is about: the fields show that month's saved
+     inputs, and Documents and Result compute from that month's sales with them. The working month
+     is only ever read here, never written, so looking at October changes nothing about December. */
+  var fieldMonth = null;   /* the month whose inputs sit in the fields */
+  var liveInputs = null;   /* the working month's inputs, kept while a past month is on screen */
+  function viewMonth(){ var s = $('qaMonth'); return (s && s.value) || monthKey(); }
+  function setFields(P){
+    if (!P) return;
+    IDS.forEach(function(k){ if (P[k] != null && P[k] !== '') $(k).value = P[k]; });
+    MONEY.forEach(function(id){ fmtLive($(id)); });
+  }
+  function monthTag(){
+    var m = viewMonth(), past = m !== monthKey();
+    ['moInputs','moDocs','moResult'].forEach(function(id){
+      var el = $(id);
+      if (!el) return;
+      el.hidden = !past;
+      el.textContent = past ? monthLabel(m) : '';
+    });
+  }
+  function viewMonthApply(){
+    var m = viewMonth(), cur = monthKey();
+    if (fieldMonth === m) { monthTag(); return; }
+    if (fieldMonth === cur || !fieldMonth) liveInputs = inputsNow();
+    else if (MONTHS[fieldMonth]) { MONTHS[fieldMonth].inputs = inputsNow(); saveMonths(); }
+    setFields(m === cur ? (liveInputs || inputsNow())
+                        : ((MONTHS[m] && MONTHS[m].inputs) || liveInputs || inputsNow()));
+    fieldMonth = m;
+    monthTag();
   }
 
   function load(){
@@ -446,8 +485,14 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
   function save(){
     try {
-      var out = {};
-      IDS.forEach(function(k){ out[k] = $(k).value; });
+      var out = {}, cur = monthKey(), raw = null;
+      /* while a past month is on screen the fields are that month's, so the working month keeps its own */
+      if (fieldMonth && fieldMonth !== cur){
+        try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { raw = {}; }
+      }
+      IDS.forEach(function(k){
+        out[k] = (raw && raw[k] != null && raw[k] !== '') ? raw[k] : (raw ? DEFAULTS[k] : $(k).value);
+      });
       out.sales = sales;
       localStorage.setItem(KEY, JSON.stringify(out));
     } catch (e) {}
@@ -579,8 +624,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
 
   function calc(){
+    var m = viewMonth(), cur = monthKey();
+    var list = m === cur ? sales : ((MONTHS[m] && MONTHS[m].sales) || []);
     var P = inputsNow();
-    var R = compute(sales, P);
+    var R = compute(list, P);
     var target = Number(P.target) || 0;
     renderDocs(R.t, R.w);
 
@@ -886,8 +933,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     archiveCurrent();
     IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
     sales = []; $('qaAmount').value = ''; pick = 'lh';
+    fieldMonth = monthKey(); liveInputs = inputsNow();
     MONEY.forEach(function(id){ fmtLive($(id)); });
     $('qaMonth').value = monthKey();
+    monthTag();
     closeDialog(); renderChips(); renderQaMonths(); renderSales(); calc(); save(); renderArchive();
   }
 
@@ -923,7 +972,14 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   });
   $('qaAmount').addEventListener('input', function(){ fmtLive(this); });
 
-  IDS.forEach(function(id){ $(id).addEventListener('input', function(){ calc(); save(); }); });
+  IDS.forEach(function(id){ $(id).addEventListener('input', function(){
+    if (fieldMonth && fieldMonth !== monthKey()){
+      if (MONTHS[fieldMonth]) { MONTHS[fieldMonth].inputs = inputsNow(); saveMonths(); }
+      calc();
+      return;
+    }
+    calc(); save();
+  }); });
   $('qaAdd').addEventListener('click', addSale);
   $('qaAmount').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addSale(); } });
   $('reset').addEventListener('click', openDialog);
@@ -932,12 +988,13 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
-  $('qaMonth').addEventListener('change', function(){ qaHint(); renderSales(); });
+  $('qaMonth').addEventListener('change', function(){ viewMonthApply(); qaHint(); renderSales(); calc(); });
   $('pdfBtn').addEventListener('click', exportMonth);
 
   loadMonths(); load(); rollOver();
+  liveInputs = inputsNow(); fieldMonth = monthKey();
   MONEY.concat(['qaAmount']).forEach(function(id){ fmtLive($(id)); });
-  renderChips(); renderQaMonths(); renderSales(); calc(); renderArchive();
+  renderChips(); renderQaMonths(); viewMonthApply(); renderSales(); calc(); renderArchive();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
