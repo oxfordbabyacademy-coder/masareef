@@ -355,7 +355,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       if (m === cur) { keep.push(x); return; }
       var slot = MONTHS[m] = MONTHS[m] || {sales: [], inputs: null, savedAt: null};
       slot.sales.push(x);
-      if (!slot.inputs) slot.inputs = inputsNow();
+      if (!slot.inputs) slot.inputs = currentInputs();
       if (!slot.savedAt) slot.savedAt = new Date().toISOString();
       moved++;
     });
@@ -364,7 +364,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   /* before a reset wipes the working month, that month is kept in the archive */
   function archiveCurrent(){
     if (!sales.length) return;
-    MONTHS[monthKey()] = {sales: sales.slice(), inputs: inputsNow(), savedAt: new Date().toISOString()};
+    MONTHS[monthKey()] = {sales: sales.slice(), inputs: currentInputs(), savedAt: new Date().toISOString()};
     saveMonths();
   }
   function archiveKeys(){
