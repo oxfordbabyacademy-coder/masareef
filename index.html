@@ -208,6 +208,8 @@ b,strong{font-weight:650}
 .tx .t2{font-size:11.5px;color:var(--dim);margin-top:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btag{flex:0 0 auto;font-size:9.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.28);border-radius:999px;padding:1px 6px;line-height:1.5}
+.cyc-sel{margin-inline-start:auto;background:rgba(255,255,255,.05);border:1px solid var(--line-hi);border-radius:10px;
+  color:var(--text);font-family:inherit;font-size:14px;font-weight:650;padding:7px 9px;outline:none}
 .tx .amt{font-size:15px;font-weight:680;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
 .tx .amt small{font-size:10px;font-weight:550;color:var(--dim)}
 .tx-list{padding:4px 16px}
@@ -955,7 +957,13 @@ const I18N = {
     'to.budget':'تم حفظ الميزانية', 'to.sub':'تم حفظ الاشتراك', 'to.subDeleted':'تم حذف الاشتراك',
     'to.reset':'تم مسح كل البيانات',
     'to.saveFail':'مقدرتش أحفظ على الجهاز. اللي شايفه مش محفوظ — اقفل شوية مساحة وجرب تاني.',
-    'tx.bank':'من البنك', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
+    'tx.bank':'من البنك',
+    'cyc.title':'دورة المصاريف',
+    'cyc.from':'الدورة تبدأ من يوم', 'cyc.to':'وتنتهي يوم',
+    'cyc.note':'كل الحسابات الشهرية والتقرير والـPDF بيبدأوا من أول يوم في الدورة.',
+    'cyc.toHint':'اليوم اللي قبل بداية الدورة.',
+    'cyc.now':'الدورة الحالية', 'cyc.offBtn':'شيل الدورة', 'cyc.offShort':'الشهر الميلادي',
+    'cyc.saved':'تم حفظ الدورة', 'cyc.removed':'رجعت للشهر الميلادي', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
     'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك، وتقدر ترجّعه من الإعدادات خلال ٣٠ يوم.',
     'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز. هنسيب لك نسخة قبل المسح ترجّعها من الإعدادات في أي وقت.',
@@ -1275,7 +1283,13 @@ const I18N = {
     'to.budget':'Budget saved', 'to.sub':'Subscription saved', 'to.subDeleted':'Subscription deleted',
     'to.reset':'All data erased',
     'to.saveFail':"Couldn't save on this device. What you see is not saved — free some space and try again.",
-    'tx.bank':'From the bank', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
+    'tx.bank':'From the bank',
+    'cyc.title':'Spending cycle',
+    'cyc.from':'Cycle starts on day', 'cyc.to':'and ends on day',
+    'cyc.note':'Everything monthly, the reports and the PDF start on the first day of the cycle.',
+    'cyc.toHint':'The day before the cycle starts.',
+    'cyc.now':'Current cycle', 'cyc.offBtn':'Remove the cycle', 'cyc.offShort':'Calendar month',
+    'cyc.saved':'Cycle saved', 'cyc.removed':'Back to the calendar month', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
     'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It comes out of your record, and you can bring it back from Settings for 30 days.',
     'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device. A copy is kept before the erase, and you can bring it back from Settings at any time.',
@@ -1434,7 +1448,57 @@ const iso = d => { const p = x => String(x).padStart(2, '0'); return d.getFullYe
 const today = () => iso(new Date());
 const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const monthKey = s => String(s).slice(0, 7);
-const nowKey = () => today().slice(0, 7);
+/* ---------- his own cycle ----------
+   from day X to the day before it (25 to 24). A period key stays 'YYYY-MM' — the month the period starts
+   in — so every monthly figure, marker and report keeps its shape, and a date before day X belongs to the
+   period that started last month. With no cycle set, a period is the calendar month and nothing moves. */
+let CYC = null;
+function cycleFromState(c) {
+  if (!c || typeof c !== 'object') return null;
+  const f = Number(c.from), t2 = Number(c.to);
+  if (!(f >= 1 && f <= 28) || f <= 1) return null;
+  return {from: f, to: (t2 >= 1 && t2 <= 31) ? t2 : f - 1};
+}
+function cycleCfg() { return CYC; }
+function cycleOn() { return !!CYC; }
+function monthShift(k, n) {
+  const y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7));
+  return iso(new Date(y, m - 1 + n, 1)).slice(0, 7);
+}
+/* which period a date falls in */
+function cycleKeyOf(dateStr) {
+  const k = monthKey(dateStr);
+  if (!CYC) return k;
+  const d = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
+  if (isNaN(d.getTime())) return k;
+  return d.getDate() >= CYC.from ? k : monthShift(k, -1);
+}
+/* the first and last day of a period */
+function periodStart(k) {
+  if (!CYC) return k + '-01';
+  return k + '-' + String(CYC.from).padStart(2, '0');
+}
+function periodEnd(k) {
+  const lastDay = kk => String(new Date(Number(kk.slice(0, 4)), Number(kk.slice(5, 7)), 0).getDate()).padStart(2, '0');
+  if (!CYC) return k + '-' + lastDay(k);
+  const nk = monthShift(k, 1);
+  const dim = Number(new Date(Number(nk.slice(0, 4)), Number(nk.slice(5, 7)), 0).getDate());
+  return nk + '-' + String(Math.min(CYC.from - 1, dim)).padStart(2, '0');
+}
+/* «25 ديسمبر – 24 يناير» */
+function periodLabel(k) {
+  if (!CYC) return monthLabel(k);
+  const a = new Date(periodStart(k) + 'T00:00:00'), b = new Date(periodEnd(k) + 'T00:00:00');
+  const M = MONTHS[S.lang];
+  return a.getDate() + ' ' + M[a.getMonth()] + ' – ' + b.getDate() + ' ' + M[b.getMonth()];
+}
+/* how many days have passed in the period, counting today */
+function periodDayNo(k) {
+  const a = new Date(periodStart(k) + 'T00:00:00');
+  const d = new Date(); const base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(1, Math.round((base - a) / 86400000) + 1);
+}
+const nowKey = () => cycleKeyOf(today());
 function dayWord(n) {
   if (S.lang === 'ar') {
     if (n === 1) return t('c.day');
@@ -1573,8 +1637,9 @@ function dueLabel(n) {
 }
 function daysLeftInMonth() {
   const d = new Date();
-  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  return Math.max(1, last - d.getDate() + 1);
+  const base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const end = new Date(periodEnd(nowKey()) + 'T00:00:00');
+  return Math.max(1, Math.round((end - base) / 86400000) + 1);
 }
 const incomeTotal = () => sumOf(S.incomes);
 const DED_FREQS = ['monthly', 'quarterly', 'semiannual', 'annual'];
@@ -1958,7 +2023,7 @@ function budgetFor(mkey) { return (Number(S.budget) || 0) + rolledIn(mkey); }
 /* item 37: an expense can be counted in a month other than the one its date falls in */
 function txMonth(x) {
   const m = x && x.month;
-  return /^\d{4}-\d{2}$/.test(String(m || '')) ? String(m) : monthKey(x.date);
+  return /^\d{4}-\d{2}$/.test(String(m || '')) ? String(m) : cycleKeyOf(x.date);
 }
 const txOfMonth = key => S.txs.filter(x => txMonth(x) === key);
 const sumOf = arr => arr.reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -2051,6 +2116,7 @@ const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catB
   cur:{income:'EGP', expense:'EGP'}, rates:{}, rateDate:null,
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
   hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoWiped:0, dedPaid:{},
+  cycle:null,
   nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
@@ -2059,6 +2125,7 @@ const TRASH_ARR = {tx: 'txs', sub: 'subs', income: 'incomes', ded: 'deductions',
 /* the four pockets, declared before the first load: normalizeState reads it */
 const CIRC = ['main', 'reserve', 'entrusted', 'owed'];
 let S = loadState();
+CYC = cycleFromState(S.cycle);
 let cur = 'home';                 // current screen
 let draft = null;                 // add-expense draft
 let toastTimer = null;
@@ -2186,6 +2253,7 @@ function normalizeState(p) {
           auto: x.auto ? 1 : 0})) : [],
       seenHint: !!p.seenHint,
       hideNums: !!p.hideNums,
+      cycle: cycleFromState(p.cycle),
       trash: Array.isArray(p.trash) ? p.trash.filter(e => e && TRASH_KINDS.indexOf(e.kind) >= 0 && e.rec && e.rec.id &&
           /^\d{4}-\d{2}-\d{2}$/.test(String(e.at || '')))
         .map(e => ({id: String(e.rec.id), kind: e.kind, rec: e.rec, at: String(e.at)})) : [],
@@ -2309,7 +2377,7 @@ function xferNet(code, mkey) {
     return a;
   }, 0);
 }
-const xfersOf = mkey => (S.transfers || []).filter(x => monthKey(x.date) === mkey);
+const xfersOf = mkey => (S.transfers || []).filter(x => cycleKeyOf(x.date) === mkey);
 const mainMoved = mkey => -xferNet('main', mkey);
 /* ---- the leftover he has decided about, keyed by the month the money came from ---- */
 function carryToReserve() {
@@ -2382,7 +2450,7 @@ function leftoverOf(mkey) {
    to put things back. Nothing is recalculated behind his back. */
 function coverFromReserve(date) {
   const d = date || today();
-  const mkey = monthKey(d);
+  const mkey = cycleKeyOf(d);
   if (!(budgetFor(mkey) > 0)) return 0;
   let total = 0;
   for (let i = 0; i < 12; i++) {
@@ -2994,7 +3062,7 @@ function render() {
   const sb = $('#searchBtn');
   if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
-  $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(monthLabelShort(nowKey())) + '</span>';
+  $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(CYC ? periodLabel(nowKey()) : monthLabelShort(nowKey())) + '</span>';
   const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, ded: dedView, trash: trashView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
@@ -3088,7 +3156,8 @@ function homeView() {
   const moved = mainMoved(mkey);
   const np = nextPayday();
   const todaySpent = sumEGP(S.txs.filter(x => x.date === today()));
-  const horizon = np ? Math.max(1, np.days) : daysLeftInMonth();
+  /* with his own cycle the allowance runs to the end of the cycle, not to the next payday */
+  const horizon = CYC ? daysLeftInMonth() : (np ? Math.max(1, np.days) : daysLeftInMonth());
   const daily = budget > 0 ? Math.max(0, remaining) / horizon : 0;
   const recent = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
   const over = budget > 0 && remaining < 0;
@@ -3560,8 +3629,8 @@ function saveExpense(keep) {
   if (!(amount > 0) || !draft.cat) return;
   const rec = {id: draft.id || uid(), amount, cat: draft.cat, note: (draft.note || '').trim(), date: draft.date || today(),
     cur: CURRENCIES.includes(draft.cur) ? draft.cur : 'EGP'};
-  const mk = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? String(draft.month) : monthKey(rec.date);
-  if (mk !== monthKey(rec.date)) rec.month = mk;
+  const mk = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? String(draft.month) : cycleKeyOf(rec.date);
+  if (mk !== cycleKeyOf(rec.date)) rec.month = mk;
   const before = draft.id ? (Number((S.txs.find(x => x.id === draft.id) || {}).amount) || 0) : 0;
   const photo = draft.photo || null;
   const photoGone = !!draft.photoRemoved;
@@ -3594,7 +3663,7 @@ function saveExpense(keep) {
     return;
   }
   /* tells him the moment a category limit crosses one of his alert percentages */
-  const hit = crossedAlert(monthKey(rec.date), rec.cat, toEGP(amount, rec.cur) - toEGP(before, rec.cur));
+  const hit = crossedAlert(cycleKeyOf(rec.date), rec.cat, toEGP(amount, rec.cur) - toEGP(before, rec.cur));
   draft = null; go('home');
   if (hit) toast(t('lim.alertToast', {cat: catName(rec.cat), p: pctTxt(hit)}), 'bell');
 }
@@ -3636,7 +3705,7 @@ function reportsView() {
   const lines = [];
   lines.push(t('report.insightTop', {cat: catName(top.cat), pct: pctMask(Math.round(top.amount / total * 100)), amt: fmt(top.amount)}));
   if (budget > 0) lines.push(budget >= total ? t('report.insightUnder', {amt: fmt(budget - total)}) : t('report.insightOver', {amt: fmt(total - budget)}));
-  const days = Math.max(1, new Date().getDate());
+  const days = periodDayNo(nowKey());
   lines.push(t('report.insightDaily', {amt: fmt(total / days)}));
 
   const rank = groups.map(g => {
@@ -3650,7 +3719,7 @@ function reportsView() {
       '<div class="spread"><span class="eyebrow">' + esc(t('report.total')) + '</span>' +
         '<span class="hero-tools"><button class="icon-btn eye tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '">' +
         (S.hideNums ? ICON.eyeOff : ICON.eye) + '</button>' +
-        '<span class="pill">' + ICON.calendar + esc(monthLabel(nowKey())) + '</span></span></div>' +
+        '<span class="pill">' + ICON.calendar + esc(periodLabel(nowKey())) + '</span></span></div>' +
       '<div class="donut-wrap" style="margin-top:6px">' + donutSVG(groups, total) +
         '<div class="donut-center"><span class="l">' + esc(t('report.total')) + '</span>' +
         '<span class="v num">' + fmt(total) + '</span><span class="c">' + esc(t('c.egp')) + ' · ' + rows.length + ' ' + esc(t('report.entries')) + '</span></div>' +
@@ -3861,6 +3930,40 @@ function rateRows() {
   }).join('');
 }
 
+/* the cycle: from a day to the day before it, and off means the calendar month */
+function cycDayOptions(which) {
+  const c = CYC || {from: 1, to: 31};
+  const cur = which === 'from' ? c.from : c.to;
+  const max = which === 'from' ? 28 : 31;
+  let out = '';
+  for (let i = 1; i <= max; i++) out += '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + i + '</option>';
+  return out;
+}
+function setCycle(from, to) {
+  const f = Math.min(28, Math.max(1, Math.round(Number(from) || 1)));
+  const t2 = Math.min(31, Math.max(1, Math.round(Number(to) || 1)));
+  S.cycle = (f <= 1 && t2 >= 31) ? null : {from: f, to: t2};
+  CYC = cycleFromState(S.cycle);
+  if (!saveState()) { saveFail(); render(); return; }
+  toast(CYC ? t('cyc.saved') : t('cyc.removed'));
+  render();
+}
+
+/* the cycle, as a row of its own at the top of Settings */
+function cycleSection() {
+  return     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('cyc.title')) + '</span>' +
+        '<span class="sec-link">' + esc(CYC ? periodLabel(nowKey()) : t('cyc.offShort')) + '</span></div>' +
+        '<div class="card" style="padding:4px 18px">' +
+          '<div class="set-row"><div class="lbl"><b>' + esc(t('cyc.from')) + '</b><span>' + esc(t('cyc.note')) + '</span></div>' +
+            '<select id="cycFrom" class="cyc-sel">' + cycDayOptions('from') + '</select></div>' +
+          '<div class="set-row"' + (CYC ? '' : ' style="border-bottom:0"') + '><div class="lbl"><b>' + esc(t('cyc.to')) + '</b><span>' + esc(t('cyc.toHint')) + '</span></div>' +
+            '<select id="cycTo" class="cyc-sel">' + cycDayOptions('to') + '</select></div>' +
+          (CYC ? '<div class="set-row" style="border-bottom:0"><div class="lbl"><b>' + esc(t('cyc.now')) + '</b>' +
+            '<span>' + esc(fullDate(periodStart(nowKey())) + ' – ' + fullDate(periodEnd(nowKey()))) + '</span></div>' +
+            '<button class="pill tap" data-cycoff="1">' + esc(t('cyc.offBtn')) + '</button></div>' : '') +
+        '</div></div>';
+}
+
 /* ---------- item 62: the money tab, holding what he sets by hand ---------- */
 function moneyView() {
   const all = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -3921,7 +4024,7 @@ function moneyView() {
 function settingsView() {
   const nc = nudgeCfg();
 
-  return accountBlock() + '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
+  return accountBlock() + cycleSection() + '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('set.prefs')) + '</span></div>' +
     '<div class="card" style="padding:4px 18px">' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.income')) + '</b><span>' + esc(t('set.incomeHint')) + '</span></div>' +
         '<button class="pill' + (anyMissingRate().length ? '' : ' acc') + ' tap" data-nav="income">' +
@@ -4186,11 +4289,8 @@ function monthChip(key) {
   return (MONTHS_SHORT[S.lang] || MONTHS[S.lang])[m - 1] + ' ' + y;
 }
 /* every figure on the page comes from the same helpers the screens use */
-function pdfFirstOfMonth(mk) { return mk + '-01'; }
-function pdfMonthEnd(mk) {
-  const y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
-  return mk + '-' + String(new Date(y, mo, 0).getDate()).padStart(2, '0');
-}
+function pdfFirstOfMonth(mk) { return periodStart(mk); }
+function pdfMonthEnd(mk) { return periodEnd(mk); }
 function pdfDaySpan(a, b) {
   const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
   return Math.round((B - A) / 86400000);
@@ -4249,7 +4349,7 @@ function pdfModelFor(from, to, byMonth) {
   if (!multi) facts.push({k: t('pdf.net'), v: pdfNum(netFor(mk)) + ' ' + t('c.egp')});
   facts.push({k: t('pdf.reserve'), v: pdfNum(Number(S.reserve) || 0) + ' ' + t('c.egp')});
   facts.push({k: t('pdf.entrusted'), v: pdfNum(Number(S.entrusted) || 0) + ' ' + t('c.egp')});
-  const headLabel = multi ? t('pdf.customHead') : monthLabel(mk);
+  const headLabel = multi ? t('pdf.customHead') : periodLabel(mk);
   const rangeLine = pdfRangeText(from, to);
   return {mkey: mk, from: from, to: to, multi: multi, rows: rows, total: total, groups: groupsOfRows(rows),
     budget: multi ? 0 : budgetFor(mk), gross: multi ? 0 : grossFor(mk), ded: multi ? 0 : deductionsFor(mk),
@@ -4258,7 +4358,7 @@ function pdfModelFor(from, to, byMonth) {
     reserve: Number(S.reserve) || 0, entrusted: Number(S.entrusted) || 0,
     headLabel: headLabel, rangeLine: rangeLine, facts: facts,
     factsTitle: multi ? t('pdf.factsRange') : t('pdf.facts'),
-    fileTitle: multi ? t('pdf.fileTitle', {m: rangeLine}) : t('pdf.fileTitle', {m: monthLabel(mk)})};
+    fileTitle: multi ? t('pdf.fileTitle', {m: rangeLine}) : t('pdf.fileTitle', {m: periodLabel(mk)})};
 }
 function pdfInsights(m) {
   const out = [];
@@ -5506,7 +5606,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5555,6 +5655,7 @@ document.addEventListener('click', ev => {
     return;
   }
   if (d.snaprestore != null) { snapRestore(Number(d.snaprestore)); return; }
+  if (d.cycoff) { S.cycle = null; CYC = null; saveSaid(t('cyc.removed')); render(); return; }
   if (d.clearend) { sheet = Object.assign({}, sheet, {endMonth: null}); renderSheet(); return; }
   /* ---- search and the monthly pdf ---- */
   if (d.nav === 'search') { searchText = ''; searchMonth = ''; }
@@ -5889,6 +5990,16 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
+  if (el.id === 'cycFrom' || el.id === 'cycTo') {
+    const c = CYC || {from: 1, to: 31};
+    if (el.id === 'cycFrom') {
+      const f = Number(el.value) || 1;
+      setCycle(f, f === 1 ? 31 : f - 1);
+    } else {
+      setCycle(c.from, Number(el.value) || 1);
+    }
+    return;
+  }
   if (el.id === 'budgetInput') {
     const v = parseFloat(el.value.replace(/,/g, '')) || 0;
     S.budget = Math.max(0, Math.round(v * 100) / 100);
