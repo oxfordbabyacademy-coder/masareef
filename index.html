@@ -863,6 +863,20 @@ const I18N = {
     'bak.loaded':'النسخة اتحملت',
     'bak.paste':'لصق نسخة', 'bak.pasteHint':'الصق نص النسخة أو الكود بتاعها، من غير أي ملف',
     'bak.pastePh':'الصق هنا', 'bak.pasteBtn':'استرجع',
+    'snap.title':'رجّع نسخة', 'snap.hint':'نسخ تلقائية على الجهاز',
+    'snap.empty':'مفيش نسخ محفوظة لسه. أول نسخة بتتحفظ لوحدها قبل أي مسح أو تحميل نسخة، وآخر ٥ نسخ بتفضل هنا.',
+    'snap.restore':'رجّع',
+    'snap.why.first':'نسخة من أول تشغيل',
+    'snap.why.reset':'قبل مسح كل البيانات',
+    'snap.why.import':'قبل تحميل نسخة',
+    'snap.why.before-restore':'قبل رجوع نسخة',
+    'snap.why.migrate':'قبل تحديث قديم',
+    'snap.confirmTitle':'ترجّع النسخة دي؟',
+    'snap.confirmBody':'هترجع بياناتك لحالة {at}: {summary}. اللي على الجهاز دلوقتي هيتحفظ كنسخة قبل ما ترجع، فتقدر ترجع فيه تاني.',
+    'snap.yes':'رجّعها',
+    'snap.restored':'رجعت النسخة',
+    'snap.bad':'النسخة دي مش موجودة', 'snap.blank':'فاضي',
+    'snap.fail':'مقدرتش أحفظ نسخة على الجهاز، فمش هكمل من غيرها. اقفل شوية مساحة وجرب تاني.',
     'add.title':'مصروف جديد', 'add.editTitle':'تعديل المصروف', 'add.amount':'المبلغ', 'add.cat':'الفئة',
     'add.note':'ملاحظة', 'add.notePh':'مثلاً: غدا مع الشلة', 'add.date':'التاريخ',
     'add.save':'حفظ المصروف', 'add.update':'حفظ التعديل', 'add.delete':'حذف المصروف', 'add.ph':'0',
@@ -936,7 +950,7 @@ const I18N = {
     'to.reset':'تم مسح كل البيانات', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
     'cf.deleteTxTitle':'حذف المصروف؟', 'cf.deleteTxBody':'هيتشال من سجلك، وتقدر ترجّعه من الإعدادات خلال ٣٠ يوم.',
-    'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز.',
+    'cf.resetTitle':'مسح كل البيانات؟', 'cf.resetBody':'كل المصاريف والاشتراكات والإعدادات هتتشال من الجهاز. هنسيب لك نسخة قبل المسح ترجّعها من الإعدادات في أي وقت.',
     'cf.yes':'احذف', 'cf.yesReset':'امسح الكل',
     'a2hs.title':'ضيفه على شاشتك', 'a2hs.body':'من سفاري أو كروم: زر المشاركة ← إضافة إلى الشاشة الرئيسية. هيفتح زي أي تطبيق، من غير إنترنت.',
     /* added batch */
@@ -1164,6 +1178,20 @@ const I18N = {
     'bak.loaded':'The copy is loaded',
     'bak.paste':'Paste a copy', 'bak.pasteHint':'Paste the copy text or its code, no file needed',
     'bak.pastePh':'Paste here', 'bak.pasteBtn':'Restore',
+    'snap.title':'Restore a copy', 'snap.hint':'Automatic copies on this device',
+    'snap.empty':'No copies saved yet. One is kept on its own before any erase or before a copy is loaded, and the last 5 stay here.',
+    'snap.restore':'Restore',
+    'snap.why.first':'A copy from the first run',
+    'snap.why.reset':'Before everything was erased',
+    'snap.why.import':'Before a copy was loaded',
+    'snap.why.before-restore':'Before a copy was restored',
+    'snap.why.migrate':'Before an old update',
+    'snap.confirmTitle':'Restore this copy?',
+    'snap.confirmBody':'Your data goes back to {at}: {summary}. What is on the device now is saved as a copy first, so you can come back to it.',
+    'snap.yes':'Restore it',
+    'snap.restored':'The copy is restored',
+    'snap.bad':'That copy is gone', 'snap.blank':'Empty',
+    'snap.fail':"Couldn't save a copy on this device, so nothing was erased. Free some space and try again.",
     'add.title':'New expense', 'add.editTitle':'Edit expense', 'add.amount':'Amount', 'add.cat':'Category',
     'add.note':'Note', 'add.notePh':'e.g. lunch with friends', 'add.date':'Date',
     'add.save':'Save expense', 'add.update':'Save changes', 'add.delete':'Delete expense', 'add.ph':'0',
@@ -1237,7 +1265,7 @@ const I18N = {
     'to.reset':'All data erased', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
     'cf.deleteTxTitle':'Delete this expense?', 'cf.deleteTxBody':'It comes out of your record, and you can bring it back from Settings for 30 days.',
-    'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device.',
+    'cf.resetTitle':'Erase everything?', 'cf.resetBody':'All expenses, subscriptions and settings will be removed from this device. A copy is kept before the erase, and you can bring it back from Settings at any time.',
     'cf.yes':'Delete', 'cf.yesReset':'Erase all',
     'a2hs.title':'Add it to your home screen', 'a2hs.body':'In Safari or Chrome: Share then "Add to Home Screen". It opens like an app, no internet needed.',
     /* added batch */
@@ -3934,6 +3962,9 @@ function settingsView() {
         '<div style="padding:0 0 16px"><textarea id="bakPaste" class="pastebox" dir="auto" spellcheck="false" placeholder="' + esc(t('bak.pastePh')) + '"></textarea>' +
           '<button class="pill acc tap" data-pasterestore="1" style="margin-top:10px">' + ICON.upload + esc(t('bak.pasteBtn')) + '</button></div>' +
       '</div></div>' +
+    '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('snap.title')) + '</span>' +
+      '<span class="sec-link">' + esc(t('snap.hint')) + '</span></div>' +
+      '<div class="card" style="padding:4px 18px">' + snapRows() + '</div></div>' +
     trashOpenRow() +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.about')) + '</b><span>' + esc(t('set.version')) + '</span></div>' +
@@ -5228,7 +5259,66 @@ function exportBackup() {
     .then(pairs => { const m = {}; pairs.forEach(pr => { m[pr[0]] = pr[1]; }); send(m); })
     .catch(() => send({}));
 }
-function importSummary(st) {
+/* ---------- a copy kept before anything big is wiped ----------
+   the last few snapshots live under their own key, so the erase itself never takes them with it */
+const SNAP_KEY = 'masareef.snaps.v1';
+const SNAP_MAX = 5;
+const SNAP_WHY = ['first', 'reset', 'import', 'before-restore', 'migrate'];
+function snapLoad() {
+  try {
+    const a = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && typeof x === 'object' && x.state && typeof x.state === 'object' &&
+      typeof x.at === 'string') : [];
+  } catch (e) { return []; }
+}
+/* takes the copy of what is on the device right now; false means the device refused to store it */
+function snapTake(why) {
+  try {
+    const list = snapLoad();
+    list.unshift({at: new Date().toISOString(), why: why, state: JSON.parse(JSON.stringify(S))});
+    localStorage.setItem(SNAP_KEY, JSON.stringify(list.slice(0, SNAP_MAX)));
+    return true;
+  } catch (e) { return false; }
+}
+function snapWhen(at) {
+  const d = new Date(at);
+  if (isNaN(d.getTime())) return '';
+  const day = iso(d);
+  const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+  return fullDate(day) + ' \u00b7 ' + hh + ':' + mm;
+}
+function snapRows() {
+  const list = snapLoad();
+  if (!list.length) {
+    return '<div style="padding:0 0 16px"><p class="muted" style="font-size:11.8px;line-height:1.65;margin:0">' +
+      esc(t('snap.empty')) + '</p></div>';
+  }
+  return list.map((s, i) => {
+    const st = normalizeState(s.state);
+    const why = SNAP_WHY.indexOf(s.why) >= 0 ? s.why : 'reset';
+    return '<div class="set-row"' + (i === list.length - 1 ? ' style="border-bottom:0"' : '') + '>' +
+      '<div class="lbl"><b>' + esc(t('snap.why.' + why)) + '</b>' +
+        '<span>' + esc(snapWhen(s.at) + ' \u00b7 ' + importSummary(st, 'snap.blank')) + '</span></div>' +
+      '<button class="pill acc tap" data-snaprestore="' + i + '">' + ICON.undo + esc(t('snap.restore')) + '</button></div>';
+  }).join('');
+}
+/* going back is itself confirmed, and the state he leaves is kept as a copy before it is replaced */
+function snapRestore(i) {
+  const list = snapLoad();
+  const snap = list[i];
+  if (!snap) { toast(t('snap.bad')); return; }
+  const next = normalizeState(snap.state);
+  askConfirm(t('snap.confirmTitle'),
+    t('snap.confirmBody', {at: snapWhen(snap.at), summary: importSummary(next, 'snap.blank')}), t('snap.yes'), () => {
+      snapTake('before-restore');
+      S = next;
+      purgeTrash();
+      saveState();
+      draft = null; locked = false;
+      closeSheet(); cur = 'home'; renderLock(); render(); toast(t('snap.restored'));
+    });
+}
+function importSummary(st, blankKey) {
   const bits = [];
   const push = (n, k) => { if (n) bits.push(n + ' ' + t(k)); };
   push((st.txs || []).length, 'trash.tx');
@@ -5236,7 +5326,7 @@ function importSummary(st) {
   push((st.deductions || []).length, 'trash.ded');
   push((st.subs || []).length, 'trash.sub');
   push((st.oneOffs || []).length, 'trash.one');
-  return bits.length ? bits.join(' \u00b7 ') : t('set.trashEmpty');
+  return bits.length ? bits.join(' \u00b7 ') : t(blankKey || 'set.trashEmpty');
 }
 /* one way in for every copy, whether it arrives as a file, a link or a paste */
 function applyBackupPayload(p) {
@@ -5245,6 +5335,7 @@ function applyBackupPayload(p) {
   const photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
   askConfirm(t('bak.confirmTitle'), t('bak.confirmBody', {summary: importSummary(next)}), t('bak.yes'), () => {
     /* his current data is kept aside before anything is replaced */
+    snapTake('import');
     try { localStorage.setItem(STORE_KEY + '.before-import', JSON.stringify(S)); } catch (e) {}
     S = next;
     purgeTrash();
@@ -5366,7 +5457,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5413,6 +5504,7 @@ document.addEventListener('click', ev => {
     if (trashRestore(d.restore, d.restorekind)) { toast(t('to.restored')); render(); }
     return;
   }
+  if (d.snaprestore != null) { snapRestore(Number(d.snaprestore)); return; }
   if (d.clearend) { sheet = Object.assign({}, sheet, {endMonth: null}); renderSheet(); return; }
   /* ---- search and the monthly pdf ---- */
   if (d.nav === 'search') { searchText = ''; searchMonth = ''; }
@@ -5723,6 +5815,8 @@ document.addEventListener('click', ev => {
   if (d.hint) { S.seenHint = true; saveState(); render(); return; }
   if (d.reset) {
     askConfirm(t('cf.resetTitle'), t('cf.resetBody'), t('cf.yesReset'), () => {
+      /* nothing is erased unless the copy that brings it back is safely on the device */
+      if (!snapTake('reset')) { closeSheet(); toast(t('snap.fail')); return; }
       S = Object.assign({}, DEFAULT_STATE, {seenHint: true, txs: [], subs: [], incomes: [], deductions: [], oneOffs: [],
         catBudgets: {}, alertPct: [50, 80], carry: {}, transfers: [], owed: 0}); saveState();
       closeSheet(); toast(t('to.reset')); cur = 'home'; render();
@@ -5831,12 +5925,15 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     }).catch(() => {});
   }
 }
+/* the first copy: from this build on, he never has only one copy of his data again */
+if (!snapLoad().length && ((S.txs || []).length || (S.incomes || []).length)) snapTake('first');
 purgeTrash();
 /* one time, on the first run of this build: the automatic covers written by the reverted step are
    removed, so every pocket is back where it was. A transfer he made himself is left alone, and the
    marker keeps this from running a second time. */
 (function wipeAutoCovers() {
   if (S.autoWiped) return;
+  if (Array.isArray(S.transfers) && S.transfers.some(x => x && x.auto)) snapTake('migrate');
   S.autoWiped = 1;
   if (Array.isArray(S.transfers) && S.transfers.some(x => x && x.auto)) {
     S.transfers = S.transfers.filter(x => !(x && x.auto));
