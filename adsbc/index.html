@@ -173,6 +173,14 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .qam select:focus{border-color:var(--red-line)}
 .qam select.past{border-color:var(--red-line);color:#fff;background-color:var(--red-soft)}
 .saleEmpty{font-size:11px;color:var(--dim);padding:6px 2px}
+.snap{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.snap:last-child{border-bottom:0}
+.snap .sl{flex:1;min-width:0}
+.snap .sl b{display:block;font-size:12.5px;font-weight:700}
+.snap .sl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.snap .x2{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:10px;
+  font-family:inherit;font-size:11.5px;font-weight:700;padding:7px 11px;cursor:pointer;flex:0 0 auto}
+.snap .x2:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -284,13 +292,19 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   </section>
 
   <p class="note">A line that fails its gate pays 0. New sales multiplier is set by ULS + RISK: under 40,000 ×0.8, up to 60,000 ×1, up to 80,000 ×1.2, up to 120,000 ×1.3, above that ×1.5.</p>
+
+  <section class="card">
+    <h2>Restore a copy</h2>
+    <p class="hint" id="snapHint">A copy is kept on its own before anything is erased. The last five stay here, and one of them brings everything back.</p>
+    <div id="snaps"></div>
+  </section>
+
   <button class="reset" id="reset">Reset to sheet defaults</button>
 
   <div class="ovl" id="ovl" hidden>
     <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
       <h3 id="dlgT">Reset to sheet defaults?</h3>
-      <p>This clears the sales entered in <b id="dlgM">this month</b> and puts every field back to the sheet defaults.
-         Months already in the archive stay, and this month is saved there before it is cleared.</p>
+      <p id="dlgB"></p>
       <div class="dlgbtns">
         <button class="btn ghost" id="dlgNo" type="button">Cancel</button>
         <button class="btn danger" id="dlgYes" type="button">Reset</button>
@@ -460,6 +474,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     monthTag();
   }
 
+  function bootState(){
+    loadMonths(); load(); rollOver();
+    liveInputs = inputsNow(); fieldMonth = monthKey();
+    MONEY.concat(['qaAmount']).forEach(function(id){ fmtLive($(id)); });
+    renderChips(); renderQaMonths(); viewMonthApply(); renderSales(); calc(); renderArchive();
+  }
   function load(){
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -918,18 +938,108 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     });
   }
 
+  /* ---------- a copy kept before anything big is wiped ----------
+     the copies live under their own key, so the reset never takes them with it */
+  var SNAP_KEY = 'adsbc.snaps.v1';
+  var SNAP_MAX = 5;
+  var SNAP_WHY = ['first', 'reset', 'before-restore'];
+  function snapLoad(){
+    try {
+      var a = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return x && x.at && x.state && typeof x.state === 'object'; }) : [];
+    } catch (e) { return []; }
+  }
+  /* what is on the device right now: the working month and the whole archive */
+  function snapTake(why){
+    try {
+      var list = snapLoad();
+      list.unshift({at: new Date().toISOString(), why: why, state: {
+        main: JSON.parse(localStorage.getItem(KEY) || '{}') || {},
+        months: JSON.parse(localStorage.getItem(MKEY) || '{}') || {}
+      }});
+      localStorage.setItem(SNAP_KEY, JSON.stringify(list.slice(0, SNAP_MAX)));
+      return true;
+    } catch (e) { return false; }
+  }
+  function snapWhen(at){
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return '';
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+    return d.getDate() + ' ' + MN[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear() + ' · ' + hh + ':' + mm;
+  }
+  function snapSummary(st){
+    st = st || {};
+    var ns = ((st.main || {}).sales || []).length, nm = Object.keys(st.months || {}).length;
+    return ns + (ns === 1 ? ' sale' : ' sales') + ' · ' + nm + (nm === 1 ? ' archived month' : ' archived months');
+  }
+  var SNAP_TITLE = {first:'A copy from the first run', reset:'Before the reset', 'before-restore':'Before a copy was restored'};
+  function renderSnaps(){
+    var box = $('snaps'), list = snapLoad();
+    box.innerHTML = '';
+    if (!list.length){
+      box.innerHTML = '<div class="saleEmpty">No copies yet. One is kept on its own before anything is erased.</div>';
+      return;
+    }
+    list.forEach(function(s, i){
+      var row = document.createElement('div');
+      row.className = 'snap';
+      row.innerHTML = '<div class="sl"><b>' + esc2(SNAP_TITLE[s.why] || SNAP_TITLE.reset) + '</b>' +
+        '<span>' + esc2(snapWhen(s.at) + ' · ' + snapSummary(s.state)) + '</span></div>' +
+        '<button class="x2" type="button">Restore</button>';
+      row.querySelector('.x2').addEventListener('click', function(){ snapRestore(i); });
+      box.appendChild(row);
+    });
+  }
+  /* going back is confirmed, and what he leaves is kept as a copy before it is replaced */
+  function snapRestore(i){
+    var list = snapLoad(), snap = list[i];
+    if (!snap) return;
+    var st = snap.state || {}, main = st.main || {}, months = st.months || {};
+    openConfirm('Restore this copy?',
+      'Your data goes back to <b>' + esc2(snapWhen(snap.at)) + '</b>: ' + esc2(snapSummary(st)) +
+      '. What is on the device now is saved as a copy first, so you can come back to it.',
+      'Restore', function(){
+        snapTake('before-restore');
+        try {
+          localStorage.setItem(KEY, JSON.stringify(main));
+          localStorage.setItem(MKEY, JSON.stringify(months));
+        } catch (e) {}
+        closeDialog();
+        bootState();
+        renderSnaps();
+      });
+  }
+
   /* ---------- reset asks first ---------- */
-  function openDialog(){
-    $('dlgM').textContent = monthLabel(monthKey());
+  var dlgFn = null;
+  function esc2(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function openConfirm(title, body, yes, fn){
+    $('dlgT').textContent = title;
+    $('dlgB').innerHTML = body;
+    $('dlgYes').textContent = yes;
+    $('dlgYes').style.display = '';
+    dlgFn = fn;
     $('ovl').hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(function(){ $('dlgNo').focus(); }, 30);
+  }
+  /* a device that will not keep the copy does not get to erase anything */
+  function dlgFail(msg){
+    $('dlgB').textContent = msg;
+    $('dlgYes').style.display = 'none';
+  }
+  function openDialog(){
+    openConfirm('Reset to sheet defaults?',
+      'This clears the sales entered in <b>' + esc2(monthLabel(monthKey())) + '</b> and puts every field back to the sheet defaults. ' +
+      'Months already in the archive stay, this month is saved there before it is cleared, and a copy is kept below so you can bring it back.',
+      'Reset', doReset);
   }
   function closeDialog(){
     $('ovl').hidden = true;
     document.body.style.overflow = '';
   }
   function doReset(){
+    if (!snapTake('reset')) { dlgFail('Could not save a copy on this device, so nothing was erased. Free some space and try again.'); return; }
     archiveCurrent();
     IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
     sales = []; $('qaAmount').value = ''; pick = 'lh';
@@ -937,7 +1047,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     MONEY.forEach(function(id){ fmtLive($(id)); });
     $('qaMonth').value = monthKey();
     monthTag();
-    closeDialog(); renderChips(); renderQaMonths(); renderSales(); calc(); save(); renderArchive();
+    closeDialog(); renderChips(); renderQaMonths(); renderSales(); calc(); save(); renderArchive(); renderSnaps();
   }
 
   /* every money field carries its thousands separator while he types, and the caret stays where he left it */
@@ -984,17 +1094,17 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('qaAmount').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addSale(); } });
   $('reset').addEventListener('click', openDialog);
   $('dlgNo').addEventListener('click', closeDialog);
-  $('dlgYes').addEventListener('click', doReset);
+  $('dlgYes').addEventListener('click', function(){ var f = dlgFn; if (f) f(); });
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
   $('qaMonth').addEventListener('change', function(){ viewMonthApply(); qaHint(); renderSales(); calc(); });
   $('pdfBtn').addEventListener('click', exportMonth);
 
-  loadMonths(); load(); rollOver();
-  liveInputs = inputsNow(); fieldMonth = monthKey();
-  MONEY.concat(['qaAmount']).forEach(function(id){ fmtLive($(id)); });
-  renderChips(); renderQaMonths(); viewMonthApply(); renderSales(); calc(); renderArchive();
+  bootState();
+  /* the first copy he ever gets: from now on there is never only one */
+  if (!snapLoad().length && (sales.length || Object.keys(MONTHS).length)) snapTake('first');
+  renderSnaps();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
