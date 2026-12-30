@@ -500,6 +500,19 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     monthTag();
   }
 
+  /* putting another month on screen is one step inside the app, so the phone's back can undo it */
+  function monthChanged(){
+    var past = viewMonth() !== monthKey();
+    viewMonthApply(); qaHint(); renderSales(); calc();
+    var onStack = navStack[navStack.length - 1] === 'month';
+    if (past && !onStack) navPush('month');
+    else if (!past && onStack) navConsume();
+  }
+  function monthStepBack(){
+    $('qaMonth').value = monthKey();
+    viewMonthApply(); qaHint(); renderSales(); calc();
+  }
+
   function bootState(){
     loadMonths(); load(); rollOver();
     liveInputs = inputsNow(); fieldMonth = monthKey();
@@ -1087,6 +1100,33 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       });
   }
 
+  /* ---------- the phone's own back ----------
+     Every step the app opens for him takes one history entry, so Android's back - the side swipe, the
+     gesture bar, the button - walks back through the app the way it walks back through any app, and only
+     leaves it at the root. Nothing here reads a swipe direction of its own. */
+  var navStack = [];
+  var navSkip = 0;
+  function navPush(kind){
+    navStack.push(kind);
+    try { history.pushState({adsbc:navStack.length}, ''); } catch (e) {}
+  }
+  function navConsume(){
+    if (!navStack.length) return;
+    navStack.pop();
+    navSkip++;
+    /* if the platform refuses the back we asked for, the counter must not stay stuck */
+    setTimeout(function(){ navSkip = 0; }, 1200);
+    try { history.back(); } catch (e) {}
+  }
+  try { history.replaceState({adsbc:0}, ''); } catch (e) {}
+  window.addEventListener('popstate', function(){
+    if (navSkip > 0) { navSkip--; return; }
+    if (!navStack.length) return;   /* nothing of ours is open: back leaves the app, as it always did */
+    var kind = navStack.pop();
+    if (kind === 'dialog') closeDialog(true);
+    else if (kind === 'month') monthStepBack();
+  });
+
   /* ---------- reset asks first ---------- */
   var dlgFn = null;
   function esc2(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -1098,6 +1138,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     dlgFn = fn;
     $('ovl').hidden = false;
     document.body.style.overflow = 'hidden';
+    navPush('dialog');
     setTimeout(function(){ $('dlgNo').focus(); }, 30);
   }
   /* a device that will not keep the copy does not get to erase anything */
@@ -1111,9 +1152,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       'Months already in the archive stay, this month is saved there before it is cleared, and a copy is kept below so you can bring it back.',
       'Reset', doReset);
   }
-  function closeDialog(){
+  function closeDialog(fromBack){
+    if ($('ovl').hidden) return;
     $('ovl').hidden = true;
     document.body.style.overflow = '';
+    /* a click handler passes its event in here, so only a real true means the platform did the back */
+    if (fromBack !== true) navConsume();
   }
   function doReset(){
     if (!snapTake('reset')) { dlgFail('Could not save a copy on this device, so nothing was erased. Free some space and try again.'); return; }
@@ -1123,8 +1167,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     fieldMonth = monthKey(); liveInputs = inputsNow();
     MONEY.forEach(function(id){ fmtLive($(id)); });
     $('qaMonth').value = monthKey();
-    monthTag();
-    closeDialog(); renderChips(); renderQaMonths(); renderSales(); calc(); save(); renderArchive(); renderSnaps();
+    closeDialog();
+    monthChanged();
+    renderChips(); renderQaMonths(); save(); renderArchive(); renderSnaps();
   }
 
   /* every money field carries its thousands separator while he types, and the caret stays where he left it */
@@ -1175,7 +1220,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
   $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
-  $('qaMonth').addEventListener('change', function(){ viewMonthApply(); qaHint(); renderSales(); calc(); });
+  $('qaMonth').addEventListener('change', monthChanged);
   $('pdfBtn').addEventListener('click', exportMonth);
 
   bootState();
