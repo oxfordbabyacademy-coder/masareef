@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{background:#00008F}</style>
 <meta name="theme-color" content="#05070F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -202,6 +203,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;background:#00008F;display:flex;align-items:center;justify-content:center;transition:opacity .32s ease"><img src="icon-512.png" alt="" width="128" height="128" style="width:128px;height:128px;display:block"></div>
 <div class="wrap">
   <header>
     <div class="mark"><img src="icon-192.png" alt="ADSBC" width="192" height="192"></div>
@@ -1186,6 +1188,27 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).catch(function(){});
     });
   }
+})();
+</script>
+<script>
+/* the blue launch screen: it is the first thing painted and it leaves once the app is on screen */
+(function(){
+  var s = document.getElementById('splash');
+  if (!s) return;
+  var gone = false;
+  function hide(){
+    if (gone) return;
+    gone = true;
+    s.style.opacity = '0';
+    setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 340);
+  }
+  function go(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(hide, 120); }); });
+  }
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go);
+  /* whatever happens, it never stays in the way */
+  setTimeout(hide, 2600);
 })();
 </script>
 </body>
