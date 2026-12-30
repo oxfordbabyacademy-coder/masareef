@@ -45,7 +45,6 @@ h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
 header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 16px;margin-bottom:12px}
-#arcCard[hidden]{display:none}
 .card h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:700}
 .card h2 .mo{float:right;font-size:9.5px;letter-spacing:.06em;color:#fff;background:var(--red-soft);
   border:1px solid var(--red-line);border-radius:999px;padding:2px 8px;margin-top:-3px;font-weight:750}
@@ -223,12 +222,6 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     <p class="arcsum" id="arcSum">&nbsp;</p>
   </section>
 
-  <section class="card" id="arcCard">
-    <h2 id="arcHead">Month detail</h2>
-    <p class="hint" id="arcHint">Everything the PDF carries for the month chosen above, on the screen.</p>
-    <div id="arcDetail"></div>
-  </section>
-
   <section class="card">
     <h2>Inputs<span class="mo" id="moInputs" hidden></span></h2>
     <div class="grid2">
@@ -365,7 +358,6 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   /* ---------- months ---------- */
   var MKEY = 'adsbc.months.v1';
   var MONTHS = {};
-  var selMonth = null;
   var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthKey(d){
     var t = d ? new Date(d) : new Date();
@@ -609,10 +601,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
           if (past){
             var slot = MONTHS[sel];
             if (slot && slot.sales) slot.sales.splice(i, 1);
-            if (slot && !slot.sales.length){
-              delete MONTHS[sel];
-              if (selMonth === sel) selMonth = cur;
-            }
+            if (slot && !slot.sales.length) delete MONTHS[sel];
             saveMonths();
             renderSales(); calc(); renderQaMonths();
           } else {
@@ -744,7 +733,6 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       slot.sales.push({p:pick, a:v, n:1, d:midMonth(m)});
       if (!slot.savedAt) slot.savedAt = new Date().toISOString();
       saveMonths();
-      selMonth = m;
     }
     $('qaAmount').value = '';
     renderSales(); calc(); save(); renderQaMonths();
@@ -757,59 +745,17 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
 
   /* ---------- the month on screen: everything the PDF carries for that month ---------- */
-  function dcell(l, v){ return '<div class="dc"><span>' + l + '</span><b class="num">' + v + '</b></div>'; }
-  function drow(l, v, b){ return '<div class="drow' + (b ? ' b' : '') + '"><span>' + l + '</span><b class="num">' + v + '</b></div>'; }
-  function dpay(l, ok, gate, amt){
-    return '<div class="dpay"><div><div class="t">' + l + '</div>' +
-      '<div class="g"><span class="pill ' + (ok ? 'met' : 'no') + '">' + (ok ? 'Met' : 'Not met') + '</span>' + gate + '</div></div>' +
-      '<div class="amt num' + (amt === '0' ? ' zero' : '') + '">' + amt + '</div></div>';
-  }
   function prodName(k){ return (PRODS.filter(function(p){ return p.k === k; })[0] || {name: k}).name; }
-  function renderMonthDetail(k, list, R){
-    var box = $('arcDetail'), head = $('arcHead'), hint = $('arcHint');
-    head.textContent = monthLabel(k);
-    if (!list.length){
-      hint.hidden = true;
-      box.innerHTML = '<div class="saleEmpty">No sales in ' + monthLabel(k) + ' yet.</div>';
-      return;
-    }
-    hint.hidden = false;
-    var P = monthInputs(k), target = Number(P.target) || 0, html = '';
-    html += '<div class="dsec">Inputs</div><div class="dgrid">' +
-      dcell('Gross basic salary', fmt(P.basic)) + dcell('Target', fmt(P.target)) +
-      dcell('COLA', fmt(P.cola)) + dcell('Transportation', fmt(P.transport)) + '</div>';
-    html += '<div class="dsec">Production by line</div>';
-    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
-      var n = R.counts[pk];
-      html += '<div class="dline"><div class="dl1"><b>' + prodName(pk) + '</b><span>' + n + (n === 1 ? ' sale' : ' sales') + '</span></div>' +
-        '<div class="dl2 num">' + fmt(R.amounts[pk]) + '</div></div>' +
-        '<div class="dgate"><span class="pill ' + (R.g[pk] ? 'met' : 'no') + '">' + (R.g[pk] ? 'Met' : 'Not met') + '</span>' +
-        'gate ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')</div>';
-    });
-    html += '<div class="dsec">Result</div>' +
-      drow('Bonus (1.75 × basic)', fmt(R.bonus)) + drow('Achieved', fmt(R.achieved)) +
-      drow('Policies', fmt(R.policies)) + drow('Achievement', (Math.round(R.pct * 1000) / 10) + '%');
-    html += '<div class="dsec">Payments</div>' +
-      dpay('Premium', R.premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')', fmt(R.premium)) +
-      dpay('Policies', R.policiesGate, 'policies ≥ 8', fmt(R.polPay));
-    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
-      html += dpay(prodName(pk), R.g[pk], prodName(pk) + ' ≥ ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')', fmt(R.pay[pk]));
-    });
-    html += '<div class="dsec">Totals</div>' +
-      drow('Total Bonus', fmt(R.totalBonus), true) + drow('New sales multiplier', '×' + R.mult) +
-      drow('New Sales Bonus', fmt(R.newSales), true) + drow('Total Bonus + Salary', fmt(R.withSalary));
-    html += '<div class="total"><div class="lbl">All total</div><div class="big num">' + fmt(R.allTotal) + '</div>' +
-      '<div class="sub">Total bonus if achieved 80% + salary + COLA + transportation</div></div>';
-    box.innerHTML = html;
-  }
 
   /* ---------- the archive panel ---------- */
   function renderArchive(){
-    var keys = archiveKeys(), cur = monthKey(), sel = $('monthSel');
-    if (!keys.length) keys = [cur];
-    if (!selMonth || keys.indexOf(selMonth) < 0) selMonth = cur;
-    if (keys.indexOf(selMonth) < 0) selMonth = keys[0];
-    var want = selMonth, sig = keys.join(',') + '|' + (isSaved(cur) ? 'saved' : 'live');
+    var cur = monthKey(), sel = $('monthSel'), want = viewMonth();
+    /* one month on screen: the archive picker always shows the month the whole screen is on */
+    var keys = archiveKeys();
+    if (keys.indexOf(cur) < 0) keys.push(cur);
+    if (keys.indexOf(want) < 0) keys.push(want);
+    keys.sort().reverse();
+    var sig = keys.join(',') + '|' + (isSaved(cur) ? 'saved' : 'live');
     /* the list is only rebuilt when the months themselves change, so an open picker is never yanked away */
     if (sel.getAttribute('data-sig') !== sig){
       sel.innerHTML = '';
@@ -822,11 +768,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       sel.setAttribute('data-sig', sig);
     }
     sel.value = want;
-    var list = monthSales(want), R = compute(list, monthInputs(want));
-    /* the app's own sections are the current month, so the card is only for a month it is not showing */
-    var isCurrent = want === monthKey();
-    $('arcCard').hidden = isCurrent;
-    if (!isCurrent) renderMonthDetail(want, list, R);
+    /* the line under the picker reads the same month the screen is on, never a stale archive copy of it */
+    var list = want === monthKey() ? sales : ((MONTHS[want] && MONTHS[want].sales) || []);
+    var R = compute(list, monthInputs(want));
     $('arcSum').innerHTML = list.length
       ? '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
         ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal)
@@ -1007,7 +951,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   }
 
   function exportMonth(){
-    var k = selMonth || monthKey();
+    var k = viewMonth();
     drawIcon(144).then(function(img){
       var zip = img ? deflateBytes(img.rgb) : Promise.resolve(null);
       return zip.then(function(zipped){
@@ -1225,7 +1169,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
   $('dlgYes').addEventListener('click', function(){ var f = dlgFn; if (f) f(); });
   $('ovl').addEventListener('click', function(e){ if (e.target === $('ovl')) closeDialog(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ovl').hidden) closeDialog(); });
-  $('monthSel').addEventListener('change', function(){ selMonth = this.value; renderArchive(); });
+  /* either picker moves the whole screen to that month; the other follows it */
+  $('monthSel').addEventListener('change', function(){
+    var m = this.value, q = $('qaMonth');
+    if (q.value !== m) q.value = m;
+    monthChanged();
+  });
   $('qaMonth').addEventListener('change', monthChanged);
   $('pdfBtn').addEventListener('click', exportMonth);
 
