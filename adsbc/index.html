@@ -181,6 +181,24 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 .snap .x2{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:10px;
   font-family:inherit;font-size:11.5px;font-weight:700;padding:7px 11px;cursor:pointer;flex:0 0 auto}
 .snap .x2:active{transform:scale(.98)}
+.dsec{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:16px 0 8px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dc{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 11px}
+.dc span{display:block;font-size:10px;color:var(--muted)}
+.dc b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.dline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0 0}
+.dl1 b{font-size:12.5px;font-weight:700}
+.dl1 span{font-size:10.5px;color:var(--muted);margin-inline-start:6px}
+.dl2{font-size:12.5px;font-weight:700}
+.dgate{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);padding:3px 0 8px;border-bottom:1px solid var(--line)}
+.drow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+.drow b{color:var(--text);font-weight:700}
+.drow.b{color:var(--text);font-weight:700}
+.dpay{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dpay .t{font-size:12.5px;font-weight:700}
+.dpay .g{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);margin-top:3px}
+.dpay .amt{font-size:12.5px;font-weight:700}
+.dpay .amt.zero{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -200,6 +218,12 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       <button class="pdf" id="pdfBtn" type="button">Export PDF</button>
     </div>
     <p class="arcsum" id="arcSum">&nbsp;</p>
+  </section>
+
+  <section class="card">
+    <h2 id="arcHead">Month detail</h2>
+    <p class="hint" id="arcHint">Everything the PDF carries for the month chosen above, on the screen.</p>
+    <div id="arcDetail"></div>
   </section>
 
   <section class="card">
@@ -714,6 +738,53 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     addTimer = setTimeout(function(){ b.textContent = 'Add'; b.classList.remove('done'); qaHint(); }, 2200);
   }
 
+  /* ---------- the month on screen: everything the PDF carries for that month ---------- */
+  function dcell(l, v){ return '<div class="dc"><span>' + l + '</span><b class="num">' + v + '</b></div>'; }
+  function drow(l, v, b){ return '<div class="drow' + (b ? ' b' : '') + '"><span>' + l + '</span><b class="num">' + v + '</b></div>'; }
+  function dpay(l, ok, gate, amt){
+    return '<div class="dpay"><div><div class="t">' + l + '</div>' +
+      '<div class="g"><span class="pill ' + (ok ? 'met' : 'no') + '">' + (ok ? 'Met' : 'Not met') + '</span>' + gate + '</div></div>' +
+      '<div class="amt num' + (amt === '0' ? ' zero' : '') + '">' + amt + '</div></div>';
+  }
+  function prodName(k){ return (PRODS.filter(function(p){ return p.k === k; })[0] || {name: k}).name; }
+  function renderMonthDetail(k, list, R){
+    var box = $('arcDetail'), head = $('arcHead'), hint = $('arcHint');
+    head.textContent = monthLabel(k);
+    if (!list.length){
+      hint.hidden = true;
+      box.innerHTML = '<div class="saleEmpty">No sales in ' + monthLabel(k) + ' yet.</div>';
+      return;
+    }
+    hint.hidden = false;
+    var P = monthInputs(k), target = Number(P.target) || 0, html = '';
+    html += '<div class="dsec">Inputs</div><div class="dgrid">' +
+      dcell('Gross basic salary', fmt(P.basic)) + dcell('Target', fmt(P.target)) +
+      dcell('COLA', fmt(P.cola)) + dcell('Transportation', fmt(P.transport)) + '</div>';
+    html += '<div class="dsec">Production by line</div>';
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      var n = R.counts[pk];
+      html += '<div class="dline"><div class="dl1"><b>' + prodName(pk) + '</b><span>' + n + (n === 1 ? ' sale' : ' sales') + '</span></div>' +
+        '<div class="dl2 num">' + fmt(R.amounts[pk]) + '</div></div>' +
+        '<div class="dgate"><span class="pill ' + (R.g[pk] ? 'met' : 'no') + '">' + (R.g[pk] ? 'Met' : 'Not met') + '</span>' +
+        'gate ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')</div>';
+    });
+    html += '<div class="dsec">Result</div>' +
+      drow('Bonus (1.75 × basic)', fmt(R.bonus)) + drow('Achieved', fmt(R.achieved)) +
+      drow('Policies', fmt(R.policies)) + drow('Achievement', (Math.round(R.pct * 1000) / 10) + '%');
+    html += '<div class="dsec">Payments</div>' +
+      dpay('Premium', R.premiumGate, 'achieved ≥ 80% of target (' + fmt(0.8 * target) + ')', fmt(R.premium)) +
+      dpay('Policies', R.policiesGate, 'policies ≥ 8', fmt(R.polPay));
+    ['uls','risk','lh','ghp','motor','other'].forEach(function(pk){
+      html += dpay(prodName(pk), R.g[pk], prodName(pk) + ' ≥ ' + pctTxt(R.w[pk]) + '% of target (' + fmt(R.thr(R.w[pk])) + ')', fmt(R.pay[pk]));
+    });
+    html += '<div class="dsec">Totals</div>' +
+      drow('Total Bonus', fmt(R.totalBonus), true) + drow('New sales multiplier', '×' + R.mult) +
+      drow('New Sales Bonus', fmt(R.newSales), true) + drow('Total Bonus + Salary', fmt(R.withSalary));
+    html += '<div class="total"><div class="lbl">All total</div><div class="big num">' + fmt(R.allTotal) + '</div>' +
+      '<div class="sub">Total bonus + salary + COLA + transportation</div></div>';
+    box.innerHTML = html;
+  }
+
   /* ---------- the archive panel ---------- */
   function renderArchive(){
     var keys = archiveKeys(), cur = monthKey(), sel = $('monthSel');
@@ -734,6 +805,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     }
     sel.value = want;
     var list = monthSales(want), R = compute(list, monthInputs(want));
+    renderMonthDetail(want, list, R);
     $('arcSum').innerHTML = list.length
       ? '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
         ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal)
