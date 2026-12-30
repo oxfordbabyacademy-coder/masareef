@@ -320,6 +320,7 @@ b,strong{font-weight:650}
 .sub .ic svg{width:19px;height:19px;stroke-width:1.7;color:var(--muted)}
 .sub .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub .t2{font-size:11.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub .t2.t2w{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 .sub .amt{font-size:15px;font-weight:680;letter-spacing:-.3px;white-space:nowrap}
 .sub .amt small{font-size:10px;color:var(--dim);font-weight:550;margin-inline-start:3px}
 .icon-btn{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--dim);
@@ -1499,6 +1500,13 @@ function periodLabel(k) {
   const M = MONTHS[S.lang];
   return a.getDate() + ' ' + M[a.getMonth()] + ' – ' + b.getDate() + ' ' + M[b.getMonth()];
 }
+/* the short form, for a line that has no room: «25 ديس – 24 ينا» */
+function periodLabelShort(k) {
+  if (!CYC) return monthLabel(k);
+  const a = new Date(periodStart(k) + 'T00:00:00'), b = new Date(periodEnd(k) + 'T00:00:00');
+  const M = MONTHS_SHORT[S.lang];
+  return a.getDate() + ' ' + M[a.getMonth()] + ' – ' + b.getDate() + ' ' + M[b.getMonth()];
+}
 /* how many days have passed in the period, counting today */
 function periodDayNo(k) {
   const a = new Date(periodStart(k) + 'T00:00:00');
@@ -1969,7 +1977,10 @@ function missingRate(code) { return !!code && code !== 'EGP' && !(rateOf(code) >
 const toEGP = (amount, code) => (Number(amount) || 0) * rateOf(code || 'EGP');
 const curLabel = code => (!code || code === 'EGP') ? t('c.egp') : code;
 const sumEGP = arr => arr.reduce((a, x) => a + toEGP(x.amount, x.cur), 0);
-const oneOffTotal = mkey => sumEGP((S.oneOffs || []).filter(o => o.month === mkey));
+/* extra income is one-off: it belongs to the period of the day it was entered for, so it never
+   crosses a cycle boundary, and it stays visible in its own period's figures and report */
+const oneOffPeriod = o => (o && /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || ''))) ? cycleKeyOf(o.date) : (o && o.month);
+const oneOffTotal = mkey => sumEGP((S.oneOffs || []).filter(o => oneOffPeriod(o) === mkey));
 const fixedFor = mkey => sumEGP((S.incomes || []).filter(i => incActive(i, mkey)));
 const grossFor = mkey => fixedFor(mkey) + oneOffTotal(mkey);
 function anyMissingRate() {
@@ -2216,8 +2227,13 @@ function normalizeState(p) {
           return rec;
         }) : [],
       oneOffs: Array.isArray(p.oneOffs) ? p.oneOffs.filter(x => x && x.name && Number(x.amount) > 0 && /^\d{4}-\d{2}$/.test(String(x.month || '')))
-        .map(x => ({id: x.id || uid(), name: String(x.name), amount: Number(x.amount), month: String(x.month).slice(0, 7),
-          cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'})) : [],
+        .map(x => {
+          const m = String(x.month).slice(0, 7);
+          /* an entry from before this build carries only its month: the first of that month is the day it was for */
+          const d = /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : m + '-01';
+          return {id: x.id || uid(), name: String(x.name), amount: Number(x.amount), month: m, date: d,
+            cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'};
+        }) : [],
       /* added batch: every one of these defaults sensibly on data that predates it */
       owed: Math.max(0, Number(p.owed) || 0),
       catBudgets: (function () {
@@ -3793,7 +3809,7 @@ function incomeView() {
 
   const head = '<button class="back-link tap" data-nav="settings">' + ICON.back + esc(t('c.back')) + '</button>' +
     '<div class="card hero" style="padding:18px">' +
-      '<div class="hero-top"><span class="eyebrow">' + esc(t('income.netMonth', {m: monthLabel(mkey)})) + '</span>' +
+      '<div class="hero-top"><span class="eyebrow">' + esc(t('income.netMonth', {m: periodLabel(mkey)})) + '</span>' +
         '<span class="pill">' + ICON.salary + esc(list.length === 1 ? t('income.countOne') : t('income.count', {n: list.length})) + '</span></div>' +
       (anyMissingRate().length
         ? '<div class="big" style="font-size:24px"><span class="num" style="color:var(--danger)">' + esc(t('home.rateMissing')) + '</span></div>' +
@@ -3830,12 +3846,12 @@ function incomeView() {
       '</div>';
   }).join('');
 
-  const offs = (S.oneOffs || []).slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
+  const offs = (S.oneOffs || []).slice().sort((a, b) => String(oneOffPeriod(b)).localeCompare(String(oneOffPeriod(a))));
   const offRows = offs.map(o =>
     '<div class="sub row">' +
       '<div class="ic">' + ICON.spark + '</div>' +
       '<div class="mid" style="flex:1;min-width:0"><div class="t1">' + esc(o.name) + '</div>' +
-        '<div class="t2">' + esc(monthLabel(o.month)) + (o.month === mkey ? ' · ' + esc(t('income.thisMonth')) : '') + '</div></div>' +
+        '<div class="t2 t2w">' + esc(periodLabelShort(oneOffPeriod(o))) + (oneOffPeriod(o) === mkey ? ' · ' + esc(t('income.thisMonth')) : '') + '</div></div>' +
       '<div class="amt num">' + fmt(o.amount) + '<small>' + esc(curLabel(o.cur)) + '</small></div>' +
       '<button class="icon-btn tap" data-editone="' + o.id + '" aria-label="' + esc(t('c.edit')) + '">' + ICON.edit + '</button>' +
       '<button class="icon-btn dgr tap" data-delone="' + o.id + '" aria-label="' + esc(t('c.delete')) + '">' + ICON.trash + '</button>' +
@@ -5871,7 +5887,7 @@ document.addEventListener('click', ev => {
   if (d.editone) {
     const x = (S.oneOffs || []).find(v => v.id === d.editone);
     if (!x) return;
-    sheet = {type: 'one', id: x.id, name: x.name, amount: String(x.amount), month: x.month, cur: x.cur || 'EGP'};
+    sheet = {type: 'one', id: x.id, name: x.name, amount: String(x.amount), month: oneOffPeriod(x), cur: x.cur || 'EGP'};
     renderSheet(); return;
   }
   if (d.txcur) {
@@ -5910,6 +5926,7 @@ document.addEventListener('click', ev => {
     if (!name || !(amount > 0)) { toast(t('one.needName')); return; }
     const editing = !!(sheet && sheet.id);
     const rec = {id: (sheet && sheet.id) || uid(), name, amount: Math.round(amount * 100) / 100, month,
+      date: month === nowKey() ? today() : periodStart(month),
       cur: CURRENCIES.includes(sheet && sheet.cur) ? sheet.cur : ((S.cur || {}).income || 'EGP')};
     if (editing) S.oneOffs = (S.oneOffs || []).map(v => v.id === sheet.id ? rec : v);
     else S.oneOffs = (S.oneOffs || []).concat([rec]);
