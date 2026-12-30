@@ -313,7 +313,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     <div class="total">
       <div class="lbl">All total</div>
       <div class="big num" id="oAll">0</div>
-      <div class="sub">Total bonus + salary + COLA + transportation</div>
+      <div class="sub">Total bonus if achieved 80% + salary + COLA + transportation</div>
     </div>
   </section>
 
@@ -675,7 +675,9 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     var mult = tierBase < 40000 ? 0.8 : tierBase < 60001 ? 1 : tierBase < 80001 ? 1.2 : tierBase < 120001 ? 1.3 : 1.5;
     var newSales = totalBonus * mult;
     var withSalary = newSales + basic;
-    var allTotal = withSalary + (Number(P.cola) || 0) + (Number(P.transport) || 0);
+    /* below 80% the all total is the salary block alone: no bonus of any kind goes into it */
+    var salaryBlock = basic + (Number(P.cola) || 0) + (Number(P.transport) || 0);
+    var allTotal = premiumGate ? (withSalary + (Number(P.cola) || 0) + (Number(P.transport) || 0)) : salaryBlock;
 
     return {t:t, amounts:amounts, counts:counts, achieved:achieved, policies:policies, pct:pct, bonus:bonus,
       premium:premium, polPay:polPay, pay:pay, totalBonus:totalBonus, mult:mult, newSales:newSales,
@@ -796,7 +798,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
       drow('Total Bonus', fmt(R.totalBonus), true) + drow('New sales multiplier', '×' + R.mult) +
       drow('New Sales Bonus', fmt(R.newSales), true) + drow('Total Bonus + Salary', fmt(R.withSalary));
     html += '<div class="total"><div class="lbl">All total</div><div class="big num">' + fmt(R.allTotal) + '</div>' +
-      '<div class="sub">Total bonus + salary + COLA + transportation</div></div>';
+      '<div class="sub">Total bonus if achieved 80% + salary + COLA + transportation</div></div>';
     box.innerHTML = html;
   }
 
@@ -952,7 +954,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     rect(M, y - bh, RIGHT - M, bh, C_BLUE);
     txt('ALL TOTAL', M + 16, y - 18, 7, true, [1, 0.42, 0.45]);
     txtR(fmt(R.allTotal), RIGHT - 16, y - 32, 21, true, C_WHITE);
-    txt('Total bonus + salary + COLA + transportation', M + 16, y - 42, 6.5, false, [0.78, 0.8, 0.9]);
+    txt('Total bonus if achieved 80% + salary + COLA + transportation', M + 16, y - 42, 6.5, false, [0.78, 0.8, 0.9]);
 
     /* footer */
     rule(M, 74, RIGHT, C_RULE, 0.6);
