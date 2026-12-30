@@ -45,6 +45,7 @@ h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
 header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 16px;margin-bottom:12px}
+#arcCard[hidden]{display:none}
 .card h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:700}
 .card h2 .mo{float:right;font-size:9.5px;letter-spacing:.06em;color:#fff;background:var(--red-soft);
   border:1px solid var(--red-line);border-radius:999px;padding:2px 8px;margin-top:-3px;font-weight:750}
@@ -222,7 +223,7 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     <p class="arcsum" id="arcSum">&nbsp;</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="arcCard">
     <h2 id="arcHead">Month detail</h2>
     <p class="hint" id="arcHint">Everything the PDF carries for the month chosen above, on the screen.</p>
     <div id="arcDetail"></div>
@@ -822,7 +823,10 @@ header p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.2px}
     }
     sel.value = want;
     var list = monthSales(want), R = compute(list, monthInputs(want));
-    renderMonthDetail(want, list, R);
+    /* the app's own sections are the current month, so the card is only for a month it is not showing */
+    var isCurrent = want === monthKey();
+    $('arcCard').hidden = isCurrent;
+    if (!isCurrent) renderMonthDetail(want, list, R);
     $('arcSum').innerHTML = list.length
       ? '<b>' + monthLabel(want) + '</b> · ' + R.policies + ' sale' + (R.policies === 1 ? '' : 's') +
         ' · Achieved ' + fmt(R.achieved) + ' · Total bonus ' + fmt(R.totalBonus) + ' · All total ' + fmt(R.allTotal)
