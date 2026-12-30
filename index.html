@@ -210,6 +210,8 @@ b,strong{font-weight:650}
   background:var(--accent-soft);border:1px solid rgba(200,255,77,.28);border-radius:999px;padding:1px 6px;line-height:1.5}
 .cyc-sel{margin-inline-start:auto;background:rgba(255,255,255,.05);border:1px solid var(--line-hi);border-radius:10px;
   color:var(--text);font-family:inherit;font-size:14px;font-weight:650;padding:7px 9px;outline:none}
+.cyc-val{margin-inline-start:auto;font-size:15px;font-weight:700;color:var(--text);
+  font-variant-numeric:tabular-nums;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .tx .amt{font-size:15px;font-weight:680;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
 .tx .amt small{font-size:10px;font-weight:550;color:var(--dim)}
 .tx-list{padding:4px 16px}
@@ -961,7 +963,7 @@ const I18N = {
     'cyc.title':'دورة المصاريف',
     'cyc.from':'الدورة تبدأ من يوم', 'cyc.to':'وتنتهي يوم',
     'cyc.note':'كل الحسابات الشهرية والتقرير والـPDF بيبدأوا من أول يوم في الدورة.',
-    'cyc.toHint':'اليوم اللي قبل بداية الدورة.',
+    'cyc.toHint':'دايمًا اليوم اللي قبل بداية الدورة الجديدة. ولو الشهر مفيهوش اليوم اللي اخترته، الدورة تبدأ من آخر يوم فيه.',
     'cyc.now':'الدورة الحالية', 'cyc.offBtn':'شيل الدورة', 'cyc.offShort':'الشهر الميلادي',
     'cyc.saved':'تم حفظ الدورة', 'cyc.removed':'رجعت للشهر الميلادي', 'to.lang':'تم تغيير اللغة', 'to.salary':'تم تحديث يوم المرتب',
     'to.incomeSaved':'تم حفظ مصدر الدخل', 'to.incomeUpdated':'تم تحديث مصدر الدخل', 'to.incomeDeleted':'تم حذف مصدر الدخل',
@@ -1287,7 +1289,7 @@ const I18N = {
     'cyc.title':'Spending cycle',
     'cyc.from':'Cycle starts on day', 'cyc.to':'and ends on day',
     'cyc.note':'Everything monthly, the reports and the PDF start on the first day of the cycle.',
-    'cyc.toHint':'The day before the cycle starts.',
+    'cyc.toHint':'Always the day before the next cycle starts. If a month does not have the day you picked, the cycle starts on its last day.',
     'cyc.now':'Current cycle', 'cyc.offBtn':'Remove the cycle', 'cyc.offShort':'Calendar month',
     'cyc.saved':'Cycle saved', 'cyc.removed':'Back to the calendar month', 'to.lang':'Language changed', 'to.salary':'Salary day updated',
     'to.incomeSaved':'Income source saved', 'to.incomeUpdated':'Income source updated', 'to.incomeDeleted':'Income source deleted',
@@ -1456,9 +1458,15 @@ let CYC = null;
 function cycleFromState(c) {
   if (!c || typeof c !== 'object') return null;
   const f = Number(c.from), t2 = Number(c.to);
-  if (!(f >= 1 && f <= 28) || f <= 1) return null;
-  return {from: f, to: (t2 >= 1 && t2 <= 31) ? t2 : f - 1};
+  if (!(f >= 1 && f <= 31) || f <= 1) return null;
+  return {from: f, to: (t2 >= 1 && t2 <= 31) ? t2 : (f === 1 ? 31 : f - 1)};
 }
+/* how many days a month key has */
+function daysInKey(k) {
+  return Number(new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0).getDate());
+}
+/* the day the cycle starts in a given month: the day he picked, or the last day the month has */
+function cycleStartDay(k) { return Math.min(CYC.from, daysInKey(k)); }
 function cycleCfg() { return CYC; }
 function cycleOn() { return !!CYC; }
 function monthShift(k, n) {
@@ -1471,19 +1479,18 @@ function cycleKeyOf(dateStr) {
   if (!CYC) return k;
   const d = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
   if (isNaN(d.getTime())) return k;
-  return d.getDate() >= CYC.from ? k : monthShift(k, -1);
+  return d.getDate() >= cycleStartDay(k) ? k : monthShift(k, -1);
 }
 /* the first and last day of a period */
 function periodStart(k) {
   if (!CYC) return k + '-01';
-  return k + '-' + String(CYC.from).padStart(2, '0');
+  return k + '-' + String(cycleStartDay(k)).padStart(2, '0');
 }
+/* the day before the next cycle starts: the day he picked less one, in every month that has it */
 function periodEnd(k) {
-  const lastDay = kk => String(new Date(Number(kk.slice(0, 4)), Number(kk.slice(5, 7)), 0).getDate()).padStart(2, '0');
-  if (!CYC) return k + '-' + lastDay(k);
+  if (!CYC) return k + '-' + String(daysInKey(k)).padStart(2, '0');
   const nk = monthShift(k, 1);
-  const dim = Number(new Date(Number(nk.slice(0, 4)), Number(nk.slice(5, 7)), 0).getDate());
-  return nk + '-' + String(Math.min(CYC.from - 1, dim)).padStart(2, '0');
+  return nk + '-' + String(cycleStartDay(nk) - 1).padStart(2, '0');
 }
 /* «25 ديسمبر – 24 يناير» */
 function periodLabel(k) {
@@ -3934,14 +3941,14 @@ function rateRows() {
 function cycDayOptions(which) {
   const c = CYC || {from: 1, to: 31};
   const cur = which === 'from' ? c.from : c.to;
-  const max = which === 'from' ? 28 : 31;
+  const max = 31;
   let out = '';
   for (let i = 1; i <= max; i++) out += '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + i + '</option>';
   return out;
 }
 function setCycle(from, to) {
-  const f = Math.min(28, Math.max(1, Math.round(Number(from) || 1)));
-  const t2 = Math.min(31, Math.max(1, Math.round(Number(to) || 1)));
+  const f = Math.min(31, Math.max(1, Math.round(Number(from) || 1)));
+  const t2 = Math.min(31, Math.max(1, Math.round(Number(to) || (f === 1 ? 31 : f - 1))));
   S.cycle = (f <= 1 && t2 >= 31) ? null : {from: f, to: t2};
   CYC = cycleFromState(S.cycle);
   if (!saveState()) { saveFail(); render(); return; }
@@ -3957,7 +3964,7 @@ function cycleSection() {
           '<div class="set-row"><div class="lbl"><b>' + esc(t('cyc.from')) + '</b><span>' + esc(t('cyc.note')) + '</span></div>' +
             '<select id="cycFrom" class="cyc-sel">' + cycDayOptions('from') + '</select></div>' +
           '<div class="set-row"' + (CYC ? '' : ' style="border-bottom:0"') + '><div class="lbl"><b>' + esc(t('cyc.to')) + '</b><span>' + esc(t('cyc.toHint')) + '</span></div>' +
-            '<select id="cycTo" class="cyc-sel">' + cycDayOptions('to') + '</select></div>' +
+            '<span class="cyc-val">' + esc(CYC ? String(Number(periodEnd(nowKey()).slice(8, 10))) : '31') + '</span></div>' +
           (CYC ? '<div class="set-row" style="border-bottom:0"><div class="lbl"><b>' + esc(t('cyc.now')) + '</b>' +
             '<span>' + esc(fullDate(periodStart(nowKey())) + ' – ' + fullDate(periodEnd(nowKey()))) + '</span></div>' +
             '<button class="pill tap" data-cycoff="1">' + esc(t('cyc.offBtn')) + '</button></div>' : '') +
