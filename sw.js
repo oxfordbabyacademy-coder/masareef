@@ -1,8 +1,8 @@
 /* كل تفصيلة فيها تغفيلة — app shell cache */
-const CACHE = 'tghfila-shell-v42';
+const CACHE = 'tghfila-shell-v43';
 /* the report fonts live beside the page so the PDF can carry real text, and they are
    part of the shell so the report still comes out with no network */
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.ico', './favicon-32.png',
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.ico', './favicon-32.png', './logo-96.png',
   './fonts/report-ar.ttf', './fonts/report-ar-sb.ttf', './fonts/report-ar-b.ttf', './fonts/report-lat.ttf', './fonts/report-lat-b.ttf'];
 
 /* a new build has to take over on its own: the worker below skips the waiting phase, claims the
