@@ -969,7 +969,7 @@ const I18N = {
     'set.langHint':'بدّل بين العربي والإنجليزي', 'set.currency':'العملة', 'set.currencyHint':'الجنيه المصري',
     'set.locked':'ثابت', 'set.tx':'مصاريفك', 'set.txHint':'عدّل أو احذف أي عملية', 'set.txEmpty':'مفيش عمليات مسجلة',
     'set.reset':'مسح كل البيانات', 'set.resetHint':'المصاريف والاشتراكات والإعدادات', 'set.about':'عن التطبيق',
-    'set.version':'النسخة 1.0', 'set.aboutBody':'كل تفصيلة فيها تغفيلة — تطبيق بسيط لتتبع مصروفك. بياناتك محفوظة على جهازك بس، ومفيش أي حاجة بتتبعت لأي مكان.',
+    'set.version':'الإصدار {v}', 'set.aboutBody':'كل تفصيلة فيها تغفيلة — تطبيق بسيط لتتبع مصروفك. بياناتك محفوظة على جهازك بس، ومفيش أي حاجة بتتبعت لأي مكان.',
     'set.data':'بياناتك', 'set.prefs':'التفضيلات', 'set.budgetSaved':'تم حفظ الميزانية',
     'c.save':'حفظ', 'c.cancel':'إلغاء', 'c.delete':'حذف', 'c.edit':'تعديل', 'c.close':'إغلاق', 'c.ok':'تمام',
     'c.egp':'ج.م', 'c.today':'اليوم', 'c.yesterday':'أمس', 'c.day':'يوم', 'c.days':'أيام', 'c.twoDays':'يومين',
@@ -1295,7 +1295,7 @@ const I18N = {
     'set.langHint':'Switch between Arabic and English', 'set.currency':'Currency', 'set.currencyHint':'Egyptian pound',
     'set.locked':'Fixed', 'set.tx':'Your expenses', 'set.txHint':'Edit or delete any entry', 'set.txEmpty':'No expenses yet',
     'set.reset':'Erase all data', 'set.resetHint':'Expenses, subscriptions and settings', 'set.about':'About',
-    'set.version':'Version 1.0', 'set.aboutBody':'A simple expense tracker. Your data stays on this device and nothing is sent anywhere.',
+    'set.version':'Version {v}', 'set.aboutBody':'A simple expense tracker. Your data stays on this device and nothing is sent anywhere.',
     'set.data':'Your data', 'set.prefs':'Preferences', 'set.budgetSaved':'Budget saved',
     'c.save':'Save', 'c.cancel':'Cancel', 'c.delete':'Delete', 'c.edit':'Edit', 'c.close':'Close', 'c.ok':'Got it',
     'c.egp':'EGP', 'c.today':'Today', 'c.yesterday':'Yesterday', 'c.day':'day', 'c.days':'days', 'c.twoDays':'2 days',
@@ -1541,6 +1541,9 @@ const liveKey = () => cycleKeyOf(today());
 /* the cycle the screen is about. Every figure reads nowKey(); every write uses liveKey(), so looking at
    an old cycle never changes where a new expense lands. Default is always the current cycle. */
 let VIEW = null;
+/* the page's own build. The About row shows the installed app version when the native shell supplies
+   one, and this otherwise. Bump it in the same commit as the sw.js cache name. */
+const PAGE_BUILD = 'v41';
 const nowKey = () => VIEW || liveKey();
 function dayWord(n) {
   if (S.lang === 'ar') {
@@ -4165,6 +4168,16 @@ function moneyView() {
     '<div class="screen-foot"></div>';
 }
 
+/* the installed app version comes from the native shell (window.__tgInfo.ver, the same number the shell
+   prints in its own Settings card). Outside the app there is no shell, so the page build is the truth. */
+function appVersion() {
+  try {
+    const v = window.__tgInfo && window.__tgInfo.ver;
+    if (v) return String(v);
+  } catch (e) {}
+  return PAGE_BUILD;
+}
+
 function settingsView() {
   const nc = nudgeCfg();
 
@@ -4237,7 +4250,7 @@ function settingsView() {
       '<div class="card" style="padding:4px 18px">' + snapRows() + '</div></div>' +
     trashOpenRow() +
     '<div class="sec"><div class="card" style="padding:4px 18px">' +
-      '<div class="set-row"><div class="lbl"><b>' + esc(t('set.about')) + '</b><span>' + esc(t('set.version')) + '</span></div>' +
+      '<div class="set-row"><div class="lbl"><b>' + esc(t('set.about')) + '</b><span id="appVer">' + esc(t('set.version', {v: appVersion()})) + '</span></div>' +
         '<span class="dim">' + ICON.info + '</span></div>' +
       '<div style="padding:0 0 16px"><p class="muted" style="font-size:11.8px;line-height:1.65">' + esc(t('set.aboutBody')) + '</p></div>' +
     '</div>' +
@@ -6320,6 +6333,14 @@ restoreFromHash();
    page is never loaded again: it has to be answered here as well */
 window.addEventListener('hashchange', restoreFromHash);
 installNativeBridge();
+/* the shell can report its version after the first paint, so the About row follows it */
+setInterval(function () {
+  const el = document.getElementById('appVer');
+  if (!el) return;
+  const want = t('set.version', {v: appVersion()});
+  if (el.textContent !== want) el.textContent = want;
+}, 1500);
+
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   setTimeout(maybeAutoFetchRates, 900);
   setTimeout(refreshAccount, 700);
