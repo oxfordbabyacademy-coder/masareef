@@ -557,6 +557,11 @@ b,strong{font-weight:650}
 .inst-row .am{color:var(--muted);flex:0 0 auto}
 .inst-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;border-top:1px solid var(--line);padding-top:9px}
 .inst-note{color:var(--dim);font-size:10.5px;line-height:1.5}
+.dupe-card{padding:14px 16px}
+.dupe-head b{font-size:13.5px}
+.dupe-body{font-size:11.5px;line-height:1.65;color:var(--dim);margin:5px 0 9px}
+.dupe-list{border-top:1px solid var(--line);padding:2px 0}
+.dupe-foot{display:flex;align-items:center;justify-content:flex-end;margin-top:8px;border-top:1px solid var(--line);padding-top:9px}
 .quiet-btn{display:inline-flex;align-items:center;background:none;border:1px solid var(--line);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;margin-top:2px}
 .mic-btn{display:inline-flex;align-items:center;gap:7px;margin-top:0;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600}
 .mic-btn svg{width:16px;height:16px}
@@ -1104,6 +1109,9 @@ const I18N = {
     'inst.ok':'تمام',
     'inst.notifTitle':'قسط الدورة',
     'inst.notifBody':'بينزل الدورة دي {amt} ج.م',
+    'dupe.title':'{n} عمليات ممكن تكون متكررة', 'dupe.titleOne':'عملية واحدة ممكن تكون متكررة',
+    'dupe.body':'نفس العملية اتسجلت مرتين: مرة من رسالة البنك ومرة من إشعاره. شيل الزيادة، أو سيبها زي ما هي.',
+    'dupe.keep':'سيبها زي ما هي',
     'voice.title':'تسجيل بالكلام',
     'voice.body':'قول المبلغ والبند، زي: خمسين جنيه بنزين.',
     'voice.start':'ابدأ الكلام',
@@ -1430,6 +1438,9 @@ const I18N = {
     'inst.ok':'Got it',
     'inst.notifTitle':'This cycle\u2019s instalment',
     'inst.notifBody':'falls in this cycle: {amt} EGP',
+    'dupe.title':'{n} entries may be saved twice', 'dupe.titleOne':'One entry may be saved twice',
+    'dupe.body':'The same purchase was saved twice, once from the bank message and once from its notification. Remove the extra one, or leave it as it is.',
+    'dupe.keep':'Leave them as they are',
     'voice.title':'Log by voice',
     'voice.body':'Say the amount and the category, like: fifty pounds fuel.',
     'voice.start':'Start talking',
@@ -1545,7 +1556,7 @@ const liveKey = () => cycleKeyOf(today());
 let VIEW = null;
 /* the page's own build. The About row shows the installed app version when the native shell supplies
    one, and this otherwise. Bump it in the same commit as the sw.js cache name. */
-const PAGE_BUILD = 'v44';
+const PAGE_BUILD = 'v45';
 const nowKey = () => VIEW || liveKey();
 function dayWord(n) {
   if (S.lang === 'ar') {
@@ -2168,7 +2179,7 @@ const DEFAULT_STATE = {lang:'ar', budget:0, reserve:0, entrusted:0, owed:0, catB
   cbe:null, sheet:{url:'', cell:'', readAt:null, status:'idle'}, txs:[], subs:[], incomes:[], deductions:[], oneOffs:[], seenHint:false,
   hideNums:false, trash:[], lock:null, pdfs:{}, backupAt:null, autoWiped:0, dedPaid:{},
   cycle:null,
-  nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null};
+  nudge:{on:true, hour:21, last:null, dismissed:null}, instSeen:{}, instNotified:null, dupeOk:[]};
 /* item 38: a delete moves the entry to the trash for 30 days instead of wiping it */
 const TRASH_KINDS = ['tx', 'sub', 'income', 'ded', 'one'];
 const TRASH_DAYS = 30;
@@ -2239,6 +2250,7 @@ function normalizeState(p) {
           return rec;
         }) : [],
       paydayAck: (p.paydayAck && typeof p.paydayAck === 'object' && !Array.isArray(p.paydayAck)) ? p.paydayAck : {},
+      dupeOk: Array.isArray(p.dupeOk) ? p.dupeOk.filter(s => typeof s === 'string').slice(-200) : [],
       subsPosted: (p.subsPosted && typeof p.subsPosted === 'object' && !Array.isArray(p.subsPosted)) ? p.subsPosted : {},
       txs: Array.isArray(p.txs) ? p.txs.filter(x => x && x.amount != null && x.date)
         .map(x => {
@@ -2252,7 +2264,8 @@ function normalizeState(p) {
               at: /^\d{4}-\d{2}-\d{2}T/.test(String(b.at || '')) ? String(b.at) : null,
               raw: String(b.raw == null ? '' : b.raw).slice(0, 600),
               from: String(b.from == null ? '' : b.from).slice(0, 80),
-              label: String(b.label == null ? '' : b.label).slice(0, 60)};
+              label: String(b.label == null ? '' : b.label).slice(0, 60),
+              m: String(b.m == null ? '' : b.m).slice(0, 80)};
           } else delete rec.bank;
           return rec;
         }) : [],
@@ -3381,7 +3394,7 @@ function homeView() {
     ? '<div class="card tx-list" style="padding:6px 16px">' + recent.map(x => txRow(x)).join('') + '</div>'
     : emptyState('wallet', t('home.emptyTitle'), t('home.emptyBody'), t('home.emptyCta'), 'add');
 
-  return pastBanner() + hero + (past ? '' : carryCard() + quickCompare() + instCard() + nudgeCard() + hint + lastMonthPdfStrip()) +
+  return pastBanner() + hero + (past ? '' : dupeCard() + carryCard() + quickCompare() + instCard() + nudgeCard() + hint + lastMonthPdfStrip()) +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('home.recent')) + '</span>' +
     (scope.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
     '</div>' + list + '</div><div class="screen-foot"></div>';
@@ -3436,6 +3449,26 @@ function instCard() {
       esc(np.days <= 0 ? t('inst.dueToday') : t('inst.due', {n: np.days})) + '</div>' : '') +
     '<div class="inst-foot"><span class="inst-note">' + esc(t('inst.body')) + '</span>' +
       '<button class="link-btn tap" data-instdismiss="1">' + esc(t('inst.ok')) + '</button></div>' +
+    '</div></div>';
+}
+/* a purchase the bank told us about twice. Only he can say whether the second row is the same
+   purchase or a real second one, so the app shows the pair and gets out of the way. Deleting
+   goes to the trash for 30 days, so nothing is lost whichever way he answers. */
+function dupeRows() {
+  const ok = S.dupeOk || [];
+  return bankDupePairs()
+    .filter(p => ok.indexOf(p.dupe) < 0)
+    .map(p => (S.txs || []).find(x => x.id === p.dupe))
+    .filter(Boolean);
+}
+function dupeCard() {
+  const rows = dupeRows();
+  if (!rows.length) return '';
+  return '<div class="sec" style="margin-top:2px"><div class="card dupe-card">' +
+    '<div class="dupe-head"><b>' + esc(rows.length === 1 ? t('dupe.titleOne') : t('dupe.title', {n: rows.length})) + '</b></div>' +
+    '<p class="dupe-body">' + esc(t('dupe.body')) + '</p>' +
+    '<div class="dupe-list">' + rows.map(x => txRow(x, {manage: true})).join('') + '</div>' +
+    '<div class="dupe-foot"><button class="link-btn tap" data-dupeok="1">' + esc(t('dupe.keep')) + '</button></div>' +
     '</div></div>';
 }
 function notifState() {
@@ -5796,7 +5829,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff],[data-cycle],[data-bankmore]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff],[data-cycle],[data-bankmore],[data-dupeok]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -6156,6 +6189,10 @@ document.addEventListener('click', ev => {
   if (d.instdismiss) {
     S.instSeen = Object.assign({}, S.instSeen || {}, {[liveKey()]: true}); saveQuiet(); render(); return;
   }
+  if (d.dupeok) {
+    S.dupeOk = (S.dupeOk || []).concat(dupeRows().map(x => x.id)).slice(-200);
+    saveQuiet(); render(); return;
+  }
   if (d.voice) { startVoice(); return; }
   if (d.voicestart) { if (sheet && sheet.state === 'live') stopVoice(); else startVoice(); return; }
   if (d.lang) { setLang(d.lang); return; }
@@ -6258,11 +6295,91 @@ function setLang(lang) {
 /* ---------- the native shell ----------
    the Android app records a bank expense through this and never writes storage itself.
    In a browser the object simply sits there unused: nothing runs until something calls it. */
-const BANK_WINDOW_MS = 120000;
-function bankDuplicate(amount, cur, source, at) {
-  return (S.txs || []).some(x => x && x.bank && Number(x.amount) === amount &&
-    (x.cur || 'EGP') === cur && String(x.bank.source || '') !== String(source) &&
-    Math.abs(at - new Date(x.bank.at || x.date).getTime()) < BANK_WINDOW_MS);
+
+/* One purchase can be reported twice: the bank's message and the bank's own notification both
+   reach the app, and the app writes each of them. The old test compared the amount, the moment
+   and the source, and nothing else, so a second report that came in under the same source, or a
+   little later, was written a second time.
+
+   What is never in doubt is the amount and roughly when it happened. What the bank is free to
+   spell two ways is the shop. So the shop name is flattened first (letters only, no harakat,
+   Arabic letters folded, punctuation, digits and bank words dropped) and then compared. Nothing
+   he can edit takes part in the test: the title he rewrites is his, so the flattened shop is
+   written once, beside the message, and read from there for ever after. */
+const BANK_DUP_MS = 5 * 60000;    /* one purchase told by two places, minutes apart */
+const BANK_RAW_MS = 60 * 60000;   /* one message handed over twice, even much later */
+const BANK_NOISE = ['رصيد', 'المتاح', 'متاح', 'حساب', 'حسابك', 'بطاقه', 'بطاقة', 'شراء', 'خصم', 'مدين',
+  'سحب', 'دفع', 'حواله', 'حوالة', 'فيزا', 'ماستر', 'كارد', 'من', 'على', 'في', 'اليوم', 'تاريخ',
+  'card', 'purchase', 'payment', 'debit', 'credit', 'pos', 'atm', 'balance', 'available', 'egp', 'le'];
+function bankFlat(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim().replace(/\s+/g, ' ');
+}
+/* the shop, as a key: no bank words, no card digits, no reference numbers */
+function bankMerchantKey(s) {
+  const key = bankFlat(s).split(' ')
+    .filter(w => w && w.length > 1 && !/^\d+$/.test(w) && BANK_NOISE.indexOf(w) < 0).join(' ');
+  return key.length >= 3 ? key.slice(0, 80) : '';
+}
+/* the whole message, flattened: two deliveries of one message flatten to the same thing */
+function bankRawKey(s) { return bankFlat(s).slice(0, 400); }
+/* which place told us: the channel and the sender. Two different places saying the same thing
+   are one purchase; the same place saying it twice is one message */
+function bankChan(o) { return String((o && o.source) || '') + '|' + String((o && o.from) || ''); }
+function bankAt(x) { return new Date((x && x.bank && x.bank.at) || (x && x.date) || 0).getTime(); }
+/* the shop a saved entry carries: the key written with it, and for an entry from before this
+   build, the title as it stands now. A title he changed simply stops matching, which is the
+   safe way round: a duplicate he can see and delete, never a purchase silently swallowed */
+function bankSavedMerchant(x) {
+  if (!x) return '';
+  const k = x.bank && x.bank.m ? String(x.bank.m) : '';
+  return k || bankMerchantKey(x.note);
+}
+/* is this incoming report the same purchase as one already saved? */
+function bankSameAs(incoming, x) {
+  if (!incoming || !x || !x.bank) return false;
+  if (Number(x.amount) !== incoming.amount) return false;
+  if ((x.cur || 'EGP') !== incoming.cur) return false;
+  const xt = bankAt(x);
+  if (!isFinite(xt) || !isFinite(incoming.at)) return false;
+  const dt = Math.abs(incoming.at - xt);
+  if (incoming.rawKey && incoming.rawKey.length >= 8 && dt <= BANK_RAW_MS &&
+      incoming.rawKey === bankRawKey(x.bank.raw)) return true;
+  if (incoming.mKey && dt <= BANK_DUP_MS && bankSavedMerchant(x) === incoming.mKey &&
+      bankChan(x.bank) !== incoming.chan) return true;
+  return false;
+}
+function bankDuplicate(incoming) {
+  return (S.txs || []).some(x => bankSameAs(incoming, x));
+}
+/* the same test over what is already saved: pairs that are one purchase written twice. The
+   later of the two is the one to remove, and nothing is removed here: the app shows them and
+   he decides, because only he knows whether the second one was really a second purchase. */
+function bankDupePairs() {
+  const list = (S.txs || []).filter(x => x && x.bank).slice()
+    .sort((a, b) => (bankAt(a) || 0) - (bankAt(b) || 0));
+  const seen = {};
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if (seen[a.id]) continue;
+    const inA = {amount: Number(a.amount), cur: a.cur || 'EGP', at: bankAt(a),
+      rawKey: bankRawKey(a.bank && a.bank.raw), mKey: bankSavedMerchant(a), chan: bankChan(a.bank)};
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j];
+      if (seen[b.id] || !bankSameAs(inA, b)) continue;
+      seen[b.id] = 1;
+      out.push({keep: a.id, dupe: b.id});
+    }
+  }
+  return out;
 }
 function nativeAddExpense(tx) {
   try {
@@ -6271,21 +6388,25 @@ function nativeAddExpense(tx) {
     if (!(amount > 0)) return {status: 'error'};
     const cur = CURRENCIES.includes(tx.cur) ? tx.cur : ((S.cur || {}).expense || 'EGP');
     const source = String(tx.source == null ? 'bank' : tx.source).slice(0, 40) || 'bank';
+    const from = String(tx.sender || tx.from || '').slice(0, 80);
+    const merchant = String(tx.merchant == null ? '' : tx.merchant).trim().slice(0, 80);
+    const raw = String(tx.raw == null ? '' : tx.raw).slice(0, 600);
     const when = (function () {
       const d = tx.ts == null ? new Date() : new Date(typeof tx.ts === 'number' && tx.ts < 1e12 ? tx.ts * 1000 : tx.ts);
       return isNaN(d.getTime()) ? new Date() : d;
     })();
     const at = when.getTime();
-    if (bankDuplicate(amount, cur, source, at)) return {status: 'duplicate'};
+    const incoming = {amount: amount, cur: cur, at: at, rawKey: bankRawKey(raw),
+      mKey: bankMerchantKey(merchant), chan: bankChan({source: source, from: from})};
+    if (bankDuplicate(incoming)) return {status: 'duplicate'};
     /* the same shape the app's own add writes, plus where it came from */
-    const rec = {id: uid(), amount: amount, cat: 'other',
-      note: String(tx.merchant == null ? '' : tx.merchant).trim().slice(0, 80),
+    const rec = {id: uid(), amount: amount, cat: 'other', note: merchant,
       date: iso(when), cur: cur,
-      /* the message itself is kept, so the entry can always say what it was built from */
-      bank: {source: source, at: new Date(at).toISOString(),
-             raw: String(tx.raw == null ? '' : tx.raw).slice(0, 600),
-             from: String(tx.sender || tx.from || '').slice(0, 80),
-             label: String(tx.bankLabel || '').slice(0, 60)}};
+      /* the message itself is kept, so the entry can always say what it was built from, and
+         the flattened shop is kept beside it so a later report can be matched without ever
+         reading the title he may have rewritten */
+      bank: {source: source, at: new Date(at).toISOString(), raw: raw, from: from,
+             label: String(tx.bankLabel || '').slice(0, 60), m: incoming.mKey}};
     const keep = JSON.stringify(S);
     S.txs.push(rec);
     coverFromReserve(rec.date);
