@@ -72,6 +72,13 @@ b,strong{font-weight:650}
 .cyc-l b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cyc-l small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
 .cyc-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+/* the bank message an entry was built from */
+.bank-h{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.bank-h svg{width:13px;height:13px}
+.bank-meta{font-size:11px;color:var(--dim);margin-top:6px;word-break:break-word}
+.bank-txt{font-size:12px;line-height:1.65;color:var(--text);margin-top:7px;white-space:pre-wrap;word-break:break-word;
+  -webkit-user-select:text;user-select:text;cursor:text}
+.bank-txt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .view{flex:1;padding:4px 16px 0}
 .screen{animation:rise .34s cubic-bezier(.2,.75,.25,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -800,7 +807,7 @@ const I18N = {
     'pockets.now':'اللي فاضل دلوقتي', 'pockets.saved':'اتحفظ', 'pockets.base':'الرقم الأساسي',
     'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
     'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
-    'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'cyc.current':'الحالية', 'cyc.spentRow':'صرفت {a} ج.م · {n} عملية', 'cyc.pickHint':'اختار دورة تشوفها. أي حاجة بتضيفها بتتسجل في الدورة الحالية على طول.', 'cyc.pastNote':'بتشوف دورة سابقة', 'cyc.backNow':'ارجع للحالية', 'cyc.potsNow':'أرصدة البوتات اللي تحت بتاعة دلوقتي، مش متسجلة لكل دورة، عشان كدة مش بتتعرض هنا كإنها تاريخ.', 'cyc.addNow':'هتتسجل في الدورة الحالية، مش في الدورة اللي بتشوفها.', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
+    'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'cyc.current':'الحالية', 'bank.srcTitle':'الرسالة اللي اتسجل منها', 'bank.noSender':'مرسل غير معروف', 'bank.more':'اعرض الرسالة', 'bank.less':'اقفل الرسالة', 'cyc.spentRow':'صرفت {a} ج.م · {n} عملية', 'cyc.pickHint':'اختار دورة تشوفها. أي حاجة بتضيفها بتتسجل في الدورة الحالية على طول.', 'cyc.pastNote':'بتشوف دورة سابقة', 'cyc.backNow':'ارجع للحالية', 'cyc.potsNow':'أرصدة البوتات اللي تحت بتاعة دلوقتي، مش متسجلة لكل دورة، عشان كدة مش بتتعرض هنا كإنها تاريخ.', 'cyc.addNow':'هتتسجل في الدورة الحالية، مش في الدورة اللي بتشوفها.', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
     'home.budget':'الميزانية', 'home.over':'تجاوزت الميزانية', 'home.left':'باقي',
     'home.rateMissing':'سعر الصرف ناقص', 'home.budgetDual':'الميزانية بالعملتين',
     'circ.main':'الرئيسية', 'circ.reserve':'الاحتياطي', 'circ.entrusted':'أمانة', 'circ.equiv':'يعادل',
@@ -1126,7 +1133,7 @@ const I18N = {
     'pockets.now':'Left right now', 'pockets.saved':'Saved', 'pockets.base':'Base amount',
     'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
     'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
-    'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'cyc.current':'Current', 'cyc.spentRow':'Spent {a} EGP · {n} entries', 'cyc.pickHint':'Pick a cycle to look at. Anything you add is saved to the current cycle.', 'cyc.pastNote':'Viewing a past cycle', 'cyc.backNow':'Back to now', 'cyc.potsNow':'The pot balances are the ones you have now; they are not stored per cycle, so they are not shown here as history.', 'cyc.addNow':'Saved to the current cycle, not the one you are viewing.', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
+    'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'cyc.current':'Current', 'bank.srcTitle':'The message this came from', 'bank.noSender':'Unknown sender', 'bank.more':'Show the message', 'bank.less':'Hide the message', 'cyc.spentRow':'Spent {a} EGP · {n} entries', 'cyc.pickHint':'Pick a cycle to look at. Anything you add is saved to the current cycle.', 'cyc.pastNote':'Viewing a past cycle', 'cyc.backNow':'Back to now', 'cyc.potsNow':'The pot balances are the ones you have now; they are not stored per cycle, so they are not shown here as history.', 'cyc.addNow':'Saved to the current cycle, not the one you are viewing.', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
     'home.budget':'Monthly budget', 'home.over':'Over budget', 'home.left':'left',
     'home.rateMissing':'Exchange rate missing', 'home.budgetDual':'Budget in both currencies',
     'circ.main':'Main', 'circ.reserve':'Reserve', 'circ.entrusted':'Entrusted', 'circ.equiv':'equals',
@@ -2233,6 +2240,15 @@ function normalizeState(p) {
           const rec = Object.assign({}, x, {cur: CURRENCIES.includes(x.cur) ? x.cur : 'EGP'});
           if (/^\d{4}-\d{2}$/.test(String(x.month || '')) && String(x.month) !== monthKey(x.date)) rec.month = String(x.month);
           else delete rec.month;
+          /* the bank message travels with the record, and a restored copy is kept whole: cap it here too */
+          if (x.bank && typeof x.bank === 'object') {
+            const b = x.bank;
+            rec.bank = {source: (String(b.source == null ? 'bank' : b.source).slice(0, 40) || 'bank'),
+              at: /^\d{4}-\d{2}-\d{2}T/.test(String(b.at || '')) ? String(b.at) : null,
+              raw: String(b.raw == null ? '' : b.raw).slice(0, 600),
+              from: String(b.from == null ? '' : b.from).slice(0, 80),
+              label: String(b.label == null ? '' : b.label).slice(0, 60)};
+          } else delete rec.bank;
           return rec;
         }) : [],
       subs: Array.isArray(p.subs) ? p.subs.filter(x => x && x.name).map(x => {
@@ -3680,6 +3696,7 @@ function addView() {
       key('1') + key('2') + key('3') + key('4') + key('5') + key('6') + key('7') + key('8') + key('9') +
       key('.') + key('0') + key('del') +
     '</div></div>' +
+    bankBlock(d) +
     '<div class="sec" style="display:grid;gap:9px">' +
       '<div class="row" style="gap:9px;align-items:stretch">' +
         '<button class="btn tap" data-save="1" style="flex:1;min-width:0"' + (canSave ? '' : ' disabled') + '>' + ICON.check + esc(editing ? t('add.update') : t('add.save')) + '</button>' +
@@ -3689,6 +3706,26 @@ function addView() {
     '</div><div class="screen-foot"></div>';
 }
 
+/* an entry that came from a bank message shows the message, read-only, exactly as it arrived */
+function bankBlock(d) {
+  const b = d && d.bank;
+  if (!b || (!b.raw && !b.from)) return '';
+  const raw = String(b.raw || '').trim();
+  const when = b.at ? new Date(b.at) : null;
+  const stamp = (when && !isNaN(when.getTime()))
+    ? fullDate(iso(when)) + ' · ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0')
+    : '';
+  const label = String(b.label || '').trim();
+  const who = String(b.from || '').trim();
+  const head = [label, who && who !== label ? who : '', stamp].filter(Boolean).join(' · ') || t('bank.noSender');
+  const long = raw.length > 90;
+  return '<div class="sec"><div class="card flat" style="padding:13px 15px">' +
+    '<div class="bank-h">' + ICON.note + '<b>' + esc(t('bank.srcTitle')) + '</b></div>' +
+    '<div class="bank-meta">' + esc(head) + '</div>' +
+    (raw ? '<div class="bank-txt' + (long ? ' clamp' : '') + '" id="bankTxt" dir="auto">' + esc(raw) + '</div>' : '') +
+    (long ? '<button class="link-btn tap" data-bankmore="1" style="margin-top:6px">' + esc(t('bank.more')) + '</button>' : '') +
+    '</div></div>';
+}
 function pressKey(k) {
   if (!draft) return;
   let v = String(draft.amount || '');
@@ -3720,6 +3757,8 @@ function saveExpense(keep) {
   if (!(amount > 0) || !draft.cat) return;
   const rec = {id: draft.id || uid(), amount, cat: draft.cat, note: (draft.note || '').trim(), date: draft.date || today(),
     cur: CURRENCIES.includes(draft.cur) ? draft.cur : 'EGP'};
+  /* editing an entry must not throw away the message it was built from */
+  if (draft.bank) rec.bank = draft.bank;
   const mk = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? String(draft.month) : cycleKeyOf(rec.date);
   if (mk !== cycleKeyOf(rec.date)) rec.month = mk;
   const before = draft.id ? (Number((S.txs.find(x => x.id === draft.id) || {}).amount) || 0) : 0;
@@ -5697,7 +5736,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff],[data-cycle]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff],[data-cycle],[data-bankmore]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5847,6 +5886,12 @@ document.addEventListener('click', ev => {
     renderSheet(); return;
   }
   if (d.cycle) { VIEW = (d.cycle === 'live' ? null : d.cycle); if (pdfMode === 'month') pdfMonth = nowKey(); go(cycleBack || 'home'); return; }
+  if (d.bankmore) {
+    const box = $('#bankTxt'); if (!box) return;
+    const open = box.classList.toggle('clamp');
+    const btn = $('[data-bankmore]'); if (btn) btn.textContent = open ? t('bank.more') : t('bank.less');
+    return;
+  }
   if (d.nav) { if (d.nav === 'add') draft = blankDraft(); if (d.nav === 'cycles') cycleBack = cur; go(d.nav); return; }
   if (d.key) { pressKey(d.key); return; }
   if (d.cat) {
@@ -5862,7 +5907,8 @@ document.addEventListener('click', ev => {
   if (d.edit) {
     const x = S.txs.find(v => v.id === d.edit); if (!x) return;
     draft = {id: x.id, amount: String(x.amount), cat: x.cat, note: x.note || '', date: x.date, month: txMonth(x), cur: x.cur || 'EGP',
-      photo: photoThumbs[x.id] ? {thumb: photoThumbs[x.id], full: null} : null, photoRemoved: false};
+      photo: photoThumbs[x.id] ? {thumb: photoThumbs[x.id], full: null} : null, photoRemoved: false,
+      bank: x.bank || null};
     go('add'); return;
   }
   if (d.del) {
@@ -6174,7 +6220,12 @@ function nativeAddExpense(tx) {
     /* the same shape the app's own add writes, plus where it came from */
     const rec = {id: uid(), amount: amount, cat: 'other',
       note: String(tx.merchant == null ? '' : tx.merchant).trim().slice(0, 80),
-      date: iso(when), cur: cur, bank: {source: source, at: new Date(at).toISOString()}};
+      date: iso(when), cur: cur,
+      /* the message itself is kept, so the entry can always say what it was built from */
+      bank: {source: source, at: new Date(at).toISOString(),
+             raw: String(tx.raw == null ? '' : tx.raw).slice(0, 600),
+             from: String(tx.sender || tx.from || '').slice(0, 80),
+             label: String(tx.bankLabel || '').slice(0, 60)}};
     const keep = JSON.stringify(S);
     S.txs.push(rec);
     coverFromReserve(rec.date);
