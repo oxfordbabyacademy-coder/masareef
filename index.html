@@ -1543,7 +1543,7 @@ const liveKey = () => cycleKeyOf(today());
 let VIEW = null;
 /* the page's own build. The About row shows the installed app version when the native shell supplies
    one, and this otherwise. Bump it in the same commit as the sw.js cache name. */
-const PAGE_BUILD = 'v41';
+const PAGE_BUILD = 'v42';
 const nowKey = () => VIEW || liveKey();
 function dayWord(n) {
   if (S.lang === 'ar') {
@@ -6276,6 +6276,8 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
   const link = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; head.appendChild(l); };
   link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'apple-touch-icon.png');
+  link('icon', 'favicon.ico');
+  link('icon', 'favicon-32.png');
   link('icon', 'icon-192.png');
   if ('serviceWorker' in navigator) {
     /* a new build has to reach the icon on its own. The worker skips waiting and claims the page,
