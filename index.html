@@ -1545,7 +1545,7 @@ const liveKey = () => cycleKeyOf(today());
 let VIEW = null;
 /* the page's own build. The About row shows the installed app version when the native shell supplies
    one, and this otherwise. Bump it in the same commit as the sw.js cache name. */
-const PAGE_BUILD = 'v43';
+const PAGE_BUILD = 'v44';
 const nowKey = () => VIEW || liveKey();
 function dayWord(n) {
   if (S.lang === 'ar') {
@@ -5704,6 +5704,37 @@ function restoreFromHash() {
   if (!ok) toast(t('bak.bad'));
 }
 
+/* ---------- the list of bank messages that still need a decision ----------
+   That list is kept by the app, not by this page: the page is only told how many are
+   waiting (window.__tgInfo). So the notification that says one arrived is the app's to
+   raise, and what the page owes it is somewhere to land: #review. The app opens the page
+   at that hash and the page asks it for the list. A plain browser has neither the list nor
+   the app, so the same link opens Settings, where the card that counts them sits. */
+let pendingReview = false;
+function shellAction(name) {
+  try {
+    if (window.__tgShell && typeof window.__tgShell.action === 'function') { window.__tgShell.action(name); return true; }
+  } catch (e) {}
+  return false;
+}
+function openReview() {
+  if (locked) { pendingReview = true; return; }
+  clearRestoreHash();
+  if (shellAction('review')) return;
+  go('settings');
+}
+function routeFromHash() {
+  const h = String(location.hash || '');
+  if (h === '#review' || h === '#/review' || h === '#bank-review') { openReview(); return; }
+  restoreFromHash();
+}
+/* both the copy link and the notification can arrive while the app is locked, and neither
+   is allowed to happen behind the lock: whichever came first is answered once it opens */
+function afterUnlock() {
+  if (pendingReview) { pendingReview = false; openReview(); return; }
+  if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
+}
+
 /* ---------- item 50: a lock in front of the app, never a key on the data ---------- */
 let locked = false, pinBuf = '', pinErr = '', pinTries = 0, pinBlockUntil = 0, hiddenAt = 0;
 function pinHash(pin, salt) {
@@ -5747,7 +5778,7 @@ function pinPress(k) {
   if (pinBuf.length < 4) { renderLock(); return; }
   if (pinMatches(pinBuf)) {
     locked = false; pinBuf = ''; pinTries = 0; renderLock(); render();
-    if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
+    afterUnlock();
   } else {
     pinTries++; pinBuf = '';
     if (pinTries >= 5) { pinBlockUntil = Date.now() + 30000; pinTries = 0; pinErr = t('lock.tooTry'); }
@@ -5777,7 +5808,7 @@ document.addEventListener('click', ev => {
       locked = false; pinBuf = ''; pinErr = ''; pinTries = 0; pinBlockUntil = 0;
       renderLock(); render();
       toast(okForgot ? t('lock.removed') : t('to.saveFail'), okForgot ? 'check' : 'alert');
-      if (pendingRestore) { pendingRestore = false; restoreFromHash(); }
+      afterUnlock();
     });
     return;
   }
@@ -6332,10 +6363,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 bootNudges();
-restoreFromHash();
+routeFromHash();
 /* the same link tapped while the app is already open changes only the hash, so the
    page is never loaded again: it has to be answered here as well */
-window.addEventListener('hashchange', restoreFromHash);
+window.addEventListener('hashchange', routeFromHash);
 installNativeBridge();
 /* the shell can report its version after the first paint, so the About row follows it */
 setInterval(function () {
