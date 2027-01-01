@@ -1035,7 +1035,7 @@ const I18N = {
     'chart.avg':'المتوسط', 'chart.max':'أعلى', 'chart.min':'أقل',
     'chart.ofBudget':'{p} من الميزانية',
     'a2hs.got':'تمام',
-    'sr.open':'بحث', 'sr.ph':'اكتب ملاحظة أو فئة أو مبلغ', 'sr.all':'كل الشهور', 'sr.total':'الإجمالي',
+    'sr.open':'بحث', 'sr.ph':'اكتب ملاحظة أو فئة أو مبلغ', 'sr.all':'كل الدورات', 'sr.total':'الإجمالي',
     'sr.none':'مفيش مصاريف مطابقة. جرّب كلمة تانية أو غيّر الشهر.', 'sr.noData':'لسه مفيش مصاريف مسجلة.',
     'sr.count':'{n} مصروف', 'sr.countOne':'مصروف واحد', 'sr.countFew':'{n} مصاريف', 'sr.hint':'دوس على أي مصروف تعدّله',
     'bk.title':'النسخة الاحتياطية', 'bk.hint':'حفظ واسترجاع',
@@ -1361,7 +1361,7 @@ const I18N = {
     'chart.avg':'Average', 'chart.max':'Highest', 'chart.min':'Lowest',
     'chart.ofBudget':'{p} of the budget',
     'a2hs.got':'Got it',
-    'sr.open':'Search', 'sr.ph':'Search a note, a category or an amount', 'sr.all':'All months', 'sr.total':'Total',
+    'sr.open':'Search', 'sr.ph':'Search a note, a category or an amount', 'sr.all':'All cycles', 'sr.total':'Total',
     'sr.none':'No expenses match. Try another word or another month.', 'sr.noData':'No expenses recorded yet.',
     'sr.count':'{n} expenses', 'sr.countOne':'1 expense', 'sr.countFew':'{n} expenses', 'sr.hint':'Tap any expense to edit it',
     'bk.title':'Backup', 'bk.hint':'Save it, bring it back',
@@ -2597,7 +2597,7 @@ function pocketsView() {
     : '<div class="card flat" style="padding:16px"><span class="muted" style="font-size:12px">' + esc(t('pockets.monthEmpty')) + '</span></div>';
   return '<div class="card" style="padding:16px 18px">' +
       '<div class="spread"><span class="eyebrow">' + esc(t('pockets.title')) + '</span>' +
-        '<span class="pill">' + ICON.wallet + esc(monthLabelShort(mkey)) + '</span></div>' +
+        '<span class="pill">' + ICON.wallet + esc(periodLabelShort(mkey)) + '</span></div>' +
       '<p class="muted" style="font-size:11.8px;line-height:1.6;margin-top:8px">' + esc(t('pockets.sub')) + '</p>' +
     '</div>' +
     '<div class="sec"><div class="pockets">' + rows + '</div></div>' +
@@ -2632,12 +2632,12 @@ function carryCard() {
   if (!dec && !(lo > 0)) return '';
   if (dec) {
     return '<div class="sec"><div class="card carry done">' +
-      '<div class="ct"><b>' + esc(t('carry.title', {m: monthLabel(prev)})) + '</b>' + esc(carrySummary(dec)) + '</div>' +
+      '<div class="ct"><b>' + esc(t('carry.title', {m: periodLabel(prev)})) + '</b>' + esc(carrySummary(dec)) + '</div>' +
       '<button class="icon-btn tap" data-carry="' + prev + '" aria-label="' + esc(t('carry.edit')) + '">' + ICON.edit + '</button>' +
       '</div></div>';
   }
   return '<div class="sec"><div class="card carry">' +
-    '<div class="ct"><span>' + esc(t('carry.title', {m: monthLabel(prev)})) + '</span>' +
+    '<div class="ct"><span>' + esc(t('carry.title', {m: periodLabel(prev)})) + '</span>' +
       '<span class="pill warn">' + ICON.bell + esc(t('carry.open')) + '</span></div>' +
     '<div class="ca num" dir="ltr">' + fmt(lo) + ' <small>' + esc(t('c.egp')) + '</small></div>' +
     '<div class="cn">' + esc(t('carry.pending')) + '</div>' +
@@ -2743,10 +2743,12 @@ function chartSeries() {
     return out;
   }
   const withTx = allMonths().filter(k => (S.txs || []).some(x => txMonth(x) === k));
-  const firstTx = withTx.length ? withTx[withTx.length - 1] : liveKey();
+  const firstTx = withTx.length ? withTx[withTx.length - 1] : nowKey();
   const out = [];
-  let k = liveKey();
+  /* the window ends on the cycle on screen, so the chart follows the picker like every other screen */
+  let k = nowKey();
   for (let i = 0; i < 9 && k >= firstTx; i++) { out.push(k); k = prevMonthKey(k); }
+  if (!out.length) out.push(nowKey());
   return out.reverse().map(k => ({key: k, label: mchipLabel(k), value: Math.round(monthSpentOf(k))}));
 }
 function chartView() {
@@ -2888,8 +2890,8 @@ function balNote(bal, base) {
   return '<em style="display:block;font-style:normal;color:var(--accent);font-size:10.5px;margin-top:3px">' +
     esc(t('set.bal')) + ': ' + fmt(bal) + ' ' + esc(t('c.egp')) + '</em>';
 }
-function xferRows() {
-  const list = (S.transfers || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+function xferRows(mkey) {
+  const list = xfersOf(mkey || nowKey()).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (!list.length) return '';
   return list.slice(0, 12).map(x =>
     '<div class="sub row" style="padding:9px 0">' +
@@ -3264,7 +3266,7 @@ function homeView() {
   /* with his own cycle the allowance runs to the end of the cycle, not to the next payday */
   const horizon = CYC ? daysLeftInMonth() : (np ? Math.max(1, np.days) : daysLeftInMonth());
   const daily = budget > 0 ? Math.max(0, remaining) / horizon : 0;
-  const scope = past ? txOfMonth(mkey) : S.txs;
+  const scope = txOfMonth(mkey);
   const recent = scope.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
   const over = budget > 0 && remaining < 0;
 
@@ -3686,7 +3688,7 @@ function addView() {
         '<div class="lbl"><b>' + esc(t('add.countMonth')) + '</b><span>' + esc(t('add.countMonthHint')) + '</span></div>' +
         '<div class="mp-ctl">' +
           '<button class="icon-btn mp-prev tap" data-txmonth="-1" aria-label="' + esc(t('add.monthPrev')) + '">' + ICON.chevron + '</button>' +
-          '<span class="mp-v">' + esc(monthLabel(d.month || liveKey())) + '</span>' +
+          '<span class="mp-v">' + esc(periodLabelShort(d.month || liveKey())) + '</span>' +
           '<button class="icon-btn mp-next tap" data-txmonth="1" aria-label="' + esc(t('add.monthNext')) + '">' + ICON.chevron + '</button>' +
         '</div>' +
       '</div>' +
@@ -4143,7 +4145,7 @@ function moneyView() {
           ((S.sheet || {}).url ? '<button class="link-btn tap" data-clearsheet="1" style="font-size:10.5px">' + esc(t('set.sheetClear')) + '</button>' : '') +
         '</div>' +
         '<div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 0;border-top:1px solid var(--line)">' +
-          '<div class="spread"><div class="lbl"><b>' + esc(t('xfer.list')) + '</b></div>' +
+          '<div class="spread"><div class="lbl"><b>' + esc(t('xfer.list')) + '</b><span>' + esc(periodLabelShort(mkey)) + '</span></div>' +
             '<button class="pill acc tap" data-xfer="1">' + ICON.repeat + esc(t('xfer.do')) + '</button></div>' +
           (xferRows() || '<div class="dim" style="font-size:11px">' + esc(t('xfer.none')) + '</div>') +
         '</div>' +
@@ -4342,7 +4344,7 @@ function searchMetaHTML() {
   const n = hits.length;
   const total = sumEGP(hits);
   return '<span><b>' + esc(plural(n, 'sr.countOne', 'sr.countFew', 'sr.count')) + '</b>' +
-      (searchMonth ? ' · ' + esc(monthLabel(searchMonth)) : '') + '</span>' +
+      (searchMonth ? ' · ' + esc(periodLabel(searchMonth)) : '') + '</span>' +
     '<span>' + esc(t('sr.total')) + ' <b dir="ltr">' + fmt(total) + '</b> ' + esc(t('c.egp')) + '</span>';
 }
 function refreshSearch() {
@@ -4353,7 +4355,7 @@ function refreshSearch() {
 function searchView() {
   const chips = ['<button class="chip-lite tap' + (searchMonth ? '' : ' on') + '" data-qmonth="all">' + esc(t('sr.all')) + '</button>']
     .concat(searchMonths().map(k => '<button class="chip-lite tap' + (searchMonth === k ? ' on' : '') + '" data-qmonth="' + k + '">' +
-      esc(monthChip(k)) + '</button>')).join('');
+      esc(CYC ? periodLabelShort(k) : monthChip(k)) + '</button>')).join('');
   return '<button class="back-link tap" data-nav="home">' + ICON.back + esc(t('c.back')) + '</button>' +
     '<div class="search-bar">' + ICON.search +
       '<input id="q" type="text" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" ' +
@@ -5271,7 +5273,7 @@ function lastMonthPdfStrip() {
   if (!txOfMonth(prev).length) return '';
   return '<button class="pdf-nudge tap" data-pdf="prev" style="width:100%;margin-top:12px">' +
     '<span class="ic">' + ICON.download + '</span>' +
-    '<span style="flex:1;min-width:0"><b>' + esc(t('pdf.readyTitle', {m: monthLabel(prev)})) + '</b>' +
+    '<span style="flex:1;min-width:0"><b>' + esc(t('pdf.readyTitle', {m: periodLabel(prev)})) + '</b>' +
       '<p>' + esc(t('pdf.readyBody')) + '</p></span>' +
     '<span class="chev">' + ICON.chevron + '</span></button>';
 
@@ -5790,7 +5792,7 @@ document.addEventListener('click', ev => {
   if (d.cycoff) { S.cycle = null; CYC = null; saveSaid(t('cyc.removed')); render(); return; }
   if (d.clearend) { sheet = Object.assign({}, sheet, {endMonth: null}); renderSheet(); return; }
   /* ---- search and the monthly pdf ---- */
-  if (d.nav === 'search') { searchText = ''; searchMonth = ''; }
+  if (d.nav === 'search') { searchText = ''; searchMonth = nowKey(); }
   if (d.qmonth != null) { searchMonth = d.qmonth === 'all' ? '' : d.qmonth; render(); return; }
   if (d.qclear != null) {
     searchText = '';
