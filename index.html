@@ -61,6 +61,17 @@ b,strong{font-weight:650}
 .topbar .month{font-size:12.5px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;
   background:rgba(255,255,255,.045);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
 .topbar .month svg{width:14px;height:14px;color:var(--dim)}
+.topbar .month.past{color:var(--ink);background:var(--accent);border-color:var(--accent)}
+.topbar .month.past svg{color:var(--ink)}
+/* the cycles list behind the pill */
+.cyc-row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);
+  padding:12px 0;text-align:start;color:var(--text);font:inherit}
+.cyc-row:last-child{border-bottom:0}
+.cyc-row.on .cyc-l b{color:var(--accent)}
+.cyc-l{flex:1;min-width:0}
+.cyc-l b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cyc-l small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.cyc-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
 .view{flex:1;padding:4px 16px 0}
 .screen{animation:rise .34s cubic-bezier(.2,.75,.25,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -689,7 +700,7 @@ b,strong{font-weight:650}
     </div>
     <div class="topbar-actions">
       <button class="topbar-btn tap" id="searchBtn" data-nav="search" aria-label="Search"><span id="searchIco"></span></button>
-      <div class="month" id="monthPill"></div>
+      <button class="month tap" id="monthPill" data-nav="cycles" aria-label=""></button>
     </div>
   </header>
   <main class="view" id="view"></main>
@@ -789,7 +800,7 @@ const I18N = {
     'pockets.now':'اللي فاضل دلوقتي', 'pockets.saved':'اتحفظ', 'pockets.base':'الرقم الأساسي',
     'pockets.mainHint':'ميزانية الشهر', 'pockets.reserveHint':'فلوس محوّشة',
     'pockets.entrustedHint':'فلوس مش بتاعتك', 'pockets.owedHint':'فلوس عند الناس',
-    'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
+    'home.spent':'مصروف الشهر', 'home.have':'الفلوس اللي معاك', 'home.spentOf':'صرفت {a} من {b}', 'home.spentNoIncome':'صرفت {a} ومفيش دخل مسجل', 'home.overBy':'زيادة', 'cyc.current':'الحالية', 'cyc.spentRow':'صرفت {a} ج.م · {n} عملية', 'cyc.pickHint':'اختار دورة تشوفها. أي حاجة بتضيفها بتتسجل في الدورة الحالية على طول.', 'cyc.pastNote':'بتشوف دورة سابقة', 'cyc.backNow':'ارجع للحالية', 'cyc.potsNow':'أرصدة البوتات اللي تحت بتاعة دلوقتي، مش متسجلة لكل دورة، عشان كدة مش بتتعرض هنا كإنها تاريخ.', 'cyc.addNow':'هتتسجل في الدورة الحالية، مش في الدورة اللي بتشوفها.', 'home.leftPh':'باقي {amt}', 'home.overPh':'زيادة {amt}', 'home.ofBudget':'من {amt} ج.م', 'home.remaining':'المتبقي',
     'home.budget':'الميزانية', 'home.over':'تجاوزت الميزانية', 'home.left':'باقي',
     'home.rateMissing':'سعر الصرف ناقص', 'home.budgetDual':'الميزانية بالعملتين',
     'circ.main':'الرئيسية', 'circ.reserve':'الاحتياطي', 'circ.entrusted':'أمانة', 'circ.equiv':'يعادل',
@@ -1115,7 +1126,7 @@ const I18N = {
     'pockets.now':'Left right now', 'pockets.saved':'Saved', 'pockets.base':'Base amount',
     'pockets.mainHint':'The month budget', 'pockets.reserveHint':'Money set aside',
     'pockets.entrustedHint':'Money that is not yours', 'pockets.owedHint':'Money with other people',
-    'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
+    'home.spent':'Spent this month', 'home.have':'Money you have', 'home.spentOf':'Spent {a} of {b}', 'home.spentNoIncome':'Spent {a}, no income recorded', 'home.overBy':'over', 'cyc.current':'Current', 'cyc.spentRow':'Spent {a} EGP · {n} entries', 'cyc.pickHint':'Pick a cycle to look at. Anything you add is saved to the current cycle.', 'cyc.pastNote':'Viewing a past cycle', 'cyc.backNow':'Back to now', 'cyc.potsNow':'The pot balances are the ones you have now; they are not stored per cycle, so they are not shown here as history.', 'cyc.addNow':'Saved to the current cycle, not the one you are viewing.', 'home.leftPh':'{amt} left', 'home.overPh':'{amt} over', 'home.ofBudget':'of {amt} EGP', 'home.remaining':'Remaining',
     'home.budget':'Monthly budget', 'home.over':'Over budget', 'home.left':'left',
     'home.rateMissing':'Exchange rate missing', 'home.budgetDual':'Budget in both currencies',
     'circ.main':'Main', 'circ.reserve':'Reserve', 'circ.entrusted':'Entrusted', 'circ.equiv':'equals',
@@ -1510,10 +1521,20 @@ function periodLabelShort(k) {
 /* how many days have passed in the period, counting today */
 function periodDayNo(k) {
   const a = new Date(periodStart(k) + 'T00:00:00');
+  /* a cycle that has already finished is counted in full, so its daily figure is its own and not today's */
+  if (String(k) < liveKey()) {
+    const b = new Date(periodEnd(k) + 'T00:00:00');
+    return Math.max(1, Math.round((b - a) / 86400000) + 1);
+  }
   const d = new Date(); const base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   return Math.max(1, Math.round((base - a) / 86400000) + 1);
 }
-const nowKey = () => cycleKeyOf(today());
+/* the cycle the app is really on: the one anything he adds belongs to */
+const liveKey = () => cycleKeyOf(today());
+/* the cycle the screen is about. Every figure reads nowKey(); every write uses liveKey(), so looking at
+   an old cycle never changes where a new expense lands. Default is always the current cycle. */
+let VIEW = null;
+const nowKey = () => VIEW || liveKey();
 function dayWord(n) {
   if (S.lang === 'ar') {
     if (n === 1) return t('c.day');
@@ -2023,7 +2044,7 @@ function dedPaidOn(d, mkey) {
   return !!(d && m && m[d.id]);
 }
 function setDedPaid(id, on) {
-  const mkey = nowKey();
+  const mkey = liveKey();
   const all = Object.assign({}, S.dedPaid || {});
   const month = Object.assign({}, all[mkey] || {});
   if (on) month[id] = 1; else delete month[id];
@@ -2145,6 +2166,7 @@ const CIRC = ['main', 'reserve', 'entrusted', 'owed'];
 let S = loadState();
 CYC = cycleFromState(S.cycle);
 let cur = 'home';                 // current screen
+let cycleBack = 'home';          // where the cycles screen goes back to
 let draft = null;                 // add-expense draft
 let toastTimer = null;
 
@@ -2222,7 +2244,7 @@ function normalizeState(p) {
         .map(x => {
           const rec = {id: x.id || uid(), name: String(x.name), amount: Number(x.amount),
             freq: DED_FREQS.includes(x.freq) ? x.freq : 'monthly',
-            startMonth: (x.freq && x.freq !== 'monthly') ? (String(x.startMonth || '').slice(0, 7) || nowKey()) : null};
+            startMonth: (x.freq && x.freq !== 'monthly') ? (String(x.startMonth || '').slice(0, 7) || liveKey()) : null};
           if (/^\d{4}-\d{2}$/.test(String(x.endMonth || ''))) rec.endMonth = String(x.endMonth).slice(0, 7);
           return rec;
         }) : [],
@@ -2639,7 +2661,7 @@ let chartSel = null;        // the bar he tapped
 
 function allMonths() {
   const set = new Set((S.txs || []).map(txMonth));
-  set.add(nowKey());
+  set.add(liveKey());
   return [...set].sort().reverse();
 }
 function compareView() {
@@ -2695,7 +2717,7 @@ function chartSeries() {
   if (chartMode === 'years') {
     const ys = {};
     (S.txs || []).forEach(x => { const y = String(x.date).slice(0, 4); ys[y] = (ys[y] || 0) + toEGP(x.amount, x.cur); });
-    const curY = nowKey().slice(0, 4);
+    const curY = liveKey().slice(0, 4);
     const keys = Object.keys(ys).sort();
     const first = keys[0] || curY;
     const out = [];
@@ -2705,9 +2727,9 @@ function chartSeries() {
     return out;
   }
   const withTx = allMonths().filter(k => (S.txs || []).some(x => txMonth(x) === k));
-  const firstTx = withTx.length ? withTx[withTx.length - 1] : nowKey();
+  const firstTx = withTx.length ? withTx[withTx.length - 1] : liveKey();
   const out = [];
-  let k = nowKey();
+  let k = liveKey();
   for (let i = 0; i < 9 && k >= firstTx; i++) { out.push(k); k = prevMonthKey(k); }
   return out.reverse().map(k => ({key: k, label: mchipLabel(k), value: Math.round(monthSpentOf(k))}));
 }
@@ -3076,7 +3098,7 @@ function go(screen) {
   window.scrollTo(0, 0);
 }
 function blankDraft() {
-  return {id: null, amount: '', cat: null, note: '', date: today(), month: nowKey(), cur: ((S.cur || {}).expense || 'EGP')};
+  return {id: null, amount: '', cat: null, note: '', date: today(), month: liveKey(), cur: ((S.cur || {}).expense || 'EGP')};
 }
 function render() {
   const root = document.documentElement;
@@ -3085,8 +3107,11 @@ function render() {
   const sb = $('#searchBtn');
   if (sb) { sb.innerHTML = ICON.search; sb.setAttribute('aria-label', t('sr.open')); sb.classList.toggle('on', cur === 'search'); }
   $('#wordmark').innerHTML = '<span class="name">' + esc(t('brand.name')) + '</span><small>' + esc(t('brand.tag')) + '</small>';
-  $('#monthPill').innerHTML = ICON.calendar + '<span>' + esc(CYC ? periodLabel(nowKey()) : monthLabelShort(nowKey())) + '</span>';
-  const views = {home: homeView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, ded: dedView, trash: trashView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
+  const mp = $('#monthPill');
+  mp.className = 'month tap' + (VIEW ? ' past' : '');
+  mp.setAttribute('aria-label', t('cyc.title'));
+  mp.innerHTML = ICON.calendar + '<span>' + esc(CYC ? periodLabel(nowKey()) : monthLabelShort(nowKey())) + '</span>';
+  const views = {home: homeView, cycles: cycleView, add: addView, reports: reportsView, subs: subsView, settings: settingsView, income: incomeView, ded: dedView, trash: trashView, search: searchView, chart: chartView, compare: compareView, pockets: pocketsView, money: moneyView};
   $('#view').innerHTML = '<div class="screen screen-' + cur + '">' + (views[cur] || homeView)() + '</div>';
   renderTabbar();
   if (sheet) renderSheet();
@@ -3171,8 +3196,49 @@ function ringCard(label, code, left, from, color) {
     : '<div class="circle">' + body + '</div>';
 }
 /* ---------- home ---------- */
+/* ---------- the cycles he can look at ---------- */
+function cycleChoices() {
+  const seen = new Set([liveKey()]);
+  if (VIEW) seen.add(VIEW);
+  allMonths().forEach(k => seen.add(k));
+  (S.incomes || []).forEach(i => { if (i && /^\d{4}-\d{2}$/.test(String(i.month || ''))) seen.add(String(i.month).slice(0, 7)); });
+  (S.oneOffs || []).forEach(o => { const k = oneOffPeriod(o); if (k) seen.add(k); });
+  return [...seen].filter(k => /^\d{4}-\d{2}$/.test(String(k))).sort().reverse().slice(0, 36);
+}
+function cycleView() {
+  const live = liveKey(), on = VIEW || live;
+  const rows = cycleChoices().map(k => {
+    const spent = monthSpentOf(k), n = txOfMonth(k).length;
+    return '<button class="cyc-row tap' + (k === on ? ' on' : '') + '" data-cycle="' + (k === live ? 'live' : k) + '">' +
+      '<span class="cyc-l"><b>' + esc(periodLabel(k)) + '</b>' +
+        '<small>' + esc(t('cyc.spentRow', {a: fmt(spent), n: n})) + '</small></span>' +
+      (k === live ? '<span class="pill acc">' + esc(t('cyc.current')) + '</span>' : '') +
+      (k === on ? '<span class="cyc-dot"></span>' : '') + '</button>';
+  }).join('');
+  return '<div class="sec" style="margin-top:6px"><div class="sec-head"><span class="sec-title">' + esc(t('cyc.title')) + '</span></div>' +
+    '<p class="muted" style="font-size:11.8px;line-height:1.6;margin:2px 0 10px">' + esc(t('cyc.pickHint')) + '</p>' +
+    '<div class="card" style="padding:4px 16px">' + rows + '</div></div>' +
+    '<div class="screen-foot"></div>';
+}
+/* a line across the top while he is looking at a cycle that is not the current one */
+function pastBanner() {
+  if (!VIEW) return '';
+  return '<div class="sec" style="margin-top:6px"><button class="card tap" data-cycle="live" ' +
+    'style="width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:start;background:var(--accent-soft);border:1px solid var(--accent)">' +
+    '<span style="color:var(--accent)">' + ICON.calendar + '</span>' +
+    '<span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;color:var(--accent)">' + esc(t('cyc.pastNote')) + '</b>' +
+      '<small style="display:block;font-size:11px;color:var(--muted);margin-top:2px">' + esc(periodLabel(VIEW)) + '</small></span>' +
+    '<span class="pill acc">' + esc(t('cyc.backNow')) + '</span></button></div>';
+}
+/* the three balances are live money, not history: they are not stored per cycle, so they are not shown as one */
+function pastPotsNote() {
+  return '<div class="sec" style="margin-top:2px"><div class="card flat" style="padding:14px 16px">' +
+    '<div class="muted" style="font-size:11.5px;line-height:1.65">' + esc(t('cyc.potsNow')) + '</div>' +
+    '<button class="link-btn tap" data-cycle="live" style="margin-top:8px">' + esc(t('cyc.backNow')) + '</button></div></div>';
+}
 function homeView() {
   const mkey = nowKey(), spent = monthSpent(), budget = budgetFor(mkey);
+  const past = !!VIEW;
   const pct = budget > 0 ? spent / budget : 0;
   /* what is left in the main pocket: the budget less what he spent and what he moved to another pocket */
   const remaining = mainAvail(mkey);
@@ -3182,7 +3248,8 @@ function homeView() {
   /* with his own cycle the allowance runs to the end of the cycle, not to the next payday */
   const horizon = CYC ? daysLeftInMonth() : (np ? Math.max(1, np.days) : daysLeftInMonth());
   const daily = budget > 0 ? Math.max(0, remaining) / horizon : 0;
-  const recent = S.txs.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
+  const scope = past ? txOfMonth(mkey) : S.txs;
+  const recent = scope.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
   const over = budget > 0 && remaining < 0;
 
   const dual = budgetDual(budget);
@@ -3241,7 +3308,7 @@ function homeView() {
         '<div class="ring-txt"><b class="num"' + (ringLong ? ' style="font-size:13px"' : '') + '>' + pctTxt + '</b><span>' + esc(t('home.used')) + '</span></div></div>' : '') +
     '</div>' +
     budgetBlock +
-    '<div class="stat-grid">' +
+    (past ? '' : '<div class="stat-grid">' +
       (np && !paydayAckedNow()
         ? '<button class="stat tap" data-nav="income" style="text-align:start"><div class="k">' + ICON.salary + esc(t('home.payday')) + '</div>' +
             (np.isRange
@@ -3268,9 +3335,9 @@ function homeView() {
               '<span class="is-l">' + esc(t('home.netIncome')) +
                 '<small>' + esc(t('home.grossLine', {amt: fmt(grossFor(mkey)) + ' ' + t('c.egp')})) + '</small></span>' +
               '<b class="num">' + fmt(netFor(mkey)) + ' <small>' + esc(t('c.egp')) + '</small></b>' +
-              '<span class="chev">' + ICON.chevron + '</span></button>') : '') +
+              '<span class="chev">' + ICON.chevron + '</span></button>') : '') ) +
     '</section>' +
-    pocketsCard(spent, budget, pct);
+    (past ? pastPotsNote() : pocketsCard(spent, budget, pct));
 
   const hint = !S.seenHint ? '<div class="a2hs">' +
       '<div class="ic">' + ICON.share + '</div>' +
@@ -3281,9 +3348,9 @@ function homeView() {
     ? '<div class="card tx-list" style="padding:6px 16px">' + recent.map(x => txRow(x)).join('') + '</div>'
     : emptyState('wallet', t('home.emptyTitle'), t('home.emptyBody'), t('home.emptyCta'), 'add');
 
-  return hero + carryCard() + quickCompare() + instCard() + nudgeCard() + hint + lastMonthPdfStrip() +
+  return pastBanner() + hero + (past ? '' : carryCard() + quickCompare() + instCard() + nudgeCard() + hint + lastMonthPdfStrip()) +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('home.recent')) + '</span>' +
-    (S.txs.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
+    (scope.length > 6 ? '<button class="sec-link tap" data-nav="settings">' + esc(t('home.all')) + ICON.chevron + '</button>' : '') +
     '</div>' + list + '</div><div class="screen-foot"></div>';
 }
 
@@ -3603,10 +3670,11 @@ function addView() {
         '<div class="lbl"><b>' + esc(t('add.countMonth')) + '</b><span>' + esc(t('add.countMonthHint')) + '</span></div>' +
         '<div class="mp-ctl">' +
           '<button class="icon-btn mp-prev tap" data-txmonth="-1" aria-label="' + esc(t('add.monthPrev')) + '">' + ICON.chevron + '</button>' +
-          '<span class="mp-v">' + esc(monthLabel(d.month || nowKey())) + '</span>' +
+          '<span class="mp-v">' + esc(monthLabel(d.month || liveKey())) + '</span>' +
           '<button class="icon-btn mp-next tap" data-txmonth="1" aria-label="' + esc(t('add.monthNext')) + '">' + ICON.chevron + '</button>' +
         '</div>' +
       '</div>' +
+      (VIEW ? '<div class="dim" style="font-size:11px;margin-top:8px">' + esc(t('cyc.addNow')) + '</div>' : '') +
     '</div>' +
     '<div class="sec"><div class="keypad">' +
       key('1') + key('2') + key('3') + key('4') + key('5') + key('6') + key('7') + key('8') + key('9') +
@@ -3680,7 +3748,7 @@ function saveExpense(keep) {
   }
   if (keep) {
     /* item 42: keep the category, the date and the currency, clear the amount and the photo */
-    const keepCat = draft.cat, keepDate = draft.date, keepCur = draft.cur, keepMonth = draft.month || nowKey();
+    const keepCat = draft.cat, keepDate = draft.date, keepCur = draft.cur, keepMonth = draft.month || liveKey();
     draft = {id: null, amount: '', cat: keepCat, note: '', date: keepDate, month: keepMonth, cur: keepCur};
     render();
     return;
@@ -3975,14 +4043,14 @@ function setCycle(from, to) {
 /* the cycle, as a row of its own at the top of Settings */
 function cycleSection() {
   return     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('cyc.title')) + '</span>' +
-        '<span class="sec-link">' + esc(CYC ? periodLabel(nowKey()) : t('cyc.offShort')) + '</span></div>' +
+        '<span class="sec-link">' + esc(CYC ? periodLabel(liveKey()) : t('cyc.offShort')) + '</span></div>' +
         '<div class="card" style="padding:4px 18px">' +
           '<div class="set-row"><div class="lbl"><b>' + esc(t('cyc.from')) + '</b><span>' + esc(t('cyc.note')) + '</span></div>' +
             '<select id="cycFrom" class="cyc-sel">' + cycDayOptions('from') + '</select></div>' +
           '<div class="set-row"' + (CYC ? '' : ' style="border-bottom:0"') + '><div class="lbl"><b>' + esc(t('cyc.to')) + '</b><span>' + esc(t('cyc.toHint')) + '</span></div>' +
-            '<span class="cyc-val">' + esc(CYC ? String(Number(periodEnd(nowKey()).slice(8, 10))) : '31') + '</span></div>' +
+            '<span class="cyc-val">' + esc(CYC ? String(Number(periodEnd(liveKey()).slice(8, 10))) : '31') + '</span></div>' +
           (CYC ? '<div class="set-row" style="border-bottom:0"><div class="lbl"><b>' + esc(t('cyc.now')) + '</b>' +
-            '<span>' + esc(fullDate(periodStart(nowKey())) + ' – ' + fullDate(periodEnd(nowKey()))) + '</span></div>' +
+            '<span>' + esc(fullDate(periodStart(liveKey())) + ' – ' + fullDate(periodEnd(liveKey()))) + '</span></div>' +
             '<button class="pill tap" data-cycoff="1">' + esc(t('cyc.offBtn')) + '</button></div>' : '') +
         '</div></div>';
 }
@@ -3995,7 +4063,7 @@ function moneyView() {
     : '<div class="card flat" style="padding:18px;text-align:center"><span class="muted" style="font-size:12.5px">' + esc(t('set.txEmpty')) + '</span></div>';
   return '<div class="card" style="padding:16px 18px">' +
       '<div class="spread"><span class="eyebrow">' + esc(t('money.title')) + '</span>' +
-        '<span class="pill">' + ICON.salary + esc(monthLabelShort(nowKey())) + '</span></div>' +
+        '<span class="pill">' + ICON.salary + esc(monthLabelShort(liveKey())) + '</span></div>' +
       '<p class="muted" style="font-size:11.8px;line-height:1.6;margin-top:8px">' + esc(t('money.sub')) + '</p>' +
     '</div>' +
     '<div class="sec"><div class="sec-head"><span class="sec-title">' + esc(t('money.budgetSec')) + '</span></div>' +
@@ -4052,16 +4120,16 @@ function settingsView() {
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.income')) + '</b><span>' + esc(t('set.incomeHint')) + '</span></div>' +
         '<button class="pill' + (anyMissingRate().length ? '' : ' acc') + ' tap" data-nav="income">' +
           (anyMissingRate().length ? esc(t('home.rateMissing'))
-            : ((S.incomes.length || (S.oneOffs || []).length) ? fmt(netFor(nowKey())) + ' ' + esc(t('c.egp')) : esc(t('set.incomeEmpty')))) +
+            : ((S.incomes.length || (S.oneOffs || []).length) ? fmt(netFor(liveKey())) + ' ' + esc(t('c.egp')) : esc(t('set.incomeEmpty')))) +
           '<span class="chev">' + ICON.chevron + '</span></button></div>' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('ded.title')) + '</b><span>' + esc(t('set.dedHint')) + '</span>' +
-        (deductionsFor(nowKey()) > 0
+        (deductionsFor(liveKey()) > 0
           ? '<em class="dim" style="font-style:normal;display:block;font-size:10.5px;margin-top:3px;color:' +
             (dedPaidCount() ? 'var(--accent)' : 'var(--dim)') + '">' +
-            esc(t('ded.paidCount', {p: dedPaidCount(), a: (S.deductions || []).filter(d => dedActive(d, nowKey())).length})) + '</em>'
+            esc(t('ded.paidCount', {p: dedPaidCount(), a: (S.deductions || []).filter(d => dedActive(d, liveKey())).length})) + '</em>'
           : '') + '</div>' +
-        '<button class="pill' + (deductionsFor(nowKey()) > 0 ? ' bad' : '') + ' tap" data-nav="ded">' +
-          (deductionsFor(nowKey()) > 0 ? '<span dir="ltr">−' + fmt(deductionsFor(nowKey())) + '</span> ' + esc(t('c.egp')) : esc(t('set.dedEmpty'))) +
+        '<button class="pill' + (deductionsFor(liveKey()) > 0 ? ' bad' : '') + ' tap" data-nav="ded">' +
+          (deductionsFor(liveKey()) > 0 ? '<span dir="ltr">−' + fmt(deductionsFor(liveKey())) + '</span> ' + esc(t('c.egp')) : esc(t('set.dedEmpty'))) +
           '<span class="chev">' + ICON.chevron + '</span></button></div>' +
       '<div class="set-row"><div class="lbl"><b>' + esc(t('set.hideNums')) + '</b><span>' + esc(t('set.hideNumsHint')) + '</span></div>' +
         '<button class="switch tap' + (S.hideNums ? ' on' : '') + '" data-hidenums="1" aria-label="' + esc(t('set.hideNums')) + '"></button></div>' +
@@ -4214,7 +4282,7 @@ function searchRowHTML(x) {
 }
 function searchMonths() {
   const set = new Set(S.txs.map(txMonth));
-  set.add(nowKey());
+  set.add(liveKey());
   if (searchMonth) set.add(searchMonth);
   return Array.from(set).sort().reverse().slice(0, 12);
 }
@@ -4295,7 +4363,7 @@ function prevMonthKey(key) {
 function monthsWithTx() { return Array.from(new Set(S.txs.map(txMonth))).sort().reverse(); }
 function pdfMonthList() {
   const set = new Set(monthsWithTx());
-  set.add(nowKey()); set.add(prevMonthKey(nowKey()));
+  set.add(liveKey()); set.add(prevMonthKey(liveKey()));
   if (pdfMonth) set.add(pdfMonth);
   return Array.from(set).filter(k => /^\d{4}-\d{2}$/.test(k)).sort().reverse().slice(0, 10);
 }
@@ -4321,12 +4389,12 @@ function pdfDaySpan(a, b) {
 /* what the export covers right now: a whole month up to the day he prints, or two dates */
 function pdfRangeDates() {
   if (pdfMode === 'custom') {
-    const f = /^\d{4}-\d{2}-\d{2}$/.test(pdfFrom) ? pdfFrom : pdfFirstOfMonth(nowKey());
+    const f = /^\d{4}-\d{2}-\d{2}$/.test(pdfFrom) ? pdfFrom : pdfFirstOfMonth(liveKey());
     const tt = /^\d{4}-\d{2}-\d{2}$/.test(pdfTo) ? pdfTo : today();
     return {from: f, to: tt, ok: f <= tt};
   }
   const mk = pdfMonth, end = pdfMonthEnd(mk), now = today();
-  return {from: pdfFirstOfMonth(mk), to: (mk === nowKey() && now < end) ? now : end, ok: true};
+  return {from: pdfFirstOfMonth(mk), to: (mk === liveKey() && now < end) ? now : end, ok: true};
 }
 /* the dates as the page writes them: one day span inside a month, or across months and years */
 function pdfRangeText(from, to) {
@@ -4355,7 +4423,7 @@ function groupsOfRows(rows) {
 function monthModel(mkey) {
   const y = Number(mkey.slice(0, 4)), mo = Number(mkey.slice(5, 7));
   const end = pdfMonthEnd(mkey), now = today();
-  return pdfModelFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end);
+  return pdfModelFor(pdfFirstOfMonth(mkey), (mkey === liveKey() && now < end) ? now : end);
 }
 function pdfModelFor(from, to, byMonth) {
   /* a month report counts by the month the expense belongs to; a date range counts by date */
@@ -5069,7 +5137,7 @@ async function buildPdfFor(from, to, byMonth) {
 /* kept for the month chips and the nudge: a month key means its own range */
 async function buildMonthPdf(mkey) {
   const end = pdfMonthEnd(mkey), now = today();
-  return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === nowKey() && now < end) ? now : end, true);
+  return buildPdfFor(pdfFirstOfMonth(mkey), (mkey === liveKey() && now < end) ? now : end, true);
 }
 /* the nearest entries either side of a range that has none, so the refusal can point somewhere */
 function pdfNearestDates(from, to) {
@@ -5122,9 +5190,9 @@ function pdfSection() {
   const dates = pdfMode === 'custom'
     ? '<div style="display:grid;gap:9px;margin-top:11px">' +
         '<label class="field date-field">' + ICON.calendar +
-          '<span class="date-label">' + esc(t('pdf.from') + ' · ' + fullDate(pdfFrom || pdfFirstOfMonth(nowKey()))) + '</span>' +
+          '<span class="date-label">' + esc(t('pdf.from') + ' · ' + fullDate(pdfFrom || pdfFirstOfMonth(liveKey()))) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span>' +
-          '<input id="pdfFrom" type="date" value="' + esc(pdfFrom || pdfFirstOfMonth(nowKey())) + '"></label>' +
+          '<input id="pdfFrom" type="date" value="' + esc(pdfFrom || pdfFirstOfMonth(liveKey())) + '"></label>' +
         '<label class="field date-field">' + ICON.calendar +
           '<span class="date-label">' + esc(t('pdf.to') + ' · ' + fullDate(pdfTo || today())) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span>' +
@@ -5157,7 +5225,7 @@ function pdfRangeRefresh() {
   if (pill) pill.textContent = r.ok ? pdfRangeShort(r) : pdfRangeShort({from: pdfFrom || today(), to: pdfTo || today()});
 }
 function lastMonthPdfStrip() {
-  const prev = prevMonthKey(nowKey());
+  const prev = prevMonthKey(liveKey());
   if ((S.pdfs || {})[prev]) return '';
   if (!txOfMonth(prev).length) return '';
   return '<button class="pdf-nudge tap" data-pdf="prev" style="width:100%;margin-top:12px">' +
@@ -5242,7 +5310,7 @@ function renderSheet() {
         '</div>' +
         (isQ ? '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(t('ded.start')) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span>' +
-          '<input id="dedStart" type="month" value="' + esc(sheet.startMonth || nowKey()) + '"></label>' : '') +
+          '<input id="dedStart" type="month" value="' + esc(sheet.startMonth || liveKey()) + '"></label>' : '') +
         '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(sheet.endMonth ? t('set.endMonth') + ' ' + monthLabel(sheet.endMonth) : t('set.endMonthNone')) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span><input id="dedEnd" type="month" value="' + esc(sheet.endMonth || '') + '"></label>' +
         (sheet.endMonth ? '<button class="link-btn tap" data-clearend="1" style="font-size:11.5px">' + esc(t('set.endMonthNone')) + '</button>' : '') +
@@ -5279,7 +5347,7 @@ function renderSheet() {
         '<div class="cur-pills">' + CURRENCIES.map(c => '<button class="cur-pill tap' + ((sheet.cur || 'EGP') === c ? ' on' : '') + '" data-onecur="' + c + '">' + c + '</button>').join('') + '</div>' +
         '<label class="field date-field">' + ICON.calendar + '<span class="date-label">' + esc(t('one.month')) + '</span>' +
           '<span class="chev">' + ICON.chevron + '</span>' +
-          '<input id="oneMonth" type="month" value="' + esc(sheet.month || nowKey()) + '"></label>' +
+          '<input id="oneMonth" type="month" value="' + esc(sheet.month || liveKey()) + '"></label>' +
       '</div>' +
       '<div style="display:grid;gap:9px;margin-top:14px">' +
         '<button class="btn tap" data-saveone="1">' + ICON.check + esc(sheet.id ? t('c.save') : t('one.save')) + '</button>' +
@@ -5629,7 +5697,7 @@ function openPhoto(id) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff]');
+  const el = ev.target.closest('[data-nav],[data-key],[data-cat],[data-save],[data-del],[data-edit],[data-dedpaid],[data-delsub],[data-sheet],[data-editinc],[data-delinc],[data-saveinc],[data-lang],[data-hint],[data-reset],[data-close],[data-confirm],[data-scrim],[data-savesub],[data-dedfreq],[data-saveded],[data-deld],[data-saveone],[data-delone],[data-dednamelist],[data-dednamepick],[data-dednamecustom],[data-curinc],[data-curexp],[data-saverate],[data-copycbe],[data-fetchrates],[data-readsheet],[data-clearsheet],[data-txcur],[data-inccur],[data-onecur],[data-editd],[data-editone],[data-hidenums],[data-savekeep],[data-photodel],[data-photo],[data-export],[data-locktoggle],[data-locksave],[data-lockremove],[data-restore],[data-clearend],[data-lockkey],[data-lockdel],[data-lockforgot],[data-qmonth],[data-qclear],[data-pdf],[data-pdfmonth],[data-pdfmode],[data-txmonth],[data-payack],[data-qname],[data-nudgedismiss],[data-nudgetoggle],[data-nudgeperm],[data-instdismiss],[data-voice],[data-voicestart],[data-auth],[data-copysa],[data-addpct],[data-alertpct],[data-carry],[data-carrymode],[data-cbudget],[data-cbudgetpick],[data-chartbar],[data-chartmode],[data-cmpall],[data-cmpmonth],[data-delcb],[data-delpct],[data-delxfer],[data-restorekind],[data-pasterestore],[data-savecarry],[data-savecb],[data-savexfer],[data-xfer],[data-snaprestore],[data-cycoff],[data-cycle]');
   if (!el) return;
   const d = el.dataset;
   /* the lock answers first: nothing behind it is reachable while it is up */
@@ -5689,7 +5757,7 @@ document.addEventListener('click', ev => {
     refreshSearch(); return;
   }
   if (d.pdf) {
-    if (d.pdf === 'prev') { pdfMode = 'month'; pdfMonth = prevMonthKey(nowKey()); }
+    if (d.pdf === 'prev') { pdfMode = 'month'; pdfMonth = prevMonthKey(liveKey()); }
     savePdfNow(); return;
   }
   if (d.pdfmonth) { pdfMonth = d.pdfmonth; pdfMode = 'month'; render(); return; }
@@ -5701,7 +5769,7 @@ document.addEventListener('click', ev => {
   if (d.txmonth) {
     if (!draft) draft = blankDraft();
     const step = Number(d.txmonth) > 0 ? 1 : -1;
-    const base = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? draft.month : nowKey();
+    const base = /^\d{4}-\d{2}$/.test(String(draft.month || '')) ? draft.month : liveKey();
     draft.month = shiftMonthKey(base, step);
     render(); return;
   }
@@ -5720,7 +5788,7 @@ document.addEventListener('click', ev => {
   if (d.pdfmode) {
     pdfMode = d.pdfmode === 'custom' ? 'custom' : 'month';
     if (pdfMode === 'custom') {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(pdfFrom)) pdfFrom = pdfFirstOfMonth(nowKey());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(pdfFrom)) pdfFrom = pdfFirstOfMonth(liveKey());
       if (!/^\d{4}-\d{2}-\d{2}$/.test(pdfTo)) pdfTo = today();
     }
     render(); return;
@@ -5778,7 +5846,8 @@ document.addEventListener('click', ev => {
     sheet = Object.assign({}, sheet, {type: 'ded', custom: true});
     renderSheet(); return;
   }
-  if (d.nav) { if (d.nav === 'add') draft = blankDraft(); go(d.nav); return; }
+  if (d.cycle) { VIEW = (d.cycle === 'live' ? null : d.cycle); if (pdfMode === 'month') pdfMonth = nowKey(); go(cycleBack || 'home'); return; }
+  if (d.nav) { if (d.nav === 'add') draft = blankDraft(); if (d.nav === 'cycles') cycleBack = cur; go(d.nav); return; }
   if (d.key) { pressKey(d.key); return; }
   if (d.cat) {
     draft.cat = d.cat;
@@ -5856,7 +5925,7 @@ document.addEventListener('click', ev => {
     sheet = Object.assign({}, sheet, {freq: d.dedfreq});
     const nEl = $('#dedName');
     const n = (nEl ? nEl.value : (sheet.name || '')), a = ($('#dedAmount') || {}).value || '';
-    const st = ($('#dedStart') || {}).value || sheet.startMonth || nowKey();
+    const st = ($('#dedStart') || {}).value || sheet.startMonth || liveKey();
     const en = ($('#dedEnd') || {}).value;
     sheet = Object.assign(sheet, {name: n, amount: a, startMonth: st, endMonth: (en || sheet.endMonth || null)});
     renderSheet(); return;
@@ -5866,7 +5935,7 @@ document.addEventListener('click', ev => {
     const name = ((nEl ? nEl.value : (sheet.name || '')) || '').trim();
     const amount = parseFloat((($('#dedAmount') || {}).value || '').replace(/[^\d.]/g, ''));
     const freq = (sheet && DED_FREQS.includes(sheet.freq)) ? sheet.freq : 'monthly';
-    const startMonth = freq !== 'monthly' ? ((($('#dedStart') || {}).value) || nowKey()) : null;
+    const startMonth = freq !== 'monthly' ? ((($('#dedStart') || {}).value) || liveKey()) : null;
     if (!name || !(amount > 0)) { toast(t('ded.needName')); return; }
     const editing = !!(sheet && sheet.id);
     const rec = {id: (sheet && sheet.id) || uid(), name, amount: Math.round(amount * 100) / 100, freq, startMonth};
@@ -5922,11 +5991,11 @@ document.addEventListener('click', ev => {
   if (d.saveone) {
     const name = (($('#oneName') || {}).value || '').trim();
     const amount = parseFloat((($('#oneAmount') || {}).value || '').replace(/[^\d.]/g, ''));
-    const month = (($('#oneMonth') || {}).value) || nowKey();
+    const month = (($('#oneMonth') || {}).value) || liveKey();
     if (!name || !(amount > 0)) { toast(t('one.needName')); return; }
     const editing = !!(sheet && sheet.id);
     const rec = {id: (sheet && sheet.id) || uid(), name, amount: Math.round(amount * 100) / 100, month,
-      date: month === nowKey() ? today() : periodStart(month),
+      date: month === liveKey() ? today() : periodStart(month),
       cur: CURRENCIES.includes(sheet && sheet.cur) ? sheet.cur : ((S.cur || {}).income || 'EGP')};
     if (editing) S.oneOffs = (S.oneOffs || []).map(v => v.id === sheet.id ? rec : v);
     else S.oneOffs = (S.oneOffs || []).concat([rec]);
@@ -5979,7 +6048,7 @@ document.addEventListener('click', ev => {
     return;
   }
   if (d.instdismiss) {
-    S.instSeen = Object.assign({}, S.instSeen || {}, {[nowKey()]: true}); saveQuiet(); render(); return;
+    S.instSeen = Object.assign({}, S.instSeen || {}, {[liveKey()]: true}); saveQuiet(); render(); return;
   }
   if (d.voice) { startVoice(); return; }
   if (d.voicestart) { if (sheet && sheet.state === 'live') stopVoice(); else startVoice(); return; }
